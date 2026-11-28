@@ -1,7 +1,6 @@
 """HTTP client for ACE Music API."""
 
 import contextvars
-import json
 from typing import Any
 
 import httpx
@@ -93,6 +92,8 @@ class AceMusicClient:
         endpoint: str,
         payload: dict[str, Any],
         timeout: float | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """Make a POST request to the ACE Music API.
 
@@ -113,7 +114,9 @@ class AceMusicClient:
         request_timeout = timeout or self.timeout
 
         logger.info(f"POST {url}")
-        logger.debug(f"Request payload: {json.dumps(payload, ensure_ascii=False, indent=2)}")
+        headers = self._get_headers()
+        if idempotency_key is not None:
+            headers["Idempotency-Key"] = idempotency_key
         logger.debug(f"Timeout: {request_timeout}s")
 
         async with httpx.AsyncClient() as http_client:
@@ -121,7 +124,7 @@ class AceMusicClient:
                 response = await http_client.post(
                     url,
                     json=payload,
-                    headers=self._get_headers(),
+                    headers=headers,
                     timeout=request_timeout,
                 )
 
@@ -166,10 +169,14 @@ class AceMusicClient:
                 raise AceMusicAPIError(message=str(e)) from e
 
     # Convenience methods for specific endpoints
-    async def generate_audio(self, **kwargs: Any) -> dict[str, Any]:
+    async def generate_audio(
+        self, *, idempotency_key: str | None = None, **kwargs: Any
+    ) -> dict[str, Any]:
         """Generate audio using the audios endpoint."""
         logger.info(f"Generating audio with action: {kwargs.get('action', 'generate')}")
-        return await self.request("/acemusic/audios", self._with_async_callback(kwargs))
+        return await self.request(
+            "/acemusic/audios", self._with_async_callback(kwargs), idempotency_key=idempotency_key
+        )
 
     async def generate_lyrics(self, **kwargs: Any) -> dict[str, Any]:
         """Generate lyrics using the lyrics endpoint."""

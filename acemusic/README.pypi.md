@@ -49,6 +49,9 @@ Keep tokens, private task IDs and audio out of public support tickets.
 | --- | --- |
 | `acemusic_generate_music` | One paid idea-to-song submission |
 | `acemusic_generate_custom_music` | One paid submission with lyrics, style and title |
+| `acemusic_upload_asset` | Separate priced MIDI, image or video import where enabled |
+| `acemusic_get_asset` | Free lookup by platform asset ID |
+| `acemusic_list_assets` | Free paginated asset history with optional type filter |
 | `acemusic_upload_audio` | Separate priced single-track import from a public HTTPS MP3 URL |
 | `acemusic_cover_audio` | One paid cover submission using an owned platform audio ID |
 | `acemusic_mashup_audio` | One paid submission using exactly two compatible owned platform audio IDs |
@@ -58,6 +61,9 @@ Keep tokens, private task IDs and audio out of public support tickets.
 | `acemusic_list_tasks` | Paginated caller history |
 | `acemusic_list_models` | Local model discovery |
 | `acemusic_get_capabilities` | Supported workflows and recovery boundaries |
+
+For enabled asset types, import once. Read the completed import with `acemusic_get_task`, then pass its `response.data.id` and `response.data.type` as `asset_id` and `asset_type` to `acemusic_generate_music` in v1.1 idea mode. Asset details and history use the free asset tools. Each new generation is separately priced.
+
 
 Models: `acemusic-v1.1` (default), `acemusic-v1`. A music task targets two MP3 candidates. Use lyrics section markers such as `[Verse]` and `[Chorus]`; the platform request field is `lyric`, not `lyrics`.
 
