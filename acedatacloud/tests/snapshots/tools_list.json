@@ -24431,7 +24431,7 @@
             }
           ],
           "default": null,
-          "description": "Filter by type: Api/Proxy/Integration/Dataset/Introduction/Agent.",
+          "description": "Filter by type: Api/Integration/Dataset/Introduction/Agent/Deployment.",
           "title": "Service Type"
         },
         "tag": {

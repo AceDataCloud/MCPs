@@ -33,6 +33,7 @@ ChatModel = Literal[
     "gpt-5.1",
     "gpt-5.1-all",
     "gpt-5",
+    "gpt-5-all",
     "gpt-5-pro",
     "gpt-5-mini",
     "gpt-5-nano",
@@ -80,6 +81,7 @@ ResponsesModel = Literal[
     "gpt-5.2",
     "gpt-5.1-all",
     "gpt-5",
+    "gpt-5-all",
     "gpt-5-pro",
     "gpt-5-mini",
     "gpt-5-nano",
@@ -140,6 +142,11 @@ ResponsesModel = Literal[
     "o4-mini-2025-04-16",
     "o4-mini-all",
     "o4-mini-high-all",
+    "gemini-4-argon",
+    "gemini-4-carbon",
+    "gemini-4-hydrogen",
+    "gemini-4-neon",
+    "gemini-3.8-flash",
 ]
 
 # Embedding model options

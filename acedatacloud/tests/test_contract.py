@@ -70,7 +70,7 @@ async def test_usage_guide_is_contract_generated(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_usage_retention_and_saved_balance_guidance_is_discoverable(monkeypatch):
+async def test_usage_retention_and_retired_proxy_guidance_is_discoverable(monkeypatch):
     monkeypatch.setattr("core.visibility.client.api_token", "")
     visible = {tool.name: tool for tool in await list_visible_tools()}
     for name in (
@@ -86,9 +86,12 @@ async def test_usage_retention_and_saved_balance_guidance_is_discoverable(monkey
     assert "metadata.response" in visible["acedatacloud_get_usage"].description
     for name in ("acedatacloud_get_application", "acedatacloud_get_balance"):
         description = " ".join(visible[name].description.split())
-        assert "last-saved" in description
-        assert "times out" in description
-        assert "service status" in description
+        assert "Legacy Proxy" in description
+        assert "disabled" in description
+        assert "historical balances do not indicate usable service credit" in description
+    service_type = visible["acedatacloud_list_services"].inputSchema["properties"]["service_type"]
+    assert "Proxy" not in service_type["description"]
+    assert "Deployment" in service_type["description"]
     guide = await acedatacloud_get_usage_guide()
     assert "60 days" in guide
     assert "30 days without changing charges, usage or aggregate totals" in guide

@@ -47,6 +47,42 @@ async def test_openai_create_response_forwards_spec_params(monkeypatch):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "model",
+    ["gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-flash"],
+)
+@pytest.mark.parametrize("store", [None, False])
+async def test_gemini_responses_dispatch_preserves_history_and_storage(monkeypatch, model, store):
+    from pathlib import Path
+    from unittest.mock import AsyncMock
+
+    from core.server import mcp
+
+    history = [
+        {"role": "user", "content": "Hello"},
+        {"role": "assistant", "content": "Hi"},
+        {"role": "user", "content": [{"type": "input_text", "text": "Continue"}]},
+    ]
+    request = AsyncMock(return_value={"id": "resp-test"})
+    monkeypatch.setattr(responses_tools.client, "responses", request)
+    arguments = {
+        "model": model,
+        "input": history,
+        "tools": [{"type": "function", "name": "lookup", "parameters": {"type": "object"}}],
+    }
+    if store is not None:
+        arguments["store"] = store
+    content, _ = await mcp.call_tool("openai_create_response", arguments)
+    assert json.loads(content[0].text) == {"id": "resp-test"}
+    request.assert_awaited_once_with(**arguments)
+    manifest = json.loads((Path(__file__).parents[1] / "lobehub/lhm.plugin.json").read_text())
+    tool = next(t for t in manifest["tools"] if t["name"] == "openai_create_response")
+    assert model in tool["inputSchema"]["properties"]["model"]["enum"]
+    chat_schema = mcp._tool_manager._tools["openai_chat_completion"].parameters
+    assert model not in chat_schema["properties"]["model"]["enum"]
+
+
+@pytest.mark.asyncio
 async def test_openai_create_response_accepts_string_input(monkeypatch):
     captured_payload: dict[str, object] = {}
 

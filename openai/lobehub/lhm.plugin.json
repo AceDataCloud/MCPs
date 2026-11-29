@@ -312,6 +312,7 @@
               "gpt-5.1",
               "gpt-5.1-all",
               "gpt-5",
+              "gpt-5-all",
               "gpt-5-pro",
               "gpt-5-mini",
               "gpt-5-nano",
@@ -1646,7 +1647,7 @@
           },
           "model": {
             "default": "gpt-4.1",
-            "description": "The model to use. Supports a wide range of GPT-4, GPT-4o, GPT-5, and o-series models including their dated variants. Default is gpt-4.1.",
+            "description": "The public model alias to use, including GPT, o-series, Gemini 3.8 Flash and Gemini 4 Argon/Carbon/Hydrogen/Neon. Default is gpt-4.1.",
             "enum": [
               "gpt-6.2-astra",
               "gpt-6.2-sol",
@@ -1669,6 +1670,7 @@
               "gpt-5.2",
               "gpt-5.1-all",
               "gpt-5",
+              "gpt-5-all",
               "gpt-5-pro",
               "gpt-5-mini",
               "gpt-5-nano",
@@ -1728,7 +1730,12 @@
               "o4-mini",
               "o4-mini-2025-04-16",
               "o4-mini-all",
-              "o4-mini-high-all"
+              "o4-mini-high-all",
+              "gemini-4-argon",
+              "gemini-4-carbon",
+              "gemini-4-hydrogen",
+              "gemini-4-neon",
+              "gemini-3.8-flash"
             ],
             "title": "Model",
             "type": "string"
@@ -1926,7 +1933,7 @@
               }
             ],
             "default": null,
-            "description": "Whether to store the output of this response.",
+            "description": "Whether to store the response; defaults depend on the model. For Gemini, omit or set false and supply conversation history in input.",
             "title": "Store"
           },
           "stream_options": {
