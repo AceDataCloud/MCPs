@@ -1,0 +1,98 @@
+{
+  "happyhorse": {
+    "name": "happyhorse",
+    "label": {
+      "en_US": "HappyHorse by Ace Data Cloud",
+      "zh_Hans": "HappyHorse · Ace Data Cloud"
+    },
+    "description": {
+      "en_US": "Create videos from text, still images or references, edit an existing clip, and retrieve results from the original task. Use your own Ace Data Cloud application key. Media requests use credits.",
+      "zh_Hans": "用文本、单张图片或参考素材生成视频，编辑现有片段并用原任务查询结果。 使用您自己的 Ace Data Cloud 应用密钥。媒体请求消耗积分。"
+    },
+    "tags": [
+      "ai",
+      "entertainment"
+    ],
+    "overrides": {
+      "repository": "https://github.com/AceDataCloud/HappyHorseMCP",
+      "inputs": {
+        "AUTHORIZATION": {
+          "label": "Authorization",
+          "description": "Your own Ace Data Cloud application API key. Enter the key without the Bearer prefix."
+        }
+      }
+    }
+  },
+  "midjourney": {
+    "name": "midjourney",
+    "label": {
+      "en_US": "Midjourney by Ace Data Cloud",
+      "zh_Hans": "Midjourney · Ace Data Cloud"
+    },
+    "description": {
+      "en_US": "Create images from a prompt or reference, transform existing results, and retrieve the original task. Use your own Ace Data Cloud application key. Media requests use credits.",
+      "zh_Hans": "根据提示词或参考图生成图片，对现有结果进行变换，并查询原任务。 使用您自己的 Ace Data Cloud 应用密钥。媒体请求消耗积分。"
+    },
+    "tags": [
+      "ai",
+      "productivity"
+    ],
+    "overrides": {
+      "repository": "https://github.com/AceDataCloud/MidjourneyMCP",
+      "inputs": {
+        "AUTHORIZATION": {
+          "label": "Authorization",
+          "description": "Your own Ace Data Cloud application API key. Enter the key without the Bearer prefix."
+        }
+      }
+    }
+  },
+  "seedream": {
+    "name": "seedream",
+    "label": {
+      "en_US": "Seedream by Ace Data Cloud",
+      "zh_Hans": "Seedream · Ace Data Cloud"
+    },
+    "description": {
+      "en_US": "Generate or edit images from text and references, decompose an existing image into layers, and retrieve the original task. Use your own Ace Data Cloud application key. Media requests use credits.",
+      "zh_Hans": "用文字和参考图生成或编辑图片，将已有图片拆分为图层，并查询原任务。 使用您自己的 Ace Data Cloud 应用密钥。媒体请求消耗积分。"
+    },
+    "tags": [
+      "ai",
+      "productivity"
+    ],
+    "overrides": {
+      "repository": "https://github.com/AceDataCloud/SeedreamMCP",
+      "inputs": {
+        "AUTHORIZATION": {
+          "label": "Authorization",
+          "description": "Your own Ace Data Cloud application API key. Enter the key without the Bearer prefix."
+        }
+      }
+    }
+  },
+  "wan": {
+    "name": "wan",
+    "label": {
+      "en_US": "Wan by Ace Data Cloud",
+      "zh_Hans": "Wan · Ace Data Cloud"
+    },
+    "description": {
+      "en_US": "Generate a video from a prompt or reference image, explore supported resolutions, and retrieve the original task. Use your own Ace Data Cloud application key. Media requests use credits.",
+      "zh_Hans": "用文本或参考图生成视频，查看支持的分辨率并查询原任务。 使用您自己的 Ace Data Cloud 应用密钥。媒体请求消耗积分。"
+    },
+    "tags": [
+      "ai",
+      "entertainment"
+    ],
+    "overrides": {
+      "repository": "https://github.com/AceDataCloud/WanMCP",
+      "inputs": {
+        "AUTHORIZATION": {
+          "label": "Authorization",
+          "description": "Your own Ace Data Cloud application API key. Enter the key without the Bearer prefix."
+        }
+      }
+    }
+  }
+}

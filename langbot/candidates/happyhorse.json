@@ -1,0 +1,12 @@
+{
+  "name": "happyhorse",
+  "mode": "remote",
+  "enable": false,
+  "extra_args": {
+    "url": "https://happyhorse.mcp.acedata.cloud/mcp",
+    "headers": {
+      "Authorization": "Bearer ${AUTHORIZATION}"
+    },
+    "timeout": 30
+  }
+}

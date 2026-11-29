@@ -1,0 +1,12 @@
+{
+  "name": "seedream",
+  "mode": "remote",
+  "enable": false,
+  "extra_args": {
+    "url": "https://seedream.mcp.acedata.cloud/mcp",
+    "headers": {
+      "Authorization": "Bearer ${AUTHORIZATION}"
+    },
+    "timeout": 30
+  }
+}

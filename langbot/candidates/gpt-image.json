@@ -1,0 +1,16 @@
+{
+  "name": "gpt-image",
+  "mode": "stdio",
+  "enable": false,
+  "extra_args": {
+    "command": "uvx",
+    "args": [
+      "mcp-openai-pro==2026.11.28.2",
+      "--profile",
+      "gpt-image"
+    ],
+    "env": {
+      "ACEDATACLOUD_API_TOKEN": "${ACEDATACLOUD_API_TOKEN}"
+    }
+  }
+}

@@ -86,6 +86,8 @@ has fetched or rendered the image.
 
 Each [LangBot Space listing](langbot/) has a Markdown file named after its existing Space slug. This text is the service’s README in the marketplace. To update a live listing from the connected server, choose **Update existing** in Share to Space, select the existing item, and use that file as its README. Preview the configuration and required inputs before sending it for review. [LangBot sharing guide](https://github.com/langbot-app/LangBot/blob/master/docs/en/usage/mcp/readme.mdx#share-to-langbot-space)
 
+[LangBot MCP candidates](langbot/candidates/README.md) provides native setup for HappyHorse, Midjourney, Seedream, Wan and the GPT Image-only profile, with draft Space metadata for the four hosted servers.
+
 ## Publishing
 
 The combined [Ace Data Cloud MCP extension](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-toolbox)
