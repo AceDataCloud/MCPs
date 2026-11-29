@@ -14,7 +14,9 @@ Register/sign in at [Applications](https://platform.acedata.cloud/console/applic
 
 Images are redacted shared Ace console screenshots from the fixed SunoDify tutorial, referenced 2026-10-18; not goose runtime evidence.
 
-Run `goose info` to locate the profile's config directory, then copy `acedatacloud.json` into its `custom_providers/` directory. Do not overwrite another preset. Start goose with `ACEDATACLOUD_API_TOKEN` in its process environment, or use goose's normal credential configuration for this provider. Choose **Ace Data Cloud** after installing the preset. Selecting it still requires this installation; it is not present in a clean default goose install.
+Run `goose info` to locate the profile's config directory. Create `custom_providers/` there if needed, then save [`acedatacloud.json`](acedatacloud.json) as `custom_providers/custom_acedatacloud.json`. Goose uses the provider ID as the filename when opening its settings. If you already installed the preset as `acedatacloud.json`, rename that file to `custom_acedatacloud.json`. If the destination already exists, keep just one copy after checking which settings to retain.
+
+Start goose with `ACEDATACLOUD_API_TOKEN` in its process environment, or use goose's normal credential configuration for this provider. Choose **Ace Data Cloud** after installing the preset. The correct filename and both model choices were verified with goose 1.61.1.
 
 Only the public text/tool Chat Completions model IDs `gpt-4.1-mini` and `gpt-4.1` are listed. This is a picker list, not fallback. No image/audio generation, Responses, reasoning, vision or model substitution is implied. The transport URL is complete: `https://api.acedata.cloud/openai/chat/completions`. Real hosted inference and unique billing are not tested by the free local fixture.
 
