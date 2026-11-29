@@ -34,7 +34,14 @@ Install the exact package version advertised by the Registry; the first verified
 }
 ```
 
-This is a local stdio profile with five tools. There is no separate hosted GPT Image URL; pointing at the generic OpenAI remote would expose the general tool set. A client consuming the Registry should apply its package/environment fields directly. For a client without catalog support, merge the configuration into that client's user-level MCP settings and keep it private. Replace `YOUR_ACE_APPLICATION_TOKEN` with the raw token, without `Bearer `. If the client supports secret storage, use it rather than sharing a literal config.
+The Registry config starts the five-tool profile over stdio. A client consuming the Registry should apply its package/environment fields directly. For a client without catalog support, merge the configuration into that client's user-level MCP settings and keep it private. Replace `YOUR_ACE_APPLICATION_TOKEN` with the raw token, without `Bearer `. Store it in the client's secret settings when available.
+
+To run the same profile for a Streamable HTTP client, start
+`mcp-openai-pro --profile gpt-image --transport http` with
+`ACEDATACLOUD_API_TOKEN` unset. Connect to `http://127.0.0.1:8000/mcp` and
+configure the client with `Authorization: Bearer <application-key>`. Use
+an HTTPS URL for a remote connection and keep the key in the client's
+private configuration.
 
 The original `mcp-openai-pro` command without `--profile` keeps its general OpenAI tools. The profile adds no fallback model and does not change prices.
 

@@ -1,6 +1,8 @@
 """HTTP client for OpenAI API via AceDataCloud."""
 
 import contextvars
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 from urllib.parse import urlencode
 
@@ -31,6 +33,16 @@ def set_request_api_token(token: str | None) -> None:
 def get_request_api_token() -> str | None:
     """Get the API token from the current request context."""
     return _request_api_token.get()
+
+
+@contextmanager
+def request_api_token(token: str) -> Iterator[None]:
+    """Keep the caller's credential scoped to this request and its child tasks."""
+    reset_token = _request_api_token.set(token)
+    try:
+        yield
+    finally:
+        _request_api_token.reset(reset_token)
 
 
 class OpenAIClient:

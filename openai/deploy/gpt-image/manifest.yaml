@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-gpt-image
+  namespace: acedatacloud
+  labels:
+    app: mcp-gpt-image
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: mcp-gpt-image
+  template:
+    metadata:
+      labels:
+        app: mcp-gpt-image
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: mcp-gpt-image
+          image: ${IMAGE}
+          command: ["mcp-openai-pro"]
+          args: ["--profile", "gpt-image", "--transport", "http", "--host", "0.0.0.0"]
+          ports:
+            - containerPort: 8000
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 30m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      imagePullSecrets:
+        - name: docker-registry
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-gpt-image
+  namespace: acedatacloud
+  labels:
+    app: mcp-gpt-image
+spec:
+  selector:
+    app: mcp-gpt-image
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-gpt-image
+  namespace: acedatacloud
+  labels:
+    app: mcp-gpt-image
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx-router
+  tls:
+    - hosts:
+        - gpt-image.mcp.acedata.cloud
+      secretName: tls-wildcard-acedata-cloud
+  rules:
+    - host: gpt-image.mcp.acedata.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-gpt-image
+                port:
+                  number: 8000
