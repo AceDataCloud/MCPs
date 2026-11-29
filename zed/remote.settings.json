@@ -33,7 +33,7 @@
     "ace-nano-banana": {
       "url": "https://nanobanana.mcp.acedata.cloud/mcp"
     },
-    "ace-gpt-image": {
+    "ace-openai": {
       "url": "https://openai.mcp.acedata.cloud/mcp"
     },
     "ace-seedream": {
