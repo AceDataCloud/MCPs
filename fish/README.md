@@ -1,5 +1,7 @@
 # MCP Fish Server
 
+[![MCP Fish Server remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-fish/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-fish)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-fish -->
 
 A Model Context Protocol (MCP) server for Fish Audio TTS (Text-to-Speech) via the AceDataCloud platform.

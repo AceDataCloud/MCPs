@@ -1,5 +1,7 @@
 # VeoMCP
 
+[![VeoMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-veo/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-veo)
+
 [![VeoMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/VeoMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/VeoMCP)
 
 <!-- mcp-name: io.github.AceDataCloud/mcp-veo -->

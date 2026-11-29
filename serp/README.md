@@ -1,5 +1,7 @@
 # SerpMCP
 
+[![SerpMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-serp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-serp)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-serp -->
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-serp.svg)](https://pypi.org/project/mcp-serp/)

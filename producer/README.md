@@ -1,5 +1,7 @@
 # ProducerMCP
 
+[![ProducerMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-producer/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-producer)
+
 [![ProducerMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/ProducerMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/ProducerMCP)
 
 <!-- mcp-name: io.github.AceDataCloud/mcp-producer -->

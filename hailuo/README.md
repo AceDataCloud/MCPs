@@ -1,5 +1,7 @@
 # HailuoMCP
 
+[![HailuoMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-hailuo/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-hailuo)
+
 [![HailuoMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/HailuoMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/HailuoMCP)
 
 <!-- mcp-name: io.github.AceDataCloud/mcp-hailuo -->

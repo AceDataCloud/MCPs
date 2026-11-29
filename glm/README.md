@@ -1,5 +1,7 @@
 # MCP GLM Server
 
+[![MCP GLM Server remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-glm/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-glm)
+
 [![MCP GLM Server MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/GlmMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/GlmMCP)
 
 <!-- mcp-name: io.github.AceDataCloud/mcp-glm -->

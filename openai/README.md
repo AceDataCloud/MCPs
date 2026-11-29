@@ -1,5 +1,7 @@
 # OpenAIMCP
 
+[![OpenAIMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-openai/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-openai)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-openai -->
 <!-- mcp-name: io.github.AceDataCloud/mcp-gpt-image -->
 

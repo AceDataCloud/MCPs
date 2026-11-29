@@ -1,5 +1,7 @@
 # ShortURLMCP
 
+[![ShortURLMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-shorturl/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-shorturl)
+
 [![ShortURLMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/ShortURLMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/ShortURLMCP)
 
 <!-- mcp-name: io.github.AceDataCloud/mcp-shorturl -->
