@@ -30,8 +30,8 @@ async def openai_create_response(
         ResponsesModel,
         Field(
             description=(
-                "The model to use. Supports a wide range of GPT-4, GPT-4o, GPT-5, and "
-                "o-series models including their dated variants. Default is gpt-4.1."
+                "The public model alias to use, including GPT, o-series, Gemini 3.8 Flash "
+                "and Gemini 4 Argon/Carbon/Hydrogen/Neon. Default is gpt-4.1."
             )
         ),
     ] = DEFAULT_RESPONSES_MODEL,
@@ -106,7 +106,9 @@ async def openai_create_response(
     ] = None,
     store: Annotated[
         bool | None,
-        Field(description="Whether to store the output of this response."),
+        Field(
+            description="Whether to store the response; defaults depend on the model. For Gemini, omit or set false and supply conversation history in input."
+        ),
     ] = None,
     stream_options: Annotated[
         dict[str, Any] | None,

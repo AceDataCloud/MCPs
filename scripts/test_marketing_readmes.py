@@ -200,6 +200,22 @@ class CredentialGuideTest(unittest.TestCase):
             refresh_token_guide("no managed block", "suno"), "no managed block"
         )
 
+    def test_service_key_steps_are_short_and_keep_only_the_copy_screenshot(self):
+        from scripts.token_onboarding import API_GUIDE
+
+        steps, rest = API_GUIDE.split("\n\n", 1)
+        self.assertEqual(len(steps.splitlines()), 3)
+        self.assertNotIn("→ Create", steps)
+        self.assertIn("General application", steps)
+        self.assertIn("Manage Keys", steps)
+        self.assertTrue(rest.startswith("![Copy an application API key"))
+        self.assertIn("get-api-key-en.png", rest)
+        self.assertNotIn("create-api-key-en.png", API_GUIDE)
+        self.assertIn("**Optional — separate integration key:**", rest)
+        self.assertIn("/documents/platform-credential-create", rest)
+        self.assertIn("/models", API_GUIDE)
+        self.assertNotIn("docs.acedata.cloud", API_GUIDE)
+
     def test_bundle_readmes_have_marketplace_attribution(self):
         for name in ("README.md", "README.zh-CN.md"):
             text = (ROOT / "vscode-bundle" / name).read_text()

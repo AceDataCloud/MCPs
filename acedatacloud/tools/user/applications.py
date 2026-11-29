@@ -89,7 +89,7 @@ async def acedatacloud_create_application(
 async def acedatacloud_get_application(
     application_id: Annotated[str, Field(description="Application UUID.")],
 ) -> str:
-    """Get application/service details; proxy balances may be last-saved when sync pauses or times out, so check service status separately."""
+    """Get application/service details. Legacy Proxy applications are disabled; historical balances do not indicate usable service credit."""
     try:
         return dumps(await client.get(f"/applications/{application_id}"))
     except PlatformError as error:

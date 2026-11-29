@@ -153,8 +153,8 @@ def render_usage_guide(profile: ToolProfile = "curated", tool_names: set[str] | 
             "- API usage records and billing summaries cover the most recent 60 days; request/response "
             "bodies expire after 30 days without changing charges, usage or aggregate totals. "
             "Save bodies at call time if longer retention is needed.",
-            "- Proxy balances may be last-saved when synchronization is paused or times out; "
-            "check service status separately. A positive balance does not prove availability.",
+            "- Legacy Proxy services are retired and their applications are disabled; historical balances "
+            "do not indicate usable service credit. A positive balance does not prove availability.",
             "- Read allow_overdraft before treating a low balance as a hard stop: it defaults to "
             "false and is admin-controlled, not a customer write option. Authorized Usage "
             "applications keep billing their own balance; negative amounts are unsettled usage. "

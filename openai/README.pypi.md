@@ -42,7 +42,7 @@ The Platform catalog hides OpenAI image API/model entries and companion image gu
 ## Features
 
 - **Chat Completions** — Access GPT-4, GPT-4o, GPT-5, o1, o3, o4-mini, and many more models
-- **Responses API** — Extended model variant support including dated releases and search-preview models
+- **Responses API** — Extended model variants, including Gemini 3.8 Flash and Gemini 4 Argon/Carbon/Hydrogen/Neon with text/image input and client-executed function tools
 - **Image Generation** — Create images with gpt-image-1, gpt-image-2, GPT Image 2.5/2.6 Flare/Sunburst standard, reverse or official variants, dall-e-3, and nano-banana models
 - **Image Editing** — Modify existing images with AI
 - **Text Embeddings** — Generate vector representations with text-embedding-3 models
@@ -103,15 +103,13 @@ VS Code-specific workspace config (OAuth):
 <!-- BEGIN TOKEN ONBOARDING -->
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+3. Copy the **API Key** from the General application card, or open **Keys / Manage Keys** to copy an existing key. Paste only the raw token into the client's API Key / API Token field or environment variable, without quotation marks, spaces, or `Bearer `. Only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
+Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays. Task lookup does not grant permission to submit a generation. Never put the key in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance.
 
-Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
+**Optional — separate integration key:** After setup, use **Keys / Manage Keys → Create** if you need an independently revocable key. Review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**, then copy the new token from the key list. See the [detailed credential guide](https://platform.acedata.cloud/documents/platform-credential-create?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 <!-- END TOKEN ONBOARDING -->
 
 A fixed Bearer header bypasses OAuth. If the header is invalid, remove it before trying browser sign-in; keep the saved credential private.
@@ -221,6 +219,8 @@ For **401**, check which auth route the client used and whether the token or OAu
 | `openai_get_usage_guide` | Get comprehensive usage guide |
 
 ## Supported Models
+
+`gpt-5-all` is available through both `openai_chat_completion` and `openai_create_response`. The Responses tool also accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`; these aliases are not added to the OpenAI Chat tool. For Gemini Responses, omit `store` or set it to `false` and supply conversation history in `input`. The MCP tool returns complete JSON, not a streaming connection. Check the [current Responses contract](https://platform.acedata.cloud/documents/openai-responses?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and account access before submitting.
 
 ### Chat Completion Models
 - **GPT-6.1 Terra**: `gpt-6.1-terra` works with `openai_chat_completion` and `openai_create_response`. Start with `reasoning_effort="low"` for Chat or `reasoning={"effort": "low"}` for Responses; supported levels are `low`, `medium`, `high`, `xhigh`, and `max`, not `none` or `minimal`. Inputs above 272,000 tokens use long-context pricing; check current account access and prices.

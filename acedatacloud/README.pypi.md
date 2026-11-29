@@ -491,15 +491,14 @@ do not mean the call was free or failed: body expiry does not change charges, us
 model aggregates or effective-result statistics. Save bodies at call time if you
 need longer retention; a later detail lookup or export cannot recover expired bodies.
 
-### Check proxy balances before relying on availability
+### Legacy Proxy services are retired
 
-Use `acedatacloud_get_balance` for a compact balance summary, then
-`acedatacloud_get_application(application_id=...)` for application and service details.
-For proxy services, paused balance synchronization or a synchronization timeout
-returns the **last saved balance**, not proof that the service is currently available.
-Check service status separately, along with the application's `disabled` and
-`expired_at` fields, even when `remaining_amount` is positive. Balance URLs,
-platform-token authentication and response field names are unchanged.
+Legacy Proxy services are private and their applications are disabled. Historical
+balances and usage records do not indicate usable service credit. Do not use these
+records to onboard a new proxy integration. For active services, use
+`acedatacloud_get_balance` and `acedatacloud_get_application(application_id=...)`;
+check `disabled` and `expired_at` as well as `remaining_amount`. A positive balance
+does not prove availability.
 
 ### Interpret overdraft status
 
