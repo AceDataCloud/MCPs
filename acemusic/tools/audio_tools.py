@@ -7,7 +7,7 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
-from core.types import DEFAULT_MODEL, AceMusicModel
+from core.types import DEFAULT_MODEL, AceMusicModel, AssetType
 from core.utils import format_result
 
 
@@ -18,18 +18,29 @@ async def acemusic_generate_music(
     ],
     model: AceMusicModel = DEFAULT_MODEL,
     callback_url: str | None = None,
+    asset_id: Annotated[str | None, Field(min_length=1)] = None,
+    asset_type: AssetType | None = None,
+    idempotency_key: str | None = None,
 ) -> str:
     """Submit one ACE Music task from an idea, targeting two song candidates.
 
     This is a paid generation. Save the returned task ID and use acemusic_get_task
     until the group reaches a terminal state. Never resubmit to check progress.
-    A callback is optional; use a real webhook you control.
+    For reference generation, provide the ID and type of one available owned asset
+    with acemusic-v1.1. MIDI and video references are available. Generating from an
+    image currently returns HTTP 503. Use the same idempotency key for recovery.
     """
+    if (asset_id is None) != (asset_type is None):
+        raise ValueError("Provide asset_id and asset_type together")
+    if asset_id is not None and (not asset_id.strip() or model != "acemusic-v1.1"):
+        raise ValueError("Reference generation requires an asset ID and acemusic-v1.1")
     result = await client.generate_audio(
         action="generate",
         model=model,
         custom=False,
         prompt=prompt,
+        **({"asset_id": asset_id, "asset_type": asset_type} if asset_id is not None else {}),
+        **({"idempotency_key": idempotency_key} if idempotency_key is not None else {}),
         **({"callback_url": callback_url} if callback_url else {}),
     )
     return format_result(result, submission=True)

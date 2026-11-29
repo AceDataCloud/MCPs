@@ -13,9 +13,13 @@ def task_state(data: dict[str, Any]) -> str:
     response = data.get("response")
     if not isinstance(response, dict):
         response = data
+    if state == "submission_unknown":
+        return state
     if state in SUCCESS | FAILURE:
         return state
     response_state = str(response.get("state") or response.get("status") or "").lower()
+    if response_state == "submission_unknown":
+        return response_state
     if response_state in SUCCESS | FAILURE:
         return response_state
     if response.get("success") is False:
@@ -36,7 +40,7 @@ def format_result(data: dict[str, Any], *, submission: bool = False) -> str:
             "task_id": task_id,
             "state": state,
             "terminal_state_reached": terminal,
-            "should_poll": not terminal,
+            "should_poll": not terminal and state != "submission_unknown",
             "poll_tool": "acemusic_get_task",
             "polling_interval_seconds": 10,
             "next_step": (
@@ -45,6 +49,10 @@ def format_result(data: dict[str, Any], *, submission: bool = False) -> str:
                 else "Save this task ID. Wait 10 seconds, then query the same task. On a client wait timeout, keep this ID for recovery; do not submit a replacement."
             ),
         }
-        if submission and not terminal:
+        if state == "submission_unknown":
+            result["mcp_task_polling"]["next_step"] = (
+                "Retain the task and trace IDs for reconciliation before taking further action."
+            )
+        if submission and not terminal and state != "submission_unknown":
             result["mcp_task_polling"]["submission_accepted"] = True
     return json.dumps(result, ensure_ascii=False, indent=2)

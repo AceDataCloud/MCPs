@@ -170,3 +170,55 @@ async def test_reference_schema_and_capability_discovery_agree():
     capabilities = json.loads(acemusic_get_capabilities())
     assert capabilities["actions"] == ["generate", "upload", "cover", "mashup"]
     assert not {"upload", "cover", "mashup"} & set(capabilities["unsupported"])
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_asset_upload_lookup_history_and_reference_generation():
+    from tools.asset_tools import acemusic_get_asset, acemusic_list_assets, acemusic_upload_asset
+
+    assets = respx.post("https://api.acedata.cloud/acemusic/assets").mock(
+        side_effect=[
+            httpx.Response(202, json={"task_id": "job"}),
+            httpx.Response(200, json={"success": True, "data": {"id": "asset", "type": "midi"}}),
+            httpx.Response(200, json={"items": [], "count": 0}),
+        ]
+    )
+    audios = respx.post("https://api.acedata.cloud/acemusic/audios").mock(
+        return_value=httpx.Response(202, json={"task_id": "song"})
+    )
+    with patch("core.client.client.api_token", "test-token"):
+        uploaded = json.loads(
+            await acemusic_upload_asset(
+                "midi", "https://example.com/song.mid", idempotency_key="upload"
+            )
+        )
+        assert uploaded["mcp_task_polling"]["task_id"] == "job"
+        assert json.loads(await acemusic_get_asset("asset"))["data"]["type"] == "midi"
+        assert json.loads(await acemusic_list_assets(2, 10, "image")) == {"items": [], "count": 0}
+        await acemusic_generate_music(
+            "folk", asset_id="asset", asset_type="midi", idempotency_key="song"
+        )
+        with pytest.raises(ValueError):
+            await acemusic_generate_music("folk", asset_id="asset")
+        with pytest.raises(ValueError):
+            await acemusic_generate_music(
+                "folk", model="acemusic-v1", asset_id="asset", asset_type="midi"
+            )
+    assert [json.loads(c.request.content) for c in assets.calls] == [
+        {"action": "upload", "type": "midi", "url": "https://example.com/song.mid", "async": True},
+        {"action": "retrieve", "id": "asset"},
+        {"action": "retrieve", "page": 2, "page_size": 10, "type": "image"},
+    ]
+    assert assets.calls[0].request.headers["Idempotency-Key"] == "upload"
+    assert audios.call_count == 1
+    assert audios.calls[0].request.headers["Idempotency-Key"] == "song"
+    assert json.loads(audios.calls[0].request.content)["asset_type"] == "midi"
+
+
+def test_unknown_submission_guides_reconciliation():
+    guide = json.loads(format_result({"task_id": "job", "status": "submission_unknown"}))[
+        "mcp_task_polling"
+    ]
+    assert guide["state"] == "submission_unknown"
+    assert not guide["should_poll"] and not guide["terminal_state_reached"]

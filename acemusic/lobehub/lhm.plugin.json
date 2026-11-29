@@ -203,7 +203,7 @@
     },
     {
       "name": "acemusic_generate_music",
-      "description": "Submit one ACE Music task from an idea, targeting two song candidates.\n\n    This is a paid generation. Save the returned task ID and use acemusic_get_task\n    until the group reaches a terminal state. Never resubmit to check progress.\n    A callback is optional; use a real webhook you control.\n    ",
+      "description": "Submit one ACE Music task from an idea, targeting two song candidates.\n\n    This is a paid generation. Save the returned task ID and use acemusic_get_task\n    until the group reaches a terminal state. Never resubmit to check progress.\n    For reference generation, provide the ID and type of one available owned asset\n    with acemusic-v1.1. Use the same idempotency key for recovery.\n    ",
       "inputSchema": {
         "properties": {
           "prompt": {
@@ -232,6 +232,48 @@
             ],
             "default": null,
             "title": "Callback Url"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asset Id"
+          },
+          "asset_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "midi",
+                  "image",
+                  "video"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Asset Type"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Idempotency Key"
           }
         },
         "required": [
@@ -553,6 +595,166 @@
           "result"
         ],
         "title": "acemusic_upload_audioOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "acemusic_upload_asset",
+      "description": "Import one MIDI, image or video as a separately priced reference where enabled.\n\n    Query the returned task_id using acemusic_get_task. The completed import\n    provides data.id and data.type for subsequent v1.1 idea generation.\n    ",
+      "inputSchema": {
+        "properties": {
+          "type": {
+            "enum": [
+              "midi",
+              "image",
+              "video"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Callback Url"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Idempotency Key"
+          }
+        },
+        "required": [
+          "type",
+          "url"
+        ],
+        "title": "acemusic_upload_assetArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "acemusic_upload_assetOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "acemusic_get_asset",
+      "description": "Read one owned asset by its asset ID. This authenticated lookup is free.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "acemusic_get_assetArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "acemusic_get_assetOutput",
+        "type": "object"
+      }
+    },
+    {
+      "name": "acemusic_list_assets",
+      "description": "List owned assets with optional type filtering. This authenticated lookup is free.",
+      "inputSchema": {
+        "properties": {
+          "page": {
+            "default": 1,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "midi",
+                  "image",
+                  "video"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Type"
+          }
+        },
+        "title": "acemusic_list_assetsArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "acemusic_list_assetsOutput",
         "type": "object"
       }
     }
