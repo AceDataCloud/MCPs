@@ -1,5 +1,7 @@
 # HailuoMCP
 
+[![HailuoMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/HailuoMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/HailuoMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-hailuo -->
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-hailuo.svg)](https://pypi.org/project/mcp-hailuo/)

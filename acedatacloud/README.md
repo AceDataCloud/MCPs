@@ -1,5 +1,7 @@
 # AceDataCloudMCP
 
+[![AceDataCloudMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/AceDataCloudMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/AceDataCloudMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-acedatacloud -->
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-acedatacloud.svg)](https://pypi.org/project/mcp-acedatacloud/)

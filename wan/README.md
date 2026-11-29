@@ -1,5 +1,7 @@
 # WanMCP
 
+[![WanMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/WanMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/WanMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-wan -->
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-wan.svg)](https://pypi.org/project/mcp-wan/)

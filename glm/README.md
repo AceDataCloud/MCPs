@@ -1,5 +1,7 @@
 # MCP GLM Server
 
+[![MCP GLM Server MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/GlmMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/GlmMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-glm -->
 
 A Model Context Protocol (MCP) server for Zhipu GLM chat completions via the AceDataCloud platform.

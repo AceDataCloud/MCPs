@@ -1,5 +1,7 @@
 # ShortURLMCP
 
+[![ShortURLMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/ShortURLMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/ShortURLMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-shorturl -->
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-shorturl.svg)](https://pypi.org/project/mcp-shorturl/)

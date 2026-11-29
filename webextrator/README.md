@@ -1,5 +1,7 @@
 # MCP WebExtrator Server
 
+[![MCP WebExtrator Server MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/WebExtratorMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/WebExtratorMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-webextrator -->
 
 A Model Context Protocol (MCP) server for web rendering and structured content extraction
