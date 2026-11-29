@@ -8,4 +8,4 @@
 
 [全部生态入口](../ECOSYSTEM.md) · [API 与 OpenAPI](https://github.com/AceDataCloud/ACEMusicAPI) · [中文 API 指南](https://docs.acedata.cloud/zh-Hans/guides/acemusic/acemusic_audios.md)
 
-对于已开通的 MIDI、图片和视频参考，可用 `acemusic_upload_asset` 导入素材；用 `acemusic_get_asset` 查本人素材，或用 `acemusic_list_assets` 分页查历史。导入成功后，将 `response.data.id` 与 `response.data.type` 作为 `asset_id`、`asset_type` 传给 `acemusic_generate_music` 的 v1.1 灵感模式。导入与歌曲生成分别计价，素材读取免费。
+MIDI 和视频目前可用于导入和参考生成。图片导入和引用图片生成歌曲暂时返回 HTTP 503，已有图片素材的详情和历史仍可查询。用 `acemusic_upload_asset` 导入 MIDI 或视频，用 `acemusic_get_asset` 查本人素材，或用 `acemusic_list_assets` 分页查历史。导入成功后，将 `response.data.id` 与 `response.data.type` 作为 `asset_id`、`asset_type` 传给 `acemusic_generate_music` 的 v1.1 灵感模式。导入与歌曲生成分别计价，素材读取免费。

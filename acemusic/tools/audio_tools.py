@@ -27,7 +27,8 @@ async def acemusic_generate_music(
     This is a paid generation. Save the returned task ID and use acemusic_get_task
     until the group reaches a terminal state. Never resubmit to check progress.
     For reference generation, provide the ID and type of one available owned asset
-    with acemusic-v1.1. Use the same idempotency key for recovery.
+    with acemusic-v1.1. MIDI and video references are available. Generating from an
+    image currently returns HTTP 503. Use the same idempotency key for recovery.
     """
     if (asset_id is None) != (asset_type is None):
         raise ValueError("Provide asset_id and asset_type together")

@@ -19,7 +19,10 @@ async def acemusic_upload_asset(
     callback_url: str | None = None,
     idempotency_key: str | None = None,
 ) -> str:
-    """Import one MIDI, image or video as a separately priced reference where enabled.
+    """Import one MIDI or video as a separately priced reference.
+
+    Image import and reference generation currently return HTTP 503. Existing image
+    assets remain readable using acemusic_get_asset and acemusic_list_assets.
 
     Query the returned task_id using acemusic_get_task. The completed import
     provides data.id and data.type for subsequent v1.1 idea generation.
