@@ -1,5 +1,9 @@
 # MiniMax H3 MCP
 
+[![MiniMax H3 MCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-minimax/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-minimax)
+
+[![MiniMax H3 MCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/MinimaxMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/MinimaxMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-minimax -->
 
 [![PyPI](https://img.shields.io/pypi/v/mcp-minimax.svg)](https://pypi.org/project/mcp-minimax/)

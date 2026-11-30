@@ -1,5 +1,7 @@
 # Qwen Image MCP Server
 
+[![Qwen Image MCP Server remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-qwen-image/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-qwen-image)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-qwen-image -->
 
 <!-- canonical-documentation -->

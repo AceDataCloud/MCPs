@@ -1,5 +1,9 @@
 # MCP AiChat Server
 
+[![MCP AiChat Server remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-aichat/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-aichat)
+
+[![MCP AiChat Server MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/AiChatMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/AiChatMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-aichat -->
 
 A Model Context Protocol (MCP) server for AI dialogue via the AceDataCloud platform.

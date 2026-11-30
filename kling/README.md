@@ -1,5 +1,9 @@
 # KlingMCP
 
+[![KlingMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-kling/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-kling)
+
+[![KlingMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/KlingMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/KlingMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-kling -->
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-kling.svg)](https://pypi.org/project/mcp-kling/)

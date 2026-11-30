@@ -1,5 +1,9 @@
 # LumaMCP
 
+[![LumaMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-luma/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-luma)
+
+[![LumaMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/LumaMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/LumaMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-luma -->
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-luma.svg)](https://pypi.org/project/mcp-luma/)

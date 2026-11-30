@@ -1,5 +1,9 @@
 # GrokMCP
 
+[![GrokMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-grok/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-grok)
+
+[![GrokMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/GrokMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/GrokMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-grok -->
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-grok.svg)](https://pypi.org/project/mcp-grok/)

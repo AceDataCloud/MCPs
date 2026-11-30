@@ -1,5 +1,9 @@
 # MCP Face Transform Server
 
+[![MCP Face Transform Server remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-face-transform/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-face-transform)
+
+[![MCP Face Transform Server MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/FaceTransformMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/FaceTransformMCP)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-face-transform -->
 
 A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server that
