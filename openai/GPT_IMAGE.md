@@ -4,7 +4,7 @@
 
 This is the GPT Image-only MCP profile maintained in the existing OpenAIMCP package. It exposes image creation, editing, the same task's retrieval, task lookup and model information. Chat, audio, embeddings, DALL-E and Nano Banana are excluded from this profile. It is an Ace Data Cloud integration, not an OpenAI-endorsed application.
 
-The `io.github.AceDataCloud/mcp-gpt-image` [official Registry entry](https://registry.modelcontextprotocol.io/?q=io.github.AceDataCloud%2Fmcp-gpt-image) is **active at 2026.10.18.2**, matching the public `mcp-openai-pro` package (read back 2026-10-19). A catalog-consuming client should install that package with the manifest's `--profile gpt-image` arguments. Source and public release artifacts were verified separately; normal GUI catalog installation is still an independent client check, not implied by Registry presence.
+See the [official Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AceDataCloud%2Fmcp-gpt-image/versions/latest) for the current transport configuration and matching public package version for `io.github.AceDataCloud/mcp-gpt-image`.
 
 ## 1. Get a token with image and task permissions
 
@@ -20,7 +20,9 @@ These are existing Ace platform screenshots from the pinned SunoDify tutorial so
 
 ## 2. Install the service profile
 
-Install the exact package version advertised by the Registry; the first verified profile release is `2026.10.18.2`. The package remains `mcp-openai-pro`; the profile is selected explicitly:
+**Hosted Streamable HTTP.** Use `https://gpt-image.mcp.acedata.cloud/mcp` and configure `Authorization: Bearer <application-key>` in your client's private headers. In VS Code, install [GPT Image](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-gpt-image), run **GPT Image: Set Ace Data Cloud API Key**, and enter the raw key. The extension adds the `Bearer ` prefix.
+
+**Local stdio.** Install the exact `mcp-openai-pro` version advertised by the Registry and pass `--profile gpt-image`:
 
 ```json
 {
@@ -34,7 +36,7 @@ Install the exact package version advertised by the Registry; the first verified
 }
 ```
 
-The Registry config starts the five-tool profile over stdio. A client consuming the Registry should apply its package/environment fields directly. For a client without catalog support, merge the configuration into that client's user-level MCP settings and keep it private. Replace `YOUR_ACE_APPLICATION_TOKEN` with the raw token, without `Bearer `. Store it in the client's secret settings when available.
+Apply the entry's `packages` fields in a client that supports Registry installation. For manual stdio setup, merge the example into your private user-level MCP settings. Replace `YOUR_ACE_APPLICATION_TOKEN` with the raw key. Use your client's secret storage when available.
 
 To run the same profile for a Streamable HTTP client, start
 `mcp-openai-pro --profile gpt-image --transport http` with
@@ -70,9 +72,9 @@ No paid generation was performed for this guide. Local protocol tests use mocked
 
 ## 中文说明
 
-这是 Ace Data Cloud 提供的 GPT Image 独立工具入口，复用现有 OpenAIMCP 的接口、错误与任务查询实现，不是把通用服务器换个名字重复上架。2026-10-19已从官方目录和公开PyPI读回匹配版本2026.10.18.2；目录已收录不代表所有客户端普通安装或收费结果都已验证。
+这是 Ace Data Cloud 提供的 GPT Image 独立工具入口，复用现有 OpenAIMCP 的接口、错误与任务查询实现。通过上面的 Registry 链接查询当前配置和包版本。
 
-进入 **Applications → General application** 复制或创建专用 API Token，核对权限、余额及当前价格。目录客户端按包字段安装；手动客户端使用上面的 `--profile gpt-image`，将原始 Token 放进 `ACEDATACLOUD_API_TOKEN`。先调用免费本地模型说明；收费生成需要明确选择模型和预算。拿到 `task_id` 后只查同一 ID 到终态，不为轮询重复生成。
+进入 **Applications → General application** 复制或创建专用 API Token，核对权限、余额及当前价格。使用 HTTPS 时在客户端的私密配置中填写 `Authorization: Bearer <application-key>`。使用 stdio 时加上 `--profile gpt-image`，将原始 Token 放进 `ACEDATACLOUD_API_TOKEN`。先调用免费模型说明。收费生成需要明确选择模型和预算。拿到 `task_id` 后，只查同一 ID 到终态。
 
 GPT Image 2.6 adds `gpt-image-2.6-flare` and `gpt-image-2.6-sunburst`, each with `:reverse` and `:official` variants. Generation and edits accept `xhigh`/`max` with the same raster contract as 2.5. Plain/reverse variants cost 0.22 Credits per image; official variants use the same token rates as 2.5. SVG is not exposed. Native GIF is available on the verified variants described below.
 

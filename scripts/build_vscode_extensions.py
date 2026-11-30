@@ -364,28 +364,28 @@ def render_readme(svc: Service, tools: list[tuple[str, str]]) -> str:
     )
 
     if svc.alias == "openai":
-        # The hosted server also has chat/audio tools; this card documents only
-        # the image/task subset and must not claim it filters the remote schema.
+        # The standalone extension uses the GPT Image profile. The main README
+        # documents the general OpenAI server's tools.
         tools = [
             (
-                "openai_list_image_models",
+                "gpt_image_list_models",
                 "Read image-model reference information without generating an image.",
             ),
             (
-                "openai_generate_image",
+                "gpt_image_generate",
                 "Submit one image-generation task after reviewing model, quality, count and price.",
             ),
             (
-                "openai_edit_image",
+                "gpt_image_edit",
                 "Submit an image-editing task after reviewing the request and price.",
             ),
             (
-                "openai_get_task",
-                "Read the status and result of the same original task ID.",
+                "gpt_image_get_task",
+                "Pass the original task ID as `id` to check its status and result.",
             ),
             (
-                "openai_get_tasks_batch",
-                "Read several existing task IDs without generating new images.",
+                "gpt_image_list_tasks",
+                "List the application's existing tasks without generating new images.",
             ),
         ]
 
@@ -394,12 +394,7 @@ def render_readme(svc: Service, tools: list[tuple[str, str]]) -> str:
         for name, desc in tools:
             tool_table.append(f"| `{name}` | {desc} |")
         tool_table_md = "\n".join(tool_table)
-        tool_count_line = (
-            "**Image/task tools to enable for this card.** The existing hosted server "
-            "also advertises chat/audio tools; this extension does not filter its schema."
-            if svc.alias == "openai"
-            else f"**{len(tools)} tools** available via this server."
-        )
+        tool_count_line = f"**{len(tools)} tools** available via this server."
     else:
         tool_table_md = "_Tool list is dynamically loaded from the server. Run a query to discover available tools._"
         tool_count_line = ""
@@ -581,7 +576,7 @@ BRAND_TOOLS = {
     "suno": ("suno_list_models", "suno_get_task"),
     "seedance": ("seedance_list_models", "seedance_get_task"),
     "happyhorse": ("happyhorse_list_models", "happyhorse_get_task"),
-    "openai": ("openai_list_image_models", "openai_get_task"),
+    "openai": ("gpt_image_list_models", "gpt_image_get_task"),
     "nanobanana": ("nanobanana_list_models", "nanobanana_get_task"),
 }
 

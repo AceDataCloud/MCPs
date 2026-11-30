@@ -57,6 +57,8 @@ def outputs():
                 icons=[profile["icon"]],
             )
             scoped.pop("remotes", None)
+            if remotes := profile.get("remotes"):
+                scoped["remotes"] = remotes
             scoped["packages"][0]["packageArguments"] = profile["package_arguments"]
             yield path.with_name(profile["manifest"]), scoped
 

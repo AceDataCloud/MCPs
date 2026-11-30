@@ -57,9 +57,11 @@ class BrandPackagesTest(unittest.TestCase):
                 self.assertTrue((directory / "LICENSE").is_file())
                 if svc.alias == "openai":
                     text = (directory / "README.md").read_text()
-                    self.assertIn("does not filter its schema", text)
-                    self.assertIn("| `openai_get_task` |", text)
-                    self.assertNotIn("**11 tools** available", text)
+                    remote = json.loads((ROOT / "openai/gpt-image.server.json").read_text())
+                    self.assertEqual(svc.hosted_url, remote["remotes"][0]["url"])
+                    self.assertIn("**5 tools** available", text)
+                    self.assertIn("| `gpt_image_get_task` |", text)
+                    self.assertNotIn("| `openai_get_task` |", text)
                 for filename in ["README.md", "README.zh-CN.md"]:
                     text = (directory / filename).read_text()
                     self.assertIn("SecretStorage", text)
