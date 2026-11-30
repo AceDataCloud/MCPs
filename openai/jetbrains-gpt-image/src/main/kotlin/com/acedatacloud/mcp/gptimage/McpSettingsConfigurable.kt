@@ -16,7 +16,7 @@ class McpSettingsConfigurable : Configurable {
     private var nativePanel: AceServicePanel? = null
     private var apiToken: String = ""
 
-    override fun getDisplayName(): String = "GPT Image MCP"
+    override fun getDisplayName(): String = "Ace Image Studio MCP"
 
     override fun createComponent(): JComponent {
         val settings = McpSettings.getInstance()
@@ -97,10 +97,10 @@ class McpSettingsConfigurable : Configurable {
                     browserLink("Documentation", "https://platform.acedata.cloud/documents/openai-mcp?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen")
                 }
                 row {
-                    browserLink("Source Code", "https://github.com/AceDataCloud/GPT ImageMCP")
+                    browserLink("Source Code", "https://github.com/AceDataCloud/OpenAIMCP/tree/main/jetbrains-gpt-image")
                 }
                 row {
-                    browserLink("PyPI Package", "https://pypi.org/project/mcp-gpt-image/")
+                    browserLink("PyPI Package", "https://pypi.org/project/mcp-openai-pro/")
                 }
             }
         }

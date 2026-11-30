@@ -1,14 +1,14 @@
-# GPT Image
+# Ace Image Studio
 
-Independent GPT Image image integration provided by Ace Data Cloud for JetBrains IDEs. Not an official GPT Image or JetBrains product.
+Generate images with GPT Image models through Ace Data Cloud and check task results. Ace Data Cloud publishes and supports this plugin. OpenAI develops the GPT Image models.
 
 [中文完整教程](README.zh-CN.md)
 
 ## Install from Marketplace
 
-[Open the official installation entry](https://plugins.jetbrains.com/search?search=GPT%20Image), or search **GPT Image** in **Settings → Plugins → Marketplace** and check publisher **AceDataCloud**. Marketplace submission package prepared; this independent plugin is not publicly approved yet. The search link is not a claim of availability.
+[Open the official installation entry](https://plugins.jetbrains.com/plugin/36391), or search **Ace Image Studio** in **Settings → Plugins → Marketplace** and check publisher **AceDataCloud**. Marketplace submission package prepared; this independent plugin is not publicly approved yet. The search link is not a claim of availability.
 
-The new native panel is under **Settings → Tools → GPT Image MCP → GPT Image**. It provides model discovery, an explicit model field, prompt submission, existing-task lookup and the raw service result. It does not require AI Assistant. Plugin installation is free; API operations use your Ace application's permissions and balance.
+The new native panel is under **Settings → Tools → Ace Image Studio MCP → GPT Image**. It provides model discovery, an explicit model field, prompt submission, existing-task lookup and the raw service result. It does not require AI Assistant. Plugin installation is free; API operations use your Ace application's permissions and balance.
 
 ![Official JetBrains Marketplace installation screen](_assets/marketplace-official.png)
 

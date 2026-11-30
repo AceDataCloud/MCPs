@@ -34,12 +34,17 @@ class JetBrainsServiceTest(unittest.TestCase):
                 ROOT / service["directory"] / "src/main/resources/META-INF/plugin.xml"
             ).getroot()
             self.assertEqual(root.findtext("name"), service["title"])
-            self.assertEqual(service["title"], service["brand"])
             self.assertLessEqual(len(service["title"]), 30)
             self.assertEqual(root.findtext("id"), service["package"])
             self.assertNotIn(root.findtext("id"), identities)
             identities.add(root.findtext("id"))
-            self.assertIn("not an official", root.findtext("description"))
+            if provider := service.get("model_provider"):
+                self.assertNotIn(service["brand"], root.findtext("name"))
+                self.assertIn(f'{provider} develops the {service["brand"]} models.', root.findtext("description"))
+                self.assertIn("Ace Data Cloud publishes and supports this plugin.", root.findtext("description"))
+            else:
+                self.assertEqual(service["title"], service["brand"])
+                self.assertIn("not an official", root.findtext("description"))
 
     def test_native_buttons_call_existing_service_tools_and_task_argument(self):
         for service in SERVICES:
