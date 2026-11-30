@@ -85,8 +85,9 @@ jobs:
         run: |
           test -n "$VSCE_PAT"
           npx vsce publish --packagePath service.vsix
-      - name: Verify public validated version
+      - name: Verify public validated version and icon
         env:
           SERVICE: ${{ matrix.service }}
           VERSION: ${{ steps.prepare.outputs.version }}
-        run: node scripts/publish-service-extensions.js verify "$SERVICE" "$VERSION"
+          ICON_DIGEST: ${{ steps.prepare.outputs.iconDigest }}
+        run: node scripts/publish-service-extensions.js verify "$SERVICE" "$VERSION" "$ICON_DIGEST"
