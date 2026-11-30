@@ -1,18 +1,18 @@
-# GPT Image：中文完整教程
+# Ace Image Studio：中文完整教程
 
 [English](README.md)
 
-Ace Data Cloud 提供的独立 GPT Image image 集成，并非 GPT Image 或 JetBrains 官方插件。复用已有 Ace 服务和计费，不新增模型或价格。
+用 Ace Data Cloud 调用 OpenAI 的 GPT Image 模型生成图片，并查询原任务结果。插件由 Ace Data Cloud 发布和维护。
 
 ## 1. 从官方入口安装
 
-打开[JetBrains 官方安装或搜索入口](https://plugins.jetbrains.com/search?search=GPT%20Image)；在 IDE 中进入 **Settings → Plugins → Marketplace**，搜索 **GPT Image** 并核对发布者 **AceDataCloud**。已准备独立插件源码与本地测试包；尚无获批公开版本。搜索链接是官方查询入口，不代表已上架，当前不能从普通市场安装。
+打开[JetBrains 官方安装或搜索入口](https://plugins.jetbrains.com/plugin/36391)；在 IDE 中进入 **Settings → Plugins → Marketplace**，搜索 **Ace Image Studio** 并核对发布者 **AceDataCloud**。已准备独立插件源码与本地测试包；尚无获批公开版本。搜索链接是官方查询入口，不代表已上架，当前不能从普通市场安装。
 
 ![JetBrains 官方插件市场安装界面](_assets/marketplace-official.png)
 
 图片来自 [JetBrains 插件安装文档](https://www.jetbrains.com/help/idea/managing-plugins.html)，2026.2 官方资源，2026-10-18 下载核验，原始拍摄日期未披露。图中为其他插件的真实安装入口，不是本服务已安装或调用成功的截图。
 
-新版本批准发布后打开 **Settings → Tools → GPT Image MCP → GPT Image**。这是新原生服务页签，不需要 AI Assistant 或 uv；原生面板的实际 GUI 截图尚待验收，不用官方空白图冒充新界面。
+新版本批准发布后打开 **Settings → Tools → Ace Image Studio MCP → GPT Image**。这是新原生服务页签，不需要 AI Assistant 或 uv；原生面板的实际 GUI 截图尚待验收，不用官方空白图冒充新界面。
 
 ## 2. 注册、登录并取得专用 API Token
 
@@ -30,7 +30,7 @@ Ace Data Cloud 提供的独立 GPT Image image 集成，并非 GPT Image 或 Jet
 
 ## 3. 在本平台填写 Key
 
-在 **Tools → GPT Image MCP → GPT Image** 的 **Application API Key** 密码框粘贴原始 Key。新原生页签的 Key 仅留内存，关闭设置页后清空。不要把 Key 放进提示词、截图、共享项目或 Git。
+在 **Tools → Ace Image Studio MCP → GPT Image** 的 **Application API Key** 密码框粘贴原始 Key。新原生页签的 Key 仅留内存，关闭设置页后清空。不要把 Key 放进提示词、截图、共享项目或 Git。
 
 第二个 **AI Assistant MCP (optional)** 页签是另一条可选配置路径，旧 helper 的独立 Key 仍采用原有本地存储；不要把这个旧行为误解为新原生面板保存了 Key。
 
