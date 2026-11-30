@@ -19,7 +19,7 @@
 
 ## 2. 独立安装命名预设
 
-运行 `goose info` 查看当前 profile 的配置目录。将本目录的 `acedatacloud.json` 复制到该配置目录下的 `custom_providers/`，不要覆盖其他已有预设。
+运行 `goose info` 查看当前 profile 的配置目录。如有需要，先创建其中的 `custom_providers/` 目录，再将 [`acedatacloud.json`](acedatacloud.json) 保存成 `custom_providers/custom_acedatacloud.json`。Goose 打开配置时按服务商 ID 查找同名文件。如果之前已经安装为 `acedatacloud.json`，请将它改名为 `custom_acedatacloud.json`。如果目标文件已存在，先核对需要保留的设置，再只留一份。
 
 在启动 goose 的进程环境设置 `ACEDATACLOUD_API_TOKEN`，或通过 goose 对该服务商的正常凭据设置保存 Key。使用环境变量时，可在 Bash 终端隐藏输入：
 
@@ -30,7 +30,7 @@ export ACEDATACLOUD_API_TOKEN
 goose session
 ```
 
-安装后才可选择 **Ace Data Cloud**，再选 `gpt-4.1-mini` 或 `gpt-4.1`。已经打开的桌面进程不会自动继承后来终端设置的变量；需要让启动它的进程获得环境变量并重新打开。本预设没有新增 Key 弹窗，不要求用户在 prompt 中提交凭据。
+安装后选择 **Ace Data Cloud**，再选 `gpt-4.1-mini` 或 `gpt-4.1`。已用 Goose 1.61.1 核验安装文件名和这两个模型。若通过环境变量设置 Key，请从带该变量的环境重新启动桌面客户端。
 
 公开传输地址固定为 `https://api.acedata.cloud/openai/chat/completions`。两个模型 ID 是可选列表，不是自动 fallback；不暗示图像、音频、Responses、视觉或推理参数也已兼容。
 
