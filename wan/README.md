@@ -38,6 +38,12 @@ Generate AI videos from text or images directly from Claude, VS Code, or any MCP
 | `wan_list_resolutions` | List all available resolution options. |
 | `wan_list_actions` | List all available Wan API actions and corresponding tools. |
 
+## Kiro
+
+[![Add Wan to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=acedatacloud-wan&config=%7B%22url%22%3A%22https%3A%2F%2Fwan.mcp.acedata.cloud%2Fmcp%22%2C%22headers%22%3A%7B%22Authorization%22%3A%22Bearer%20%24%7BACEDATACLOUD_API_TOKEN%7D%22%7D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+
+See the [Kiro setup guide](https://github.com/AceDataCloud/WanMCP/blob/main/readme/KIRO.md) for credentials, the first model lookup, and the pinned local package.
+
 ## Connect: hosted OAuth, API token, or local stdio
 
 The hosted endpoint is `https://wan.mcp.acedata.cloud/mcp`. Choose one route for the MCP client:
