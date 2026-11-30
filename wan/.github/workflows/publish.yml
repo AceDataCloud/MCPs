@@ -177,6 +177,8 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     needs: [build]
     runs-on: ubuntu-latest
+    env:
+      EXT_ID: acedatacloud.mcp-wan
     steps:
       - uses: actions/checkout@v6
 
@@ -193,7 +195,6 @@ jobs:
           YEAR=$(date +'%Y')
           MMDD=$(date +'%-m%d')
           export YEAR MMDD
-          export EXT_ID="acedatacloud.mcp-wan"
           LATEST_BUILD=$(node -e "
             const https = require('https');
             const data = JSON.stringify({
@@ -238,11 +239,19 @@ jobs:
 
       - name: Package extension
         working-directory: vscode
-        run: vsce package --no-git-tag-version
+        run: vsce package --no-git-tag-version --out "$RUNNER_TEMP/extension.vsix"
 
       - name: Publish to VS Code Marketplace
-        working-directory: vscode
-        run: vsce publish --no-git-tag-version -p ${{ secrets.VSCE_PAT }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: vsce publish --packagePath "$RUNNER_TEMP/extension.vsix" -p "$VSCE_PAT"
+
+      - name: Verify the public Marketplace VSIX and icon
+        uses: AceDataCloud/MCPs/.github/actions/verify-vscode-marketplace@main
+        with:
+          package-path: ${{ runner.temp }}/extension.vsix
+          extension-id: ${{ env.EXT_ID }}
+          version: ${{ env.VERSION }}
 
   publish-jetbrains:
     name: Publish JetBrains Plugin
