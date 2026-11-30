@@ -4,13 +4,9 @@
 
 Use the **GPT Image-only profile**, not the generic OpenAI remote server. The published `mcp-openai-pro` package accepts `--profile gpt-image` and exposes exactly five tools: `gpt_image_generate`, `gpt_image_edit`, `gpt_image_get_task`, `gpt_image_list_tasks`, and `gpt_image_list_models`. It reuses the maintained Ace client and task/error handling. This integration is provided by Ace Data Cloud, not endorsed by OpenAI.
 
-## 1. Find the correct entry and distinguish publication stages
+## 1. Open the GPT Image Connector
 
-The [official MCP Registry entry](https://registry.modelcontextprotocol.io/?q=io.github.AceDataCloud%2Fmcp-gpt-image) is the dedicated `io.github.AceDataCloud/mcp-gpt-image` profile. Its manifest installs `mcp-openai-pro` with `--profile gpt-image`; use the package version actually shown there.
-
-Glama can ingest Registry and source-repository metadata, but that does not prove it has indexed this dedicated profile. Search Glama for [GPT Image](https://glama.ai/mcp/servers?query=GPT%20Image), verify the author is **AceDataCloud**, and inspect the advertised tools and package arguments. A dedicated GPT Image Glama listing and ordinary installation remain **unverified** as of 2026-10-19. Do not interpret a missing search result as permission to install an unrelated provider.
-
-The existing [OpenAIMCP Glama page](https://glama.ai/mcp/servers/AceDataCloud/OpenAIMCP) and its remote connector describe the general server, which includes chat/audio/embedding and other image tools. They are not a dedicated GPT Image install. There is **no separate hosted GPT Image URL** in this release; do not invent one or point a profile-only configuration at `openai.mcp.acedata.cloud/mcp`.
+Open [GPT Image on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-gpt-image). The Connector displays the dedicated `https://gpt-image.mcp.acedata.cloud/mcp` endpoint. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AceDataCloud%2Fmcp-gpt-image/versions/latest) provides that endpoint and the current stdio package version.
 
 This real **2026-10-17 Suno page** illustrates Glama's directory navigation only. It is not a GPT Image listing, authorization screen or successful image result. Glama may change its controls.
 
@@ -32,7 +28,9 @@ These unchanged screenshots come from the [SunoDify source pinned at 8d3d0357](h
 
 ## 3. Install the five-tool profile
 
-A Glama catalog install is ready only when its **package** configuration supports the profile arguments and per-user environment variable below. If a dedicated profile record appears, check these exact fields before installing. The following local stdio configuration is also usable by compatible external clients; manually importing it is **not** evidence of a Glama catalog install:
+To connect by HTTPS, copy the endpoint from the Glama Connector into your MCP client's private settings. Set the request header `Authorization: Bearer <application-key>`.
+
+For a local stdio connection, use the following configuration in a compatible MCP client.
 
 ```json
 {
@@ -64,8 +62,8 @@ Save the returned `task_id`. Call `gpt_image_get_task` with that same `id` until
 
 | Symptom | Action |
 |---|---|
-| Dedicated entry missing in Glama | Search the exact profile name and check the official Registry. Downstream ingestion/claim is a separate review; do not call the generic OpenAI record a dedicated listing. |
-| Unexpected chat/audio tools | Preserve `--profile gpt-image`; remove a mistaken generic remote configuration. |
+| Dedicated entry missing from search results | Open the GPT Image Connector link above or use the official Registry entry. |
+| Unexpected chat/audio tools | Check the dedicated GPT Image endpoint for HTTPS, or preserve `--profile gpt-image` for stdio. |
 | Unknown profile flag | Check the installed package version against the public manifest; an old package may predate the profile. |
 | 401 / 403 | Check the raw application Token, model/API access, expiration, limits and balance. Do not bypass a moderation/access denial with a new key. |
 | No model supplied | Choose a GPT Image model explicitly after reviewing price; there is no hidden fallback. |
@@ -76,10 +74,10 @@ Save the returned `task_id`. Call `gpt_image_get_task` with that same `id` until
 
 ## 中文操作指南
 
-1. 搜索 Glama 的 **GPT Image** 并核对作者 AceDataCloud、独立五个 `gpt_image_*` 工具和 `--profile gpt-image` 参数。官方 MCP Registry 已有独立配置，不等于 Glama 已导入；截至2026-10-19普通 Glama 搜索、安装和授权仍未完成验收。现有 OpenAIMCP 页面是通用服务，不能冒充独立影像入口。
+1. 打开 [Glama 的 GPT Image Connector](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-gpt-image)，复制专属 HTTPS 地址 `https://gpt-image.mcp.acedata.cloud/mcp`。
 2. [注册或登录 Ace](https://platform.acedata.cloud/?utm_source=glama&utm_medium=referral&utm_campaign=evergreen) → [Applications／我的应用](https://platform.acedata.cloud/console/applications?utm_source=glama&utm_medium=referral&utm_campaign=evergreen) → **General application／通用应用**。缺少时先初始化；核对模型/API权限、有效期、用量、余额和当前价格。
 3. 用图中①复制已有Key，或② **Manage Keys → Create**建立专用Token。API限制要同时允许所需图片操作和`/openai/tasks`。图片已打码，原图Dify示例名不要求照抄；不要用平台管理Token代替应用API Token。
-4. 包配置必须保留上方stdio命令的`--profile gpt-image`，原始Token放在私密`ACEDATACLOUD_API_TOKEN`环境变量中，不加Bearer。没有独立GPT Image远程URL；不能用genericOpenAI远程地址代替。Glama托管包的具体参数/密钥表单尚待真实登录核验，不虚构按钮或部署成功。
+4. 使用 HTTPS 时，在客户端私密请求头中填 `Authorization: Bearer <application-key>`。使用本地 stdio 时，保留 `--profile gpt-image` 并将原始 Token 填入 `ACEDATACLOUD_API_TOKEN`。
 5. 先检查五工具并调用免费`gpt_image_list_models`；确认实际价格和预算后才提交一次生成/编辑，保存任务ID，之后只查同一ID到终态再展示最终图片。未跑收费示例，没有Glama终态、媒体或账单成功截图。
 
 图源：真实Glama Suno入口图2026-10-17；Ace应用Key图来自固定SunoDify提交，2026-10-18核验、未重画。两者只作对应步骤参考，不证明GPT Image已在Glama上线。

@@ -22,7 +22,7 @@ These are existing Ace platform screenshots from the pinned SunoDify tutorial so
 
 **Hosted Streamable HTTP.** Use `https://gpt-image.mcp.acedata.cloud/mcp` and configure `Authorization: Bearer <application-key>` in your client's private headers. In VS Code, install [GPT Image](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-gpt-image), run **GPT Image: Set Ace Data Cloud API Key**, and enter the raw key. The extension adds the `Bearer ` prefix.
 
-**Local stdio.** Install the exact `mcp-openai-pro` version advertised by the Registry and pass `--profile gpt-image`:
+**Local stdio.** Use `mcp-openai-pro` with `--profile gpt-image`.
 
 ```json
 {
@@ -36,7 +36,7 @@ These are existing Ace platform screenshots from the pinned SunoDify tutorial so
 }
 ```
 
-Apply the entry's `packages` fields in a client that supports Registry installation. For manual stdio setup, merge the example into your private user-level MCP settings. Replace `YOUR_ACE_APPLICATION_TOKEN` with the raw key. Use your client's secret storage when available.
+Apply the entry's `packages` fields in a client that supports Registry installation. For a manual setup that pins the same version, use the Registry's package version in `uvx --from mcp-openai-pro==VERSION mcp-openai-pro --profile gpt-image`. Replace `YOUR_ACE_APPLICATION_TOKEN` with the raw key in your private client settings. Use your client's secret storage when available.
 
 To run the same profile for a Streamable HTTP client, start
 `mcp-openai-pro --profile gpt-image --transport http` with

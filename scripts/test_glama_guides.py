@@ -61,8 +61,9 @@ class GlamaGuideTest(unittest.TestCase):
         self.assertEqual(installed["args"], ["mcp-openai-pro", "--profile", "gpt-image"])
         self.assertEqual(set(installed["env"]), {"ACEDATACLOUD_API_TOKEN"})
         self.assertNotIn("url", installed)
-        self.assertIn("no separate hosted GPT Image URL", guide)
-        self.assertIn("not a dedicated GPT Image install", guide)
+        manifest = json.loads((ROOT / "openai/gpt-image.server.json").read_text())
+        self.assertIn(f"https://glama.ai/mcp/connectors/{manifest['name']}", guide)
+        self.assertIn(manifest["remotes"][0]["url"], guide)
         self.assertNotIn("`openai_generate_image`", guide)
         self.assertNotIn("`openai_list_image_models`", guide)
 
