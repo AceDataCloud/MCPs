@@ -1,5 +1,7 @@
 # MCP Image2Text Server
 
+![Image to Text product icon](https://cdn.acedata.cloud/uploads/plugin-image-to-text-d1f3dde54cfb4ef90caa.png)
+
 A Model Context Protocol (MCP) server for AceDataCloud's Image2Text captcha-solving APIs.
 
 ## Features
