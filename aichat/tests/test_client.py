@@ -1,5 +1,6 @@
 """Unit tests for HTTP client."""
 
+import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
@@ -7,6 +8,7 @@ import pytest
 
 from core.client import AiChatClient
 from core.exceptions import AiChatAPIError, AiChatAuthError, AiChatTimeoutError
+from tools import chat_tools
 
 
 @pytest.fixture
@@ -215,3 +217,92 @@ class TestAiChatClient:
 
             with pytest.raises(AiChatTimeoutError, match="/aichat2/conversations"):
                 await client.create_conversation_v2(model="gpt-4.1")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("arguments", "expected_payload", "response"),
+    [
+        (
+            {"action": "retrieve", "conversation_id": "saved-id"},
+            {"action": "retrieve", "id": "saved-id"},
+            {"id": "saved-id", "messages": []},
+        ),
+        (
+            {"action": "retrieve_batch", "ids": ["saved-id"]},
+            {"action": "retrieve_batch", "ids": ["saved-id"]},
+            {"items": [], "count": 0},
+        ),
+        (
+            {"action": "retrieve_batch", "user_id": "user-id"},
+            {"action": "retrieve_batch", "user_id": "user-id"},
+            {"items": [], "count": 0},
+        ),
+        (
+            {"action": "retrieve_batch", "application_id": "app-id"},
+            {"action": "retrieve_batch", "application_id": "app-id"},
+            {"items": [], "count": 0},
+        ),
+        (
+            {"action": "update", "conversation_id": "saved-id", "title": "", "messages": []},
+            {"action": "update", "id": "saved-id", "title": "", "messages": []},
+            {"id": "saved-id", "title": "", "messages": []},
+        ),
+        (
+            {"action": "delete", "conversation_id": "saved-id"},
+            {"action": "delete", "id": "saved-id"},
+            {"id": "saved-id", "deleted": True},
+        ),
+    ],
+)
+async def test_v1_management_dispatch_preserves_wire_contract(
+    client, monkeypatch, respx_mock, arguments, expected_payload, response
+):
+    monkeypatch.setattr(chat_tools, "client", client)
+    route = respx_mock.post("https://api.test.com/aichat/conversations").respond(200, json=response)
+    content, _ = await chat_tools.mcp.call_tool("aichat_create_conversation", arguments)
+    assert json.loads(content[0].text) == response
+    assert route.call_count == 1
+    request = route.calls.last.request
+    assert json.loads(request.content) == expected_payload
+    assert request.headers["authorization"] == "Bearer test-token"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("action", "fields", "response"),
+    [
+        ("retrieve", {"id": "saved-id"}, {"id": "saved-id", "messages": []}),
+        ("retrieve_batch", {}, {"items": [], "total": 0}),
+        (
+            "update",
+            {"id": "saved-id", "title": "", "messages": []},
+            {"id": "saved-id", "success": True},
+        ),
+        ("delete", {"id": "saved-id"}, {"id": "saved-id", "success": True}),
+        (
+            "share",
+            {"id": "saved-id"},
+            {"id": "saved-id", "share_id": "snapshot-id", "shared_at": "2026-11-30T00:00:00Z"},
+        ),
+        ("unshare", {"id": "saved-id"}, {"id": "saved-id", "success": True}),
+    ],
+)
+async def test_v2_management_dispatch_preserves_wire_contract(
+    client, monkeypatch, respx_mock, action, fields, response
+):
+    monkeypatch.setattr(chat_tools, "client", client)
+    route = respx_mock.post("https://api.test.com/aichat2/conversations").respond(
+        200, json=response
+    )
+    content, _ = await chat_tools.mcp.call_tool(
+        "aichat_create_conversation_v2", {"action": action, **fields}
+    )
+    assert json.loads(content[0].text) == response
+    assert route.call_count == 1
+    payload = json.loads(route.calls.last.request.content)
+    assert payload["action"] == action
+    assert "model" not in payload
+    assert "question" not in payload
+    for name, value in fields.items():
+        assert payload[name] == value

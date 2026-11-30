@@ -83,14 +83,20 @@ class AiChatClient:
 
     async def create_conversation(
         self,
-        question: str,
-        model: str,
+        question: str | None = None,
+        model: str | None = None,
         conversation_id: str | None = None,
         preset: str | None = None,
         stateful: bool | None = None,
         references: list[str] | None = None,
+        action: str = "chat",
+        ids: list[str] | None = None,
+        title: str | None = None,
+        messages: list[dict[str, Any]] | None = None,
+        user_id: str | None = None,
+        application_id: str | None = None,
     ) -> dict[str, Any]:
-        """Create an AI conversation.
+        """Create or manage an AI conversation.
 
         Args:
             question: The prompt or question to be answered.
@@ -103,21 +109,26 @@ class AiChatClient:
         Returns:
             API response dictionary containing the answer and conversation ID.
         """
-        payload: dict[str, Any] = {
-            "question": question,
-            "model": model,
+        payload = {
+            key: value
+            for key, value in {
+                "action": action,
+                "question": question,
+                "model": model,
+                "id": conversation_id,
+                "preset": preset,
+                "stateful": stateful,
+                "references": references,
+                "ids": ids,
+                "title": title,
+                "messages": messages,
+                "user_id": user_id,
+                "application_id": application_id,
+            }.items()
+            if value is not None
         }
-        if conversation_id is not None:
-            payload["id"] = conversation_id
-        if preset is not None:
-            payload["preset"] = preset
-        if stateful is not None:
-            payload["stateful"] = stateful
-        if references is not None:
-            payload["references"] = references
 
-        logger.info(f"Creating conversation with model: {model}")
-        logger.debug(f"Question: {question[:100]}...")
+        logger.info(f"Conversation request with action: {action}")
 
         url = f"{self.base_url}/aichat/conversations"
 
