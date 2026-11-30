@@ -157,7 +157,10 @@ Environment Variables:
                 return JSONResponse(
                     {
                         "serverInfo": {"name": "MCP AiChat"},
-                        "authentication": {"required": True, "schemes": ["bearer"]},
+                        "authentication": {
+                            "required": True,
+                            "schemes": ["bearer", "oauth2"] if oauth_provider else ["bearer"],
+                        },
                         "tools": [
                             {
                                 "name": "aichat_create_conversation",
