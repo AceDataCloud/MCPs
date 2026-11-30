@@ -1,5 +1,6 @@
 // Fixed service allowlist. Run from the trusted VSCodeMCP publisher workflow.
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 
 const SERVICES = Object.freeze({
@@ -54,13 +55,13 @@ function nextVersion(versions, now) {
   return prefix + (builds.length ? Math.max(...builds.map(Number)) + 1 : 0);
 }
 
-async function gallery(extension, fetchImpl = fetch, { includeUnvalidated = false } = {}) {
+async function gallery(extension, fetchImpl = fetch, { includeUnvalidated = false, includeFiles = false } = {}) {
   const response = await fetchImpl('https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json;api-version=7.2-preview.1' },
-    // IncludeVersions (1), IncludeVersionProperties (16), IncludeAssetUri (128).
+    // IncludeVersions (1), IncludeFiles (2), IncludeVersionProperties (16), IncludeAssetUri (128).
     // Allocation must include pending uploads; verification excludes them (32).
-    body: JSON.stringify({ filters: [{ criteria: [{ filterType: 7, value: `acedatacloud.${extension}` }] }], flags: 145 | (includeUnvalidated ? 0 : 32) }),
+    body: JSON.stringify({ filters: [{ criteria: [{ filterType: 7, value: `acedatacloud.${extension}` }] }], flags: 145 | (includeFiles ? 2 : 0) | (includeUnvalidated ? 0 : 32) }),
     signal: AbortSignal.timeout(30000),
   });
   if (!response.ok) throw new Error(`Gallery query failed: ${response.status}`);
@@ -80,30 +81,51 @@ async function prepare(service, source, { now = new Date(), fetchImpl = fetch } 
   const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (pkg.publisher !== 'acedatacloud' || pkg.name !== entry.extension) throw new Error('Unexpected publisher/package identity');
   if (!pkg.contributes?.mcpServerDefinitionProviders?.length || !fs.existsSync(path.join(directory, pkg.main))) throw new Error('Missing stable MCP runtime');
+  const icon = typeof pkg.icon === 'string' && packageFiles(directory).get(path.posix.normalize(pkg.icon));
+  if (!icon) throw new Error('Missing declared service icon');
+  const iconDigest = createHash('sha256').update(icon).digest('hex');
   const existing = await gallery(entry.extension, fetchImpl, { includeUnvalidated: true });
   const version = nextVersion((existing?.versions || []).map(x => x.version), now);
   fs.writeFileSync(file, JSON.stringify({ ...pkg, version }, null, 2) + '\n');
-  return { directory, version, extension: entry.extension };
+  return { directory, version, extension: entry.extension, iconDigest };
 }
 
-async function verify(service, expected) {
+async function hasMatchingIcon(version, iconDigest, fetchImpl) {
+  const icon = version.files?.find(file => file.assetType === 'Microsoft.VisualStudio.Services.Icons.Default');
+  if (!icon?.source) return false;
+  const url = new URL(icon.source);
+  const marketplaceHosts = ['acedatacloud.gallerycdn.vsassets.io', 'acedatacloud.gallery.vsassets.io', 'marketplace.visualstudio.com'];
+  if (url.protocol !== 'https:' || url.username || url.password || !marketplaceHosts.includes(url.host)) {
+    throw new Error('Unexpected Marketplace icon source');
+  }
+  const response = await fetchImpl(url.href, { redirect: 'error', signal: AbortSignal.timeout(30000) });
+  return response.ok && createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex') === iconDigest;
+}
+
+async function verify(service, expected, iconDigest, {
+  fetchImpl = fetch,
+  wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
+} = {}) {
   selectServices(service);
   const entry = SERVICES[service];
   if (!entry) throw new Error('Verify one service');
+  if (!/^[0-9a-f]{64}$/.test(iconDigest || '')) throw new Error('Expected service icon SHA-256 is required');
+
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    const extension = await gallery(entry.extension);
+    const extension = await gallery(entry.extension, fetchImpl, { includeFiles: true });
     const flags = new Set(String(extension?.flags || '').split(/,\s*/));
     const version = extension?.versions?.find(x => x.version === expected);
-    if (flags.has('public') && version && String(version.flags || '').split(/,\s*/).includes('validated')) {
-      console.log(`Public Marketplace version verified: acedatacloud.${entry.extension}@${expected}`);
+    if (flags.has('public') && version && String(version.flags || '').split(/,\s*/).includes('validated')
+        && await hasMatchingIcon(version, iconDigest, fetchImpl)) {
+      console.log('Public Marketplace version and icon verified: acedatacloud.' + entry.extension + '@' + expected);
       return;
     }
-    if (attempt < 39) await new Promise(resolve => setTimeout(resolve, 15000));
+    if (attempt < 39) await wait(15000);
   }
-  throw new Error('Expected public/validated version not visible');
+  throw new Error('Expected public/validated version with matching Marketplace icon not visible');
 }
 
-module.exports = { SERVICES, selectServices, serviceMatrix, nextVersion, gallery, prepare, verifyMirror };
+module.exports = { SERVICES, selectServices, serviceMatrix, nextVersion, gallery, prepare, verifyMirror, verify };
 if (require.main === module) {
   const [command, service, argument] = process.argv.slice(2);
   (async () => {
@@ -115,7 +137,7 @@ if (require.main === module) {
         if (/[\r\n]/.test(value)) throw new Error('Invalid output value');
         fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
       }
-    } else if (command === 'verify') await verify(service, argument);
+    } else if (command === 'verify') await verify(service, argument, process.argv[5]);
     else throw new Error('Unknown command');
   })().catch(error => { console.error(error.message); process.exitCode = 1; });
 }

@@ -4,20 +4,18 @@
 
 本集成由 **Ace Data Cloud** 提供，基于现有 OpenAIMCP 包中的独立 GPT Image 配置。它只暴露生成、编辑、同任务查询、批量任务查询和本地模型说明五个工具；不包括聊天、音频、嵌入、DALL-E 或 Nano Banana，也不是 OpenAI 官方出品或背书。
 
-更新日期：2026-10-19。[PR #983](https://github.com/AceDataCloud/MCPs/pull/983) 已合并，官方独立条目与匹配 `mcp-openai-pro` 包已读回 `2026.10.18.2`。正式 wheel 的哈希与公开 PyPI 相同，并完成五工具本地协议会话；本机普通文件 CDN 下载受网络限制，因此还不能把替代产物路径写成所有用户普通目录安装已完成。
-
 ## 1. 官方安装入口与发布状态
 
-官方条目为 [io.github.AceDataCloud/mcp-gpt-image](https://registry.modelcontextprotocol.io/?q=io.github.AceDataCloud%2Fmcp-gpt-image)。2026-10-19搜索 `gpt-image` 已返回 Ace 独立条目，Active版本 `2026.10.18.2`。官方目录按名称搜索，改通用 OpenAI 的描述不能补这个缺口。
+官方条目 [io.github.AceDataCloud/mcp-gpt-image](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AceDataCloud%2Fmcp-gpt-image/versions/latest) 提供当前配置和匹配包版本。
 
-在支持 MCP Registry 的客户端从该条目导入 **Packages**。目录会使用原有 `mcp-openai-pro` 包以及 **`--profile gpt-image`** 参数。若客户端忽略这个参数，就会变成通用 OpenAI 工具集，应停止并检查配置；不能当作正确安装。
+**HTTPS** 使用 `https://gpt-image.mcp.acedata.cloud/mcp`，在客户端的私密请求头中填 `Authorization: Bearer <application-key>`。安装 [GPT Image VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-gpt-image) 后，运行 **GPT Image: Set Ace Data Cloud API Key**，只填写原始 Key，扩展会添加 `Bearer ` 前缀。
 
-本配置没有独立远程 URL。`https://openai.mcp.acedata.cloud/mcp` 是通用 OpenAI 远程服务，不是这个五工具配置。Registry 本身是目录，没有统一聊天、Token 填写或运行按钮；具体安装界面由客户端提供。
+**本地 stdio** 可从 Registry 的 `packages` 字段导入 `mcp-openai-pro` 及 **`--profile gpt-image`** 参数。连接后核对下面的五个工具。安装界面和凭据填写入口由客户端提供。
 
 ## 2. 注册/登录 Ace 并复制或创建专用 Token
 
 1. 打开 [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen)，注册或登录。
-2. 进入 **General application**；尚未创建时选 **Initialize General Application**。复制应用卡片的 API Key，或打开 **Keys / Manage Keys → Create** 新建单独命名的集成凭据，例如 `GPT Image MCP`。
+2. 进入 **General application**。复制应用卡片的 API Key，或打开 **Keys / Manage Keys → Create** 新建单独命名的集成凭据，例如 `GPT Image MCP`。
 3. 核对过期时间、使用额度限制与 Allowed APIs。如果启用接口限制，允许本次图像生成/编辑及 `/openai/tasks` 查询；查询权限不授予生成权限。
 4. 查看当前服务/模型权限、余额和[当前价格](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen)。不要从旧教程推断免费额度或价格，也不要把 `platform-...` 账户管理 Token 当成生成 Key。
 
@@ -29,7 +27,7 @@
 
 ## 3. 客户端中的填写位置
 
-目录支持客户端应读取 manifest 的包、版本、参数和环境变量。手动配置客户端只作为兼容路径，以下应写在其用户级 MCP 配置，不写进聊天正文：
+手动设置本地 stdio 时，把以下内容加入客户端的私有用户级 MCP 配置：
 
 ```json
 {
@@ -43,7 +41,7 @@
 }
 ```
 
-当前可用起点为公开匹配版本 `2026.10.18.2`；实际安装准确版本仍以条目为准。将原始 Token 填进 `ACEDATACLOUD_API_TOKEN`，不加 `Bearer `。优先客户端安全凭据存储；用户级配置若含 Key 就是秘密，不能共享或提交。需要 `uv` 在 PATH 中，以及满足包要求的 Python。
+需要固定版本时，从 Registry 的 `packages` 读取版本号，并运行 `uvx --from mcp-openai-pro==VERSION mcp-openai-pro --profile gpt-image`。将原始 Token 填进 `ACEDATACLOUD_API_TOKEN`。优先使用客户端的私密凭据存储。请将 `uv` 加入 PATH，并安装满足包要求的 Python。
 
 该配置的客户端目录安装/填写 UI 还没有真实验收截图，本文不以假界面或旧客户端原图代替。当前只有本地协议执行证据，不能据此声称所有普通用户安装成功。
 
@@ -83,7 +81,7 @@
 |---|---|
 | 官方目录搜不到 Ace GPT Image | 使用完整官方名称查询；下游客户端可能尚未同步，不能把手动导入当下游已收录。 |
 | `--profile` 不认识 | 旧包不含新配置，核实际安装版本与发布状态。 |
-| 出现聊天/音频或15个通用工具 | 参数没生效或误连通用remote；应是五工具本地配置。 |
+| 出现聊天或音频工具 | HTTPS 核对 `gpt-image.mcp.acedata.cloud`，本地 stdio 核对 `--profile gpt-image`。 |
 | 模型缺失/不支持 | 从 `gpt_image_list_models` 选受限枚举，明确填模型，核账户权限和当前价。 |
 | 401/403 | 核原始Token、有效期、应用范围、生成/任务查询接口限制；不盲目新建Key。 |
 | pending或无图 | 继续查原始 `id`，不要再发生成。 |

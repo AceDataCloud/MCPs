@@ -1,5 +1,7 @@
 # OpenAIMCP
 
+[![OpenAIMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-openai/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-openai)
+
 <!-- mcp-name: io.github.AceDataCloud/mcp-openai -->
 <!-- mcp-name: io.github.AceDataCloud/mcp-gpt-image -->
 
@@ -13,9 +15,9 @@ The AceDataCloud distribution is `mcp-openai-pro`. The unrelated
 
 ## GPT Image in Kiro
 
-[![Add GPT Image to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=acedatacloud-gpt-image&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22mcp-openai-pro%3D%3D2026.11.27.1%22%2C%22mcp-openai-pro%22%2C%22--profile%22%2C%22gpt-image%22%5D%2C%22env%22%3A%7B%22ACEDATACLOUD_API_TOKEN%22%3A%22%24%7BACEDATACLOUD_API_TOKEN%7D%22%7D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+[![Add GPT Image to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=acedatacloud-gpt-image&config=%7B%22url%22%3A%22https%3A%2F%2Fgpt-image.mcp.acedata.cloud%2Fmcp%22%2C%22headers%22%3A%7B%22Authorization%22%3A%22Bearer%20%24%7BACEDATACLOUD_API_TOKEN%7D%22%7D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and make `uvx` available to Kiro. Set `ACEDATACLOUD_API_TOKEN` in the environment that launches Kiro using your own [Ace application key](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Open the install link and allow Kiro to expand that variable. Kiro asks for approval before tool calls.
+Set `ACEDATACLOUD_API_TOKEN` in the environment that launches Kiro using your own [Ace application key](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Open the install link to add the hosted GPT Image server. Kiro expands the variable in the authorization header and asks for approval before tool calls. See [Kiro's MCP configuration guide](https://kiro.dev/docs/mcp/configuration/).
 
 Start with `gpt_image_list_models`. The GPT Image profile exposes five image tools, including `gpt_image_edit` and `gpt_image_get_task`. Generation uses Ace credits.
 
@@ -23,7 +25,7 @@ Start with `gpt_image_list_models`. The GPT Image profile exposes five image too
 
 ## Use GPT Image in Glama
 
-The [GPT Image-only Glama guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/readme/GLAMA.md) uses the published `mcp-openai-pro --profile gpt-image` package and its five image/task tools. The [existing OpenAIMCP source listing](https://glama.ai/mcp/servers/AceDataCloud/OpenAIMCP) is the general server; it is **not** a dedicated GPT Image Connector. A separate Glama profile listing and ordinary install flow remain unverified.
+The [GPT Image Connector on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-gpt-image) points to the dedicated hosted server. See the [Glama setup guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/readme/GLAMA.md) for credentials and first use.
 
 ## GPT Image in goose
 
@@ -31,7 +33,7 @@ Use the independent **GPT Image** native goose plugin: [install and API Token gu
 
 ## GPT Image service profile
 
-Use [GPT Image](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GPT_IMAGE.md) when you only need image generation, editing and task retrieval. It runs `mcp-openai-pro --profile gpt-image`, exposes five image/task tools, requires an explicit GPT Image model, and shares this package's maintained API client. The general OpenAI server remains unchanged. The separate `mcp-gpt-image` Registry entry is active at `2026.10.18.2` (read back 2026-10-19), matching the public package. A catalog client must preserve `--profile gpt-image`; do not substitute the generic remote or infer that every client install has been verified.
+Use the [GPT Image guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GPT_IMAGE.md) to set up the five image and task tools. The [dedicated MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AceDataCloud%2Fmcp-gpt-image/versions/latest) provides the hosted HTTPS endpoint and the current stdio package version. For stdio, keep `--profile gpt-image` in the installation arguments.
 
 
 ## Regional catalog visibility
@@ -41,7 +43,7 @@ The Platform catalog hides OpenAI image API/model entries and companion image gu
 ## Features
 
 - **Chat Completions** — Access GPT-4, GPT-4o, GPT-5, o1, o3, o4-mini, and many more models
-- **Responses API** — Extended model variant support including dated releases and search-preview models
+- **Responses API** — Extended model variants, including Gemini 3.8 Flash and Gemini 4 Argon/Carbon/Hydrogen/Neon with text/image input and client-executed function tools
 - **Image Generation** — Create images with gpt-image-1, gpt-image-2, GPT Image 2.5/2.6 Flare/Sunburst standard, reverse or official variants, dall-e-3, and nano-banana models
 - **Image Editing** — Modify existing images with AI
 - **Text Embeddings** — Generate vector representations with text-embedding-3 models
@@ -101,16 +103,14 @@ VS Code-specific workspace config (OAuth):
 
 <!-- BEGIN TOKEN ONBOARDING -->
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+2. Find **General application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+3. Copy the **API Key** from the General application card, or open **Keys / Manage Keys** to copy an existing key. Paste only the raw token into the client's API Key / API Token field or environment variable, without quotation marks, spaces, or `Bearer `. Only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
+Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays. Task lookup does not grant permission to submit a generation. Never put the key in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance.
 
-Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
+**Optional — separate integration key:** After setup, use **Keys / Manage Keys → Create** if you need an independently revocable key. Review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**, then copy the new token from the key list. See the [detailed credential guide](https://platform.acedata.cloud/documents/platform-credential-create?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 <!-- END TOKEN ONBOARDING -->
 
 A fixed Bearer header bypasses OAuth. If the header is invalid, remove it before trying browser sign-in; keep the saved credential private.
@@ -220,6 +220,8 @@ For **401**, check which auth route the client used and whether the token or OAu
 | `openai_get_usage_guide` | Get comprehensive usage guide |
 
 ## Supported Models
+
+`gpt-5-all` is available through both `openai_chat_completion` and `openai_create_response`. The Responses tool also accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`; these aliases are not added to the OpenAI Chat tool. For Gemini Responses, omit `store` or set it to `false` and supply conversation history in `input`. The MCP tool returns complete JSON, not a streaming connection. Check the [current Responses contract](https://platform.acedata.cloud/documents/openai-responses?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and account access before submitting.
 
 ### Chat Completion Models
 - **GPT-6.1 Terra**: `gpt-6.1-terra` works with `openai_chat_completion` and `openai_create_response`. Start with `reasoning_effort="low"` for Chat or `reasoning={"effort": "low"}` for Responses; supported levels are `low`, `medium`, `high`, `xhigh`, and `max`, not `none` or `minimal`. Inputs above 272,000 tokens use long-context pricing; check current account access and prices.

@@ -43,8 +43,9 @@ def outputs():
         server = json.loads(path.read_text())
         server["websiteUrl"] = listing_url(alias, entry, server["repository"]["url"])
         if metadata := entry.get("registry"):
-            server["title"] = metadata["title"]
-            server["description"] = metadata["description"]
+            for field in ("title", "description"):
+                if field in metadata:
+                    server[field] = metadata[field]
             server["icons"] = [metadata["icon"]]
         yield path, server
         for profile in entry.get("registry_profiles", []):
@@ -57,6 +58,8 @@ def outputs():
                 icons=[profile["icon"]],
             )
             scoped.pop("remotes", None)
+            if remotes := profile.get("remotes"):
+                scoped["remotes"] = remotes
             scoped["packages"][0]["packageArguments"] = profile["package_arguments"]
             yield path.with_name(profile["manifest"]), scoped
 

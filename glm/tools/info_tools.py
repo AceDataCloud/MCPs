@@ -21,6 +21,8 @@ async def glm_list_models() -> str:
 - glm-5.1 — Previous GLM-5 revision
 - glm-4.7 — Strong general-purpose model
 - glm-4.6 — Balanced performance and speed
+- glm-4.5 — Text chat
+- glm-4.5v — Text and image input
 - glm-3-turbo — Previous generation, fast and efficient
 """
 

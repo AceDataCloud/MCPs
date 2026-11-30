@@ -33,7 +33,7 @@ class RegistryMetadataTest(unittest.TestCase):
                         if item["manifest"] == path.name
                     )
                     self.assertEqual(actual["title"], profile["title"])
-                    self.assertNotIn("remotes", actual)
+                    self.assertEqual(actual.get("remotes", []), profile.get("remotes", []))
                     self.assertEqual(
                         actual["packages"][0]["packageArguments"],
                         profile["package_arguments"],
@@ -51,7 +51,28 @@ class RegistryMetadataTest(unittest.TestCase):
                 self.assertEqual(query["utm_source"], ["mcp_registry"])
                 self.assertEqual(query["utm_medium"], ["referral"])
                 if metadata := catalog[path.parent.name].get("registry"):
-                    self.assertEqual(actual["title"], metadata["title"])
-                    self.assertNotIn("by Ace Data Cloud", actual["title"])
+                    if "title" in metadata:
+                        self.assertEqual(actual["title"], metadata["title"])
+                        self.assertNotIn("by Ace Data Cloud", actual["title"])
                     self.assertLessEqual(len(actual["description"]), 100)
+                    self.assertEqual(actual["icons"], [metadata["icon"]])
                     self.assertTrue(actual["icons"][0]["src"].startswith("https://"))
+
+    def test_face_and_account_publish_their_brand_icons_under_existing_ids(self):
+        servers = {
+            path.parent.name: server for path, server in outputs() if path.name == "server.json"
+        }
+        for alias, package, repository in (
+            ("face", "mcp-face-transform", "FaceTransformMCP"),
+            ("acedatacloud", "mcp-acedatacloud", "AceDataCloudMCP"),
+        ):
+            with self.subTest(alias=alias):
+                server = servers[alias]
+                self.assertEqual(server["name"], f"io.github.AceDataCloud/{package}")
+                self.assertEqual(server["packages"][0]["identifier"], package)
+                self.assertEqual(len(server["icons"]), 1)
+                icon = server["icons"][0]
+                source = urlsplit(icon["src"])
+                self.assertEqual(icon["mimeType"], "image/png")
+                self.assertEqual(source.netloc, "raw.githubusercontent.com")
+                self.assertTrue(source.path.startswith(f"/AceDataCloud/{repository}/"))

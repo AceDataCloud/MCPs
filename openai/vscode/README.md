@@ -8,9 +8,9 @@ This integration is published and operated by **Ace Data Cloud**. It is not an o
 **First, verify without generating:** use the read-only tool in the first-use section below. Generation and your Chat model may be billed separately.
 
 
-[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/acedatacloud.mcp-gpt-image?label=VS%20Code)](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-gpt-image) [![PyPI](https://img.shields.io/pypi/v/mcp-openai-pro.svg?label=PyPI)](https://pypi.org/project/mcp-openai-pro/) [![Hosted MCP](https://img.shields.io/badge/hosted-mcp-blue)](https://openai.mcp.acedata.cloud/mcp)
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/acedatacloud.mcp-gpt-image?label=VS%20Code)](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-gpt-image) [![PyPI](https://img.shields.io/pypi/v/mcp-openai-pro.svg?label=PyPI)](https://pypi.org/project/mcp-openai-pro/) [![Hosted MCP](https://img.shields.io/badge/hosted-mcp-blue)](https://gpt-image.mcp.acedata.cloud/mcp)
 
-Use GPT Image through the Ace Data Cloud integration in VS Code Chat. Generate and edit images, then retrieve the same task ID until the result is ready. This image-focused extension connects to the existing OpenAI MCP server; enable only image generation, editing and task-query tools.
+Use GPT Image through the Ace Data Cloud integration in VS Code Chat. Browse supported image models, generate and edit images, and retrieve results with the original task ID. The dedicated GPT Image server exposes five tools.
 
 This extension registers the **openai** MCP server with VS Code so GitHub
 Copilot and any other agent that speaks the [Model Context Protocol](https://modelcontextprotocol.io/)
@@ -32,41 +32,39 @@ You can rotate or remove the API key any time from the command palette:
 - **GPT Image: Clear Ace Data Cloud API Key**
 
 > The default config talks to the **hosted streamable-HTTP endpoint** at
-> `https://openai.mcp.acedata.cloud/mcp` — no Python, no `uvx`, no local install needed.
+> `https://gpt-image.mcp.acedata.cloud/mcp` — no Python, no `uvx`, no local install needed.
 
 ### Get your credential
 
 <!-- BEGIN TOKEN ONBOARDING -->
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+2. Find **General application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen).
+3. Copy the **API Key** from the General application card, or open **Keys / Manage Keys** to copy an existing key. Paste only the raw token into the client's API Key / API Token field or environment variable, without quotation marks, spaces, or `Bearer `. Only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
+Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays. Task lookup does not grant permission to submit a generation. Never put the key in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance.
 
-Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
+**Optional — separate integration key:** After setup, use **Keys / Manage Keys → Create** if you need an independently revocable key. Review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**, then copy the new token from the key list. See the [detailed credential guide](https://platform.acedata.cloud/documents/platform-credential-create?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen).
 <!-- END TOKEN ONBOARDING -->
 
 ### Example prompts
 
-- "Use openai_get_task only for my existing image task TASK_ID. Do not generate another image."
+- "Use gpt_image_get_task with id TASK_ID to check my existing image. Do not generate another image."
 
 ---
 
 ## Tool Reference
 
-**Image/task tools to enable for this card.** The existing hosted server also advertises chat/audio tools; this extension does not filter its schema.
+**5 tools** available via this server.
 
 | Tool | Description |
 | --- | --- |
-| `openai_list_image_models` | Read image-model reference information without generating an image. |
-| `openai_generate_image` | Submit one image-generation task after reviewing model, quality, count and price. |
-| `openai_edit_image` | Submit an image-editing task after reviewing the request and price. |
-| `openai_get_task` | Read the status and result of the same original task ID. |
-| `openai_get_tasks_batch` | Read several existing task IDs without generating new images. |
+| `gpt_image_list_models` | Read image-model reference information without generating an image. |
+| `gpt_image_generate` | Submit one image-generation task after reviewing model, quality, count and price. |
+| `gpt_image_edit` | Submit an image-editing task after reviewing the request and price. |
+| `gpt_image_get_task` | Pass the original task ID as `id` to check its status and result. |
+| `gpt_image_list_tasks` | List the application's existing tasks without generating new images. |
 
 ## Pricing
 
@@ -82,7 +80,7 @@ and registers a single hosted server with VS Code:
 ```text
 Provider id : acedatacloud.openai
 Server label: GPT Image
-Server URL  : https://openai.mcp.acedata.cloud/mcp
+Server URL  : https://gpt-image.mcp.acedata.cloud/mcp
 Transport   : Streamable HTTP
 Auth        : Bearer API key from VS Code SecretStorage (or $ACEDATACLOUD_API_TOKEN)
 ```
@@ -99,7 +97,7 @@ this extension.
   "servers": {
     "openai": {
       "type": "http",
-      "url": "https://openai.mcp.acedata.cloud/mcp",
+      "url": "https://gpt-image.mcp.acedata.cloud/mcp",
       "headers": { "Authorization": "Bearer ${input:acedatacloud_api_token}" }
     }
   },
@@ -138,7 +136,7 @@ version, install [`uv`](https://docs.astral.sh/uv/) and use:
 
 ## Links
 
-- **Hosted endpoint:** https://openai.mcp.acedata.cloud/mcp
+- **Hosted endpoint:** https://gpt-image.mcp.acedata.cloud/mcp
 - **PyPI package:** [`mcp-openai-pro`](https://pypi.org/project/mcp-openai-pro/)
 - **Source repository:** https://github.com/AceDataCloud/OpenAIMCP
 - **Ace Data Cloud platform:** https://platform.acedata.cloud?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen
@@ -152,16 +150,16 @@ MIT — see [LICENSE](LICENSE).
 
 1. Install [GPT Image](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-gpt-image). This is an independent service extension; the Ace toolbox is optional. Do not enable two copies of the same server.
 2. Complete the application-key steps above. Run **GPT Image: Set Ace Data Cloud API Key** and paste only the token. No workspace configuration file is needed.
-3. In **Chat: Manage Language Models**, show and select a tool-capable model. If you use the separate Ace Chat Models extension, follow its [model setup](https://github.com/AceDataCloud/VSCodeModelProvider#4-show-the-model-in-chat). Then open **Chat → Agent → Configure Tools** and enable only `openai_list_image_models` for this first check.
+3. In **Chat: Manage Language Models**, show and select a tool-capable model. If you use the separate Ace Chat Models extension, follow its [model setup](https://github.com/AceDataCloud/VSCodeModelProvider#4-show-the-model-in-chat). Then open **Chat → Agent → Configure Tools** and enable only `gpt_image_list_models` for this first check.
 4. Send the prompt below and inspect the confirmation's tool name and arguments. Your Chat model and background requests may be billed even when the service tool is read-only.
 
 ```text
-Call openai_list_image_models only. Show supported models/actions. Do not generate anything.
+Call gpt_image_list_models only. Show supported models/actions. Do not generate anything.
 ```
 
 The model-list tool returns reference information without generating media. It does not prove that your key has generation access.
 
-For an existing media task, enable only `openai_get_task`, replace `TASK_ID` with your original task ID, and query that same ID until terminal success or failure. Open the returned media link and match the original generation task to its charge in [Usage](https://platform.acedata.cloud/console/usage?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen). An accepted task or green Chat turn alone is not a completed artifact. Never resubmit generation just to check progress.
+For an existing media task, enable only `gpt_image_get_task`, replace `TASK_ID` with your original task ID, and query that same ID until terminal success or failure. Open the returned media link and match the original generation task to its charge in [Usage](https://platform.acedata.cloud/console/usage?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen). An accepted task or green Chat turn alone is not a completed artifact. Never resubmit generation just to check progress.
 
 ### Real VS Code reference screenshots
 

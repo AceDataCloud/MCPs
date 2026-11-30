@@ -46,7 +46,7 @@ async def acedatacloud_list_services(
     ] = None,
     service_type: Annotated[
         str | None,
-        Field(description="Filter by type: Api/Proxy/Integration/Dataset/Introduction/Agent."),
+        Field(description="Filter by type: Api/Integration/Dataset/Introduction/Agent/Deployment."),
     ] = None,
     tag: Annotated[str | None, Field(description="Filter by tag, e.g. 'application'.")] = None,
     private: Annotated[
@@ -100,9 +100,9 @@ async def acedatacloud_get_balance(
     Returns per-application balances, scope and read-only ``allow_overdraft`` plus
     the total remaining. Negative balances are unsettled usage; admin-authorized
     overdraft lets Usage applications continue billing, subject to disabled/expiry
-    and credential limits. Amounts are in Credits, not USD. Proxy balances may
-    be last-saved values when synchronization is paused or times out; check service
-    status separately, since a positive balance does not prove availability.
+    and credential limits. Amounts are in Credits, not USD. Legacy Proxy services
+    are retired and their applications are disabled; historical balances do not
+    indicate usable service credit. A positive balance does not prove availability.
     """
     try:
         result = await client.get(

@@ -1,4 +1,4 @@
-# GPT Image
+# Ace Image Studio
 
 ## Unreleased
 

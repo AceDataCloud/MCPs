@@ -82,8 +82,9 @@
       "package": "com.acedatacloud.mcp.gptimage",
       "settings_class": "McpSettings",
       "configurable": "McpSettingsConfigurable",
-      "title": "GPT Image",
+      "title": "Ace Image Studio",
       "brand": "GPT Image",
+      "model_provider": "OpenAI",
       "kind": "image",
       "model_tool": "openai_list_image_models",
       "generate_tool": "openai_generate_image",
@@ -93,6 +94,7 @@
       "repo": "OpenAIMCP",
       "pypi": "mcp-openai-pro",
       "listing": null,
+      "pending_listing": "https://plugins.jetbrains.com/plugin/36391",
       "docs": "https://platform.acedata.cloud/documents/openai-mcp"
     },
     {

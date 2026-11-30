@@ -32,5 +32,11 @@
       "type": "streamable-http",
       "url": "https://face.mcp.acedata.cloud/mcp"
     }
+  ],
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/AceDataCloud/FaceTransformMCP/7cabed8c2152271d3ba3825a9173d4c323eb8740/vscode/icon.png",
+      "mimeType": "image/png"
+    }
   ]
 }

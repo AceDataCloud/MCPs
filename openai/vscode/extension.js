@@ -15,7 +15,7 @@ const vscode = require("vscode");
 
 const PROVIDER_ID = "acedatacloud.openai";
 const SERVER_LABEL = "GPT Image";
-const SERVER_URL = "https://openai.mcp.acedata.cloud/mcp";
+const SERVER_URL = "https://gpt-image.mcp.acedata.cloud/mcp";
 const SET_TOKEN_CMD = "acedatacloud.openai.setApiToken";
 const CLEAR_TOKEN_CMD = "acedatacloud.openai.clearApiToken";
 // Per-extension SecretStorage namespace; we keep one key per service so

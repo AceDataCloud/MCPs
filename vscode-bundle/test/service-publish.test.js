@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { SERVICES, selectServices, serviceMatrix, nextVersion, gallery, prepare, verifyMirror } = require('../scripts/publish-service-extensions');
+const { createHash } = require('node:crypto');
+const { SERVICES, selectServices, serviceMatrix, nextVersion, gallery, prepare, verifyMirror, verify } = require('../scripts/publish-service-extensions');
 
 test('publisher only accepts five fixed independent packages', () => {
   assert.equal(selectServices('all').length, 5);
@@ -17,9 +18,10 @@ function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-service-publish-'));
   const directory = path.join(root, 'source', 'happyhorse', 'vscode');
   fs.mkdirSync(directory, { recursive: true });
-  const pkg = { publisher: 'acedatacloud', name: 'mcp-happyhorse', version: '0.3.0', main: './extension.js', contributes: { mcpServerDefinitionProviders: [{ id: 'acedatacloud.happyhorse' }] } };
+  const pkg = { publisher: 'acedatacloud', name: 'mcp-happyhorse', version: '0.3.0', main: './extension.js', icon: 'icon.png', contributes: { mcpServerDefinitionProviders: [{ id: 'acedatacloud.happyhorse' }] } };
   fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify(pkg));
   fs.writeFileSync(path.join(directory, 'extension.js'), 'module.exports = {};\n');
+  fs.writeFileSync(path.join(directory, 'icon.png'), 'HappyHorse artwork');
   return { root, source: path.join(root, 'source'), directory, pkg };
 }
 
@@ -38,6 +40,7 @@ test('allocation includes pending uploaded versions, while public verification q
     });
     assert.equal(flags & 32, 0);
     assert.equal(result.version, '2026.1019.2');
+    assert.equal(result.iconDigest, createHash('sha256').update('HappyHorse artwork').digest('hex'));
     await gallery('mcp-happyhorse', async (_, options) => {
       assert.equal(JSON.parse(options.body).flags & 32, 32);
       return { ok: true, json: async () => ({ results: [{ extensions: [] }] }) };
@@ -91,4 +94,37 @@ test('Gallery filters out another publisher or extension', async () => {
     { publisher: { publisherName: 'other' }, extensionName: 'mcp-happyhorse' }, selected,
   ] }] }) }));
   assert.equal(result, selected);
+});
+
+test('a validated version must also expose the exact product icon after propagation', async () => {
+  const source = 'https://acedatacloud.gallerycdn.vsassets.io/happyhorse/icon.png';
+  const expected = '2026.1129.1';
+  const productArt = new TextEncoder().encode('HappyHorse artwork');
+  const staleArt = new TextEncoder().encode('Ace placeholder');
+  const digest = createHash('sha256').update(productArt).digest('hex');
+  let queries = 0;
+  let iconReads = 0;
+  let waits = 0;
+
+  await verify('happyhorse', expected, digest, {
+    fetchImpl: async (url, options) => {
+      if (options.method === 'POST') {
+        queries += 1;
+        assert.equal(JSON.parse(options.body).flags & 2, 2);
+        const versions = [{ version: expected, flags: 'signed, validated' }];
+        if (queries > 1) versions[0].files = [{ assetType: 'Microsoft.VisualStudio.Services.Icons.Default', source }];
+        const extension = { extensionName: 'mcp-happyhorse', publisher: { publisherName: 'acedatacloud' }, flags: 'public, stable', versions };
+        return { ok: true, json: async () => ({ results: [{ extensions: [extension] }] }) };
+      }
+      assert.equal(url, source);
+      assert.equal(options.redirect, 'error');
+      iconReads += 1;
+      return { ok: true, arrayBuffer: async () => (iconReads === 1 ? staleArt : productArt).buffer };
+    },
+    wait: async () => { waits += 1; },
+  });
+
+  assert.equal(queries, 3);
+  assert.equal(iconReads, 2);
+  assert.equal(waits, 2);
 });

@@ -344,15 +344,15 @@ services:
     ext_name: mcp-gpt-image
     repo: OpenAIMCP
     domain: image
+    hosted_url: https://gpt-image.mcp.acedata.cloud/mcp
     tagline: "GPT Image generation and editing by Ace Data Cloud — GPT Image 2, image tasks and results in VS Code Chat."
     description: >
       Use GPT Image through the Ace Data Cloud integration in VS Code Chat.
-      Generate and edit images, then retrieve the same task ID until the result is
-      ready. This image-focused extension connects to the existing OpenAI MCP
-      server; enable only image generation, editing and task-query tools.
+      Browse supported image models, generate and edit images, and retrieve results
+      with the original task ID. The dedicated GPT Image server exposes five tools.
     keywords: [gpt image, gpt-image, gpt image 2, image generation, image editing]
     examples:
-      - 'Use openai_get_task only for my existing image task TASK_ID. Do not generate another image.'
+      - 'Use gpt_image_get_task with id TASK_ID to check my existing image. Do not generate another image.'
     pricing_note: "Image generation is metered. Check the exact model, quality, count, pricing and account balance before submitting."
 
   acemusic:

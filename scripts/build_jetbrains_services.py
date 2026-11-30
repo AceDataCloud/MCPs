@@ -90,11 +90,12 @@ def generate():
                 text = text.replace(key, value)
             yield package_path / name, text
 
+        settings_name = f'{service["title"]} MCP'
         configurable = package_path / (service["configurable"] + ".kt")
         text = configurable.read_text()
         text = re.sub(
             r'override fun getDisplayName\(\): String = "[^"]+"',
-            'override fun getDisplayName(): String = "' + service["brand"] + ' MCP"',
+            f'override fun getDisplayName(): String = "{settings_name}"',
             text,
         )
         text = re.sub(
@@ -138,14 +139,24 @@ def generate():
         )
         text = re.sub(
             r'(displayName=")[^"]+("\s+parentId="tools")',
-            lambda match: match[1] + service["brand"] + " MCP" + match[2],
+            lambda match: match[1] + settings_name + match[2],
             text,
         )
+        brand, kind = service["brand"], service["kind"]
+        capability = f"{brand} {kind} generation and task lookup, provided by Ace Data Cloud."
+        attribution = f"This is an independent Ace Data Cloud integration, not an official {brand} or JetBrains product."
+        intro = f"Independent {brand} {kind} integration provided by Ace Data Cloud for JetBrains IDEs. Not an official {brand} or JetBrains product."
+        intro_zh = f"Ace Data Cloud 提供的独立 {brand} {kind} 集成，并非 {brand} 或 JetBrains 官方插件。复用已有 Ace 服务和计费，不新增模型或价格。"
+        if provider := service.get("model_provider"):
+            capability = f"Generate images with {brand} models through Ace Data Cloud and check task results."
+            attribution = f"Ace Data Cloud publishes and supports this plugin. {provider} develops the {brand} models."
+            intro = f"{capability} {attribution}"
+            intro_zh = f"用 Ace Data Cloud 调用 {provider} 的 {brand} 模型生成图片，并查询原任务结果。插件由 Ace Data Cloud 发布和维护。"
         description = f'''<description><![CDATA[
-<p>{service["brand"]} {service["kind"]} generation and task lookup, provided by Ace Data Cloud.</p>
-<p>Install this independent integration, open Settings → Tools → {service["brand"]} MCP, enter an application API key, list models, choose one explicitly and submit a prompt. Use the returned task ID to check the same task until a terminal result. Generation uses your Ace balance; installation does not include free API usage.</p>
+<p>{capability}</p>
+<p>Install this independent integration, open Settings → Tools → {settings_name}, enter an application API key, list models, choose one explicitly and submit a prompt. Use the returned task ID to check the same task until a terminal result. Generation uses your Ace balance; installation does not include free API usage.</p>
 <p>The native service panel works without AI Assistant. Optional MCP setup also connects these tools to AI Assistant; it does not add an LLM provider preset.</p>
-<p>This is an independent Ace Data Cloud integration, not an official {service["brand"]} or JetBrains product. Models, access and current pricing are controlled by your Ace account.</p>
+<p>{attribution} Models, access and current pricing are controlled by your Ace account.</p>
 <p><a href="{service["docs"]}">Service documentation</a> · <a href="https://platform.acedata.cloud/models">Current pricing</a></p>
 ]]></description>'''
         text = re.sub(
@@ -157,11 +168,9 @@ def generate():
         )
         yield descriptor, render_jetbrains_description(text, alias, rules)
 
-        listing = service[
-            "listing"
-        ] or "https://plugins.jetbrains.com/search?search=" + service["brand"].replace(
-            " ", "%20"
-        )
+        listing = service["listing"] or service.get("pending_listing")
+        if not listing:
+            listing = "https://plugins.jetbrains.com/search?search=" + service["title"].replace(" ", "%20")
         availability = (
             "Official Marketplace entry exists; new panel awaits an approved release."
             if service["listing"]
@@ -169,15 +178,15 @@ def generate():
         )
         readme = f'''# {service["title"]}
 
-Independent {service["brand"]} {service["kind"]} integration provided by Ace Data Cloud for JetBrains IDEs. Not an official {service["brand"]} or JetBrains product.
+{intro}
 
 [中文完整教程](README.zh-CN.md)
 
 ## Install from Marketplace
 
-[Open the official installation entry]({listing}), or search **{service["brand"]}** in **Settings → Plugins → Marketplace** and check publisher **AceDataCloud**. {availability}
+[Open the official installation entry]({listing}), or search **{service["title"]}** in **Settings → Plugins → Marketplace** and check publisher **AceDataCloud**. {availability}
 
-The new native panel is under **Settings → Tools → {service["brand"]} MCP → {service["brand"]}**. It provides model discovery, an explicit model field, prompt submission, existing-task lookup and the raw service result. It does not require AI Assistant. Plugin installation is free; API operations use your Ace application's permissions and balance.
+The new native panel is under **Settings → Tools → {settings_name} → {service["brand"]}**. It provides model discovery, an explicit model field, prompt submission, existing-task lookup and the raw service result. It does not require AI Assistant. Plugin installation is free; API operations use your Ace application's permissions and balance.
 
 ![Official JetBrains Marketplace installation screen](_assets/marketplace-official.png)
 
@@ -247,22 +256,22 @@ Source: [JetBrains MCP documentation](https://www.jetbrains.com/help/ai-assistan
 
 [English](README.md)
 
-Ace Data Cloud 提供的独立 {service["brand"]} {service["kind"]} 集成，并非 {service["brand"]} 或 JetBrains 官方插件。复用已有 Ace 服务和计费，不新增模型或价格。
+{intro_zh}
 
 ## 1. 从官方入口安装
 
-打开[JetBrains 官方安装或搜索入口]({listing})；在 IDE 中进入 **Settings → Plugins → Marketplace**，搜索 **{service["brand"]}** 并核对发布者 **AceDataCloud**。{availability_zh}
+打开[JetBrains 官方安装或搜索入口]({listing})；在 IDE 中进入 **Settings → Plugins → Marketplace**，搜索 **{service["title"]}** 并核对发布者 **AceDataCloud**。{availability_zh}
 
 ![JetBrains 官方插件市场安装界面](_assets/marketplace-official.png)
 
 图片来自 [JetBrains 插件安装文档](https://www.jetbrains.com/help/idea/managing-plugins.html)，2026.2 官方资源，2026-10-18 下载核验，原始拍摄日期未披露。图中为其他插件的真实安装入口，不是本服务已安装或调用成功的截图。
 
-新版本批准发布后打开 **Settings → Tools → {service["brand"]} MCP → {service["brand"]}**。这是新原生服务页签，不需要 AI Assistant 或 uv；原生面板的实际 GUI 截图尚待验收，不用官方空白图冒充新界面。
+新版本批准发布后打开 **Settings → Tools → {settings_name} → {service["brand"]}**。这是新原生服务页签，不需要 AI Assistant 或 uv；原生面板的实际 GUI 截图尚待验收，不用官方空白图冒充新界面。
 
 ## 2. 注册、登录并取得专用 API Token
 
 1. 打开 [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications)，先注册或登录自己的 Ace 账号。
-2. 找到 **General application**。尚未初始化时选择 **Initialize General Application**；通用应用 Key 可使用账号已开放的服务，专用应用 Key 受其服务范围限制。确认 {service["brand"]} 的服务/模型权限，并查看[当前模型与价格](https://platform.acedata.cloud/models)，不要使用旧文章的报价或假定有免费额度。
+2. 找到 **General application**。通用应用 Key 可使用账号已开放的服务，专用应用 Key 受其服务范围限制。确认 {service["brand"]} 的服务/模型权限，并查看[当前模型与价格](https://platform.acedata.cloud/models)，不要使用旧文章的报价或假定有免费额度。
 3. 在应用卡片复制 **API Key**；或进入 **Keys / Manage Keys → Create**，创建一个独立命名的 Key，例如 `{alias}-jetbrains`，便于单独撤销、轮换和核对使用。
 4. 创建时检查 **Expiration Time、Set Usage Limitation、Allowed APIs**。仅开放自己需要的操作；只允许任务查询不代表允许生成。检查应用当前余额能覆盖准备提交的请求，再点 Create 并从 Key 列表复制 Token。
 5. 只复制原始 Token，不要带引号、空格或 `Bearer `。`platform-...` 是账号管理 Token，不能替代本服务生成 API Key；仅手动配置 HTTP Authorization 时加 `Bearer ` 前缀。
@@ -275,7 +284,7 @@ Ace Data Cloud 提供的独立 {service["brand"]} {service["kind"]} 集成，并
 
 ## 3. 在本平台填写 Key
 
-在 **Tools → {service["brand"]} MCP → {service["brand"]}** 的 **Application API Key** 密码框粘贴原始 Key。新原生页签的 Key 仅留内存，关闭设置页后清空。不要把 Key 放进提示词、截图、共享项目或 Git。
+在 **Tools → {settings_name} → {service["brand"]}** 的 **Application API Key** 密码框粘贴原始 Key。新原生页签的 Key 仅留内存，关闭设置页后清空。不要把 Key 放进提示词、截图、共享项目或 Git。
 
 第二个 **AI Assistant MCP (optional)** 页签是另一条可选配置路径，旧 helper 的独立 Key 仍采用原有本地存储；不要把这个旧行为误解为新原生面板保存了 Key。
 

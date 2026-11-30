@@ -81,7 +81,7 @@ async def test_terra_reasoning_levels(monkeypatch, effort):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("model", ["gpt-6.2-astra", "gpt-6.2-sol"])
+@pytest.mark.parametrize("model", ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-5-all"])
 @pytest.mark.parametrize(
     ("tool_name", "client_method", "arguments"),
     [
@@ -93,7 +93,7 @@ async def test_terra_reasoning_levels(monkeypatch, effort):
         ("openai_create_response", "responses", {"input": "hello", "reasoning": {"effort": "low"}}),
     ],
 )
-async def test_gpt62_models_reach_both_api_clients(
+async def test_public_aliases_reach_both_api_clients(
     monkeypatch, model, tool_name, client_method, arguments
 ):
     request = AsyncMock(return_value={"id": "test-response"})

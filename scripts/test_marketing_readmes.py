@@ -194,11 +194,27 @@ class CredentialGuideTest(unittest.TestCase):
         self.assertIn("/console/platform-tokens?utm_source=vscode_marketplace", account)
         self.assertNotIn("/console/applications", account)
         self.assertIn("/console/applications?utm_source=pypi", service)
-        self.assertIn("Initialize General Application", service)
+        self.assertIn("General application", service)
         self.assertEqual(render(account, "acedatacloud", "vscode_marketplace"), account)
         self.assertEqual(
             refresh_token_guide("no managed block", "suno"), "no managed block"
         )
+
+    def test_service_key_steps_are_short_and_keep_only_the_copy_screenshot(self):
+        from scripts.token_onboarding import API_GUIDE
+
+        steps, rest = API_GUIDE.split("\n\n", 1)
+        self.assertEqual(len(steps.splitlines()), 3)
+        self.assertNotIn("→ Create", steps)
+        self.assertIn("General application", steps)
+        self.assertIn("Manage Keys", steps)
+        self.assertTrue(rest.startswith("![Copy an application API key"))
+        self.assertIn("get-api-key-en.png", rest)
+        self.assertNotIn("create-api-key-en.png", API_GUIDE)
+        self.assertIn("**Optional — separate integration key:**", rest)
+        self.assertIn("/documents/platform-credential-create", rest)
+        self.assertIn("/models", API_GUIDE)
+        self.assertNotIn("docs.acedata.cloud", API_GUIDE)
 
     def test_bundle_readmes_have_marketplace_attribution(self):
         for name in ("README.md", "README.zh-CN.md"):
@@ -264,7 +280,7 @@ class JetBrainsDescriptionTest(unittest.TestCase):
                     self.assertIn("/console/platform-tokens?", description)
                     self.assertNotIn("/console/applications", description)
                 else:
-                    self.assertIn("Initialize General Application", description)
+                    self.assertIn("General application", description)
                     self.assertIn("Manage Keys", description)
                     self.assertIn("<img ", description)
                 for url in re.findall(

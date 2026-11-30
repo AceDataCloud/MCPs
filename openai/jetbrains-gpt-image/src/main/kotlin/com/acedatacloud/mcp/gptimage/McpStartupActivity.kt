@@ -19,7 +19,7 @@ class McpStartupActivity : ProjectActivity {
         val notification = NotificationGroupManager.getInstance()
             .getNotificationGroup("GPT Image MCP")
             .createNotification(
-                "GPT Image MCP",
+                "Ace Image Studio",
                 "Configure your API token and set up AI Assistant MCP integration.",
                 NotificationType.INFORMATION,
             )

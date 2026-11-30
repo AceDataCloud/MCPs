@@ -10,7 +10,21 @@
 
 A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for AI image and video generation using [Midjourney](https://midjourney.com) through the [AceDataCloud API](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
-Generate AI images, videos, and manage creative projects directly from Claude, VS Code, or any MCP-compatible client.
+## Retrieve an existing Midjourney result
+
+Midjourney is currently outside the public Ace Data Cloud service catalog. The workflows below require a credential with existing Midjourney API access. [Midjourney service details and pricing](https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+
+1. Add `https://midjourney.mcp.acedata.cloud/mcp` to your MCP client and connect with your authorized account. [Connection instructions](#connect-hosted-oauth-api-token-or-local-stdio)
+2. If you have an earlier image task from that application, replace `ORIGINAL_TASK_ID` and paste this prompt into the client.
+
+```text
+Use midjourney_get_task with task_id="ORIGINAL_TASK_ID".
+If the task succeeded, show the final image URL and task ID.
+If it is pending, check the same task ID again. If it failed, show the error.
+Only look up this existing task.
+```
+
+Open the `response.image_url` from a successful image task to view the result. If you have no task ID, use `midjourney_list_actions` to confirm that the client loaded the tools. [Midjourney MCP guide](https://platform.acedata.cloud/documents/midjourney-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Features
 
@@ -50,7 +64,7 @@ Generate AI images, videos, and manage creative projects directly from Claude, V
 
 After installation, discover the server's tools and call `midjourney_list_actions` with no arguments. This reference tool returns locally defined model or action information without calling a generation API. It does **not** validate your application key, account balance, service access, or current price. Your client's Chat model can still create separate charges.
 
-To check authenticated access without creating media, query a task already owned by your application using the task-lookup tool and the **same original task ID**. If you have no existing task, stop after discovery/reference output; do not generate media just to test installation. Review [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen) before any new generation.
+For an authenticated check, [retrieve an existing task](#retrieve-an-existing-midjourney-result) owned by your application.
 
 For missing tools, reconnect and refresh the tool list. For 401/403, check the existing application's key, service permissions, Allowed APIs, expiration and usage limit before replacing credentials. Keep a task/trace ID for other failures, never your key; do not automatically retry a paid operation.
 
@@ -98,16 +112,14 @@ VS Code-specific workspace config (OAuth):
 
 <!-- BEGIN TOKEN ONBOARDING -->
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+2. Find **General application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+3. Copy the **API Key** from the General application card, or open **Keys / Manage Keys** to copy an existing key. Paste only the raw token into the client's API Key / API Token field or environment variable, without quotation marks, spaces, or `Bearer `. Only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
+Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays. Task lookup does not grant permission to submit a generation. Never put the key in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance.
 
-Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
+**Optional — separate integration key:** After setup, use **Keys / Manage Keys → Create** if you need an independently revocable key. Review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**, then copy the new token from the key list. See the [detailed credential guide](https://platform.acedata.cloud/documents/platform-credential-create?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 <!-- END TOKEN ONBOARDING -->
 
 A fixed Bearer header bypasses OAuth. If the header is invalid, remove it before trying browser sign-in; keep the saved credential private.
@@ -196,7 +208,7 @@ Keep this user-level file private. Self-hosted HTTP uses `mcp-midjourney --trans
 
 1. `https://midjourney.mcp.acedata.cloud/health` returning `{"status":"ok"}` checks endpoint reachability only.
 2. Confirm that the MCP client loads tools. `midjourney_list_actions` is a reference tool; it does not verify downstream API access or balance.
-3. If you need a full API check, call `midjourney_generate_video` with your own valid input after reviewing [current service documentation](https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing. If the result contains a task ID, call `midjourney_get_task` on that same ID until terminal success or failure. Do not resubmit the operation just to check progress.
+3. If your application has a previous task, [retrieve the saved result](#retrieve-an-existing-midjourney-result) to check API access.
 
 For **401**, check which auth route the client used and whether the token or OAuth session is valid. A **403** may mean an account permission or content moderation failure; read the returned error. Insufficient balance and downstream service failures need their own diagnosis. A listed tool or submitted task does not prove a successful result.
 
@@ -248,6 +260,8 @@ For **401**, check which auth route the client used and whether the token or OAu
 | `midjourney_list_transform_actions` | List transformation actions |
 
 ## Usage Examples
+
+The examples in this section require existing access to the relevant Midjourney APIs.
 
 ### Generate Image from Prompt
 
