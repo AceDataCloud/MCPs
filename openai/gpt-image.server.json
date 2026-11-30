@@ -40,5 +40,19 @@
       "mimeType": "image/png"
     }
   ],
-  "title": "GPT Image"
+  "title": "GPT Image",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://gpt-image.mcp.acedata.cloud/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Enter Bearer followed by a space and your private Ace Data Cloud application key.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
 }

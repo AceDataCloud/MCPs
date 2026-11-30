@@ -127,6 +127,18 @@ test('stored credentials resolve without prompting or adding a second Bearer pre
 });
 
 
+test('GPT Image only sends its existing credential to the dedicated profile', async () => {
+  const state = load('openai', { stored: 'synthetic-stored-token' });
+  const definition = await state.resolve();
+  assert.equal(definition.uri.href, 'https://gpt-image.mcp.acedata.cloud/mcp');
+  assert.equal(definition.headers.Authorization, 'Bearer synthetic-stored-token');
+  assert.equal(state.prompts.length, 0);
+  await assert.rejects(state.provider.resolveMcpServerDefinition({
+    uri: new URL('https://openai.mcp.acedata.cloud/mcp'),
+  }), /Unexpected MCP server endpoint/);
+  assert.equal(state.secretReads, 1);
+});
+
 test('prompt and credential-store failures propagate without reporting a saved key', async () => {
   for (const alias of ['suno', 'seedance', 'happyhorse', 'openai', 'nanobanana']) {
     const promptFailure = load(alias, { inputError: new Error('synthetic input unavailable') });

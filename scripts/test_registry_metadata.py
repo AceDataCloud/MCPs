@@ -33,7 +33,7 @@ class RegistryMetadataTest(unittest.TestCase):
                         if item["manifest"] == path.name
                     )
                     self.assertEqual(actual["title"], profile["title"])
-                    self.assertNotIn("remotes", actual)
+                    self.assertEqual(actual.get("remotes", []), profile.get("remotes", []))
                     self.assertEqual(
                         actual["packages"][0]["packageArguments"],
                         profile["package_arguments"],

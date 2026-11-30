@@ -8,11 +8,11 @@
 
 ## 1. 官方安装入口与发布状态
 
-官方条目为 [io.github.AceDataCloud/mcp-gpt-image](https://registry.modelcontextprotocol.io/?q=io.github.AceDataCloud%2Fmcp-gpt-image)。2026-10-19搜索 `gpt-image` 已返回 Ace 独立条目，Active版本 `2026.10.18.2`。官方目录按名称搜索，改通用 OpenAI 的描述不能补这个缺口。
+官方条目 [io.github.AceDataCloud/mcp-gpt-image](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AceDataCloud%2Fmcp-gpt-image/versions/latest) 提供当前配置和匹配包版本。
 
-在支持 MCP Registry 的客户端从该条目导入 **Packages**。目录会使用原有 `mcp-openai-pro` 包以及 **`--profile gpt-image`** 参数。若客户端忽略这个参数，就会变成通用 OpenAI 工具集，应停止并检查配置；不能当作正确安装。
+**HTTPS** 使用 `https://gpt-image.mcp.acedata.cloud/mcp`，在客户端的私密请求头中填 `Authorization: Bearer <application-key>`。安装 [GPT Image VS Code 扩展](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-gpt-image) 后，运行 **GPT Image: Set Ace Data Cloud API Key**，只填写原始 Key，扩展会添加 `Bearer ` 前缀。
 
-本配置没有独立远程 URL。`https://openai.mcp.acedata.cloud/mcp` 是通用 OpenAI 远程服务，不是这个五工具配置。Registry 本身是目录，没有统一聊天、Token 填写或运行按钮；具体安装界面由客户端提供。
+**本地 stdio** 可从 Registry 的 `packages` 字段导入 `mcp-openai-pro` 及 **`--profile gpt-image`** 参数。连接后核对下面的五个工具。安装界面和凭据填写入口由客户端提供。
 
 ## 2. 注册/登录 Ace 并复制或创建专用 Token
 
@@ -29,7 +29,7 @@
 
 ## 3. 客户端中的填写位置
 
-目录支持客户端应读取 manifest 的包、版本、参数和环境变量。手动配置客户端只作为兼容路径，以下应写在其用户级 MCP 配置，不写进聊天正文：
+手动设置本地 stdio 时，把以下内容加入客户端的私有用户级 MCP 配置：
 
 ```json
 {
@@ -83,7 +83,7 @@
 |---|---|
 | 官方目录搜不到 Ace GPT Image | 使用完整官方名称查询；下游客户端可能尚未同步，不能把手动导入当下游已收录。 |
 | `--profile` 不认识 | 旧包不含新配置，核实际安装版本与发布状态。 |
-| 出现聊天/音频或15个通用工具 | 参数没生效或误连通用remote；应是五工具本地配置。 |
+| 出现聊天或音频工具 | HTTPS 核对 `gpt-image.mcp.acedata.cloud`，本地 stdio 核对 `--profile gpt-image`。 |
 | 模型缺失/不支持 | 从 `gpt_image_list_models` 选受限枚举，明确填模型，核账户权限和当前价。 |
 | 401/403 | 核原始Token、有效期、应用范围、生成/任务查询接口限制；不盲目新建Key。 |
 | pending或无图 | 继续查原始 `id`，不要再发生成。 |

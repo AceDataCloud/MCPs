@@ -23,9 +23,9 @@
 
 ## 3. 粘贴到VS Code并选工具
 
-运行命令 **GPT Image: Set Ace Data Cloud API Key**，粘贴应用 Token；保存于 VS Code SecretStorage。服务器地址为 `https://openai.mcp.acedata.cloud/mcp`。若要求信任服务器，先核对地址。
+运行命令 **GPT Image: Set Ace Data Cloud API Key**，粘贴应用 Token；保存于 VS Code SecretStorage。服务器地址为 `https://gpt-image.mcp.acedata.cloud/mcp`。若要求信任服务器，先核对地址。
 
-打开 **Chat: Manage Language Models**，使所选模型可见，再在 Chat 选择它；可安装独立的 [Ace Chat Models](https://marketplace.visualstudio.com/items?itemName=acedatacloud.chat-models)。打开 **Agent → Configure Tools**，只勾选 `openai_list_image_models`，列表为空时先 Update Tools。组织禁用 BYOK 时遵守管理员政策。
+打开 **Chat: Manage Language Models**，使所选模型可见，再在 Chat 选择它；可安装独立的 [Ace Chat Models](https://marketplace.visualstudio.com/items?itemName=acedatacloud.chat-models)。打开 **Agent → Configure Tools**，只勾选 `gpt_image_list_models`，列表为空时先 Update Tools。组织禁用 BYOK 时遵守管理员政策。
 
 ![真实VS Code模型管理界面参考](https://raw.githubusercontent.com/AceDataCloud/VSCodeModelProvider/667593eb14bf15d434a1c41d47ef1f39199f7d68/assets/tutorial/02-manage-models.png)
 
@@ -36,10 +36,10 @@ VS Code 1.141历史真实截图于2026-10-09收入教程；工具图以OpenAI为
 ## 4. 首次验证与同ID结果查询
 
 ```text
-只调用 openai_list_image_models，显示模型/动作说明，不要生成任何媒体。
+只调用 gpt_image_list_models，显示模型/动作说明，不要生成任何媒体。
 ```
 
-模型说明工具不生成媒体，也不证明生成权限；没有已完成任务时，图片服务停在工具发现，不要为验安装新发生成。聊天模型和辅助请求仍可能收费，先查模型价格。已有任务只用 `openai_get_task` 查询同一个原ID（将 `TASK_ID` 替换为自己的原任务ID），直至成功或失败；打开结果媒体，并在 [Usage](https://platform.acedata.cloud/console/usage?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen) 对应原生成任务及Credits账单。accepted、绿色聊天回合都不等于最终媒体成功，不要重新生成来轮询。
+模型说明工具不生成媒体，也不证明生成权限；没有已完成任务时，图片服务停在工具发现，不要为验安装新发生成。聊天模型和辅助请求仍可能收费，先查模型价格。已有任务只用 `gpt_image_get_task` 查询同一个原ID（将 `TASK_ID` 替换为自己的原任务ID），直至成功或失败；打开结果媒体，并在 [Usage](https://platform.acedata.cloud/console/usage?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen) 对应原生成任务及Credits账单。accepted、绿色聊天回合都不等于最终媒体成功，不要重新生成来轮询。
 
 ## 5. 常见问题
 

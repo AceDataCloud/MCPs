@@ -281,7 +281,21 @@
           "icon": {
             "src": "https://raw.githubusercontent.com/AceDataCloud/GPTImageDify/main/_assets/icon.png",
             "mimeType": "image/png"
-          }
+          },
+          "remotes": [
+            {
+              "type": "streamable-http",
+              "url": "https://gpt-image.mcp.acedata.cloud/mcp",
+              "headers": [
+                {
+                  "name": "Authorization",
+                  "description": "Enter Bearer followed by a space and your private Ace Data Cloud application key.",
+                  "isRequired": true,
+                  "isSecret": true
+                }
+              ]
+            }
+          ]
         }
       ]
     },
