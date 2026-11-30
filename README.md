@@ -78,6 +78,10 @@ This changes neither server names/tools nor Registry manifests, Smithery server
 cards or listing metadata. Valid protocol metadata does not prove that a client
 has fetched or rendered the image.
 
+## Goose
+
+Use the official MCP Registry to install [Veo](veo/goose/README.md), [Google Search](serp/goose/README.md), [Seedream](seedream/goose/README.md), or [Wan](wan/goose/README.md) in Goose. The guides cover the local package and the hosted OAuth extension.
+
 ## Zed
 
 [Connect media, search, chat, speech and utility tools in Zed](zed/README.md). Choose from 27 local service configurations and 25 hosted connections. The local GPT Image profile exposes five image tools.
