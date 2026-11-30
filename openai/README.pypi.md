@@ -16,9 +16,9 @@ The AceDataCloud distribution is `mcp-openai-pro`. The unrelated
 
 ## GPT Image in Kiro
 
-[![Add GPT Image to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=acedatacloud-gpt-image&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22mcp-openai-pro%3D%3D2026.11.27.1%22%2C%22mcp-openai-pro%22%2C%22--profile%22%2C%22gpt-image%22%5D%2C%22env%22%3A%7B%22ACEDATACLOUD_API_TOKEN%22%3A%22%24%7BACEDATACLOUD_API_TOKEN%7D%22%7D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+[![Add GPT Image to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=acedatacloud-gpt-image&config=%7B%22url%22%3A%22https%3A%2F%2Fgpt-image.mcp.acedata.cloud%2Fmcp%22%2C%22headers%22%3A%7B%22Authorization%22%3A%22Bearer%20%24%7BACEDATACLOUD_API_TOKEN%7D%22%7D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and make `uvx` available to Kiro. Set `ACEDATACLOUD_API_TOKEN` in the environment that launches Kiro using your own [Ace application key](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). Open the install link and allow Kiro to expand that variable. Kiro asks for approval before tool calls.
+Set `ACEDATACLOUD_API_TOKEN` in the environment that launches Kiro using your own [Ace application key](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). Open the install link to add the hosted GPT Image server. Kiro expands the variable in the authorization header and asks for approval before tool calls. See [Kiro's MCP configuration guide](https://kiro.dev/docs/mcp/configuration/).
 
 Start with `gpt_image_list_models`. The GPT Image profile exposes five image tools, including `gpt_image_edit` and `gpt_image_get_task`. Generation uses Ace credits.
 
@@ -26,7 +26,7 @@ Start with `gpt_image_list_models`. The GPT Image profile exposes five image too
 
 ## Use GPT Image in Glama
 
-The [GPT Image-only Glama guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/readme/GLAMA.md) uses the published `mcp-openai-pro --profile gpt-image` package and its five image/task tools. The [existing OpenAIMCP source listing](https://glama.ai/mcp/servers/AceDataCloud/OpenAIMCP) is the general server; it is **not** a dedicated GPT Image Connector. A separate Glama profile listing and ordinary install flow remain unverified.
+The [GPT Image Connector on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-gpt-image) points to the dedicated hosted server. See the [Glama setup guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/readme/GLAMA.md) for credentials and first use.
 
 ## GPT Image in goose
 
@@ -34,7 +34,7 @@ Use the independent **GPT Image** native goose plugin: [install and API Token gu
 
 ## GPT Image service profile
 
-Use [GPT Image](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GPT_IMAGE.md) when you only need image generation, editing and task retrieval. It runs `mcp-openai-pro --profile gpt-image`, exposes five image/task tools, requires an explicit GPT Image model, and shares this package's maintained API client. The general OpenAI server remains unchanged. The separate `mcp-gpt-image` Registry entry is active at `2026.10.18.2` (read back 2026-10-19), matching the public package. A catalog client must preserve `--profile gpt-image`; do not substitute the generic remote or infer that every client install has been verified.
+Use the [GPT Image guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GPT_IMAGE.md) to set up the five image and task tools. The [dedicated MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AceDataCloud%2Fmcp-gpt-image/versions/latest) provides the hosted HTTPS endpoint and the current stdio package version. For stdio, keep `--profile gpt-image` in the installation arguments.
 
 
 ## Regional catalog visibility
