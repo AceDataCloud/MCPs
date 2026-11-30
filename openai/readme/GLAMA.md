@@ -15,7 +15,7 @@ This real **2026-10-17 Suno page** illustrates Glama's directory navigation only
 ## 2. Obtain an application API Token
 
 1. [Register/sign in to Ace Data Cloud](https://platform.acedata.cloud/?utm_source=glama&utm_medium=referral&utm_campaign=evergreen), then open [Applications](https://platform.acedata.cloud/console/applications?utm_source=glama&utm_medium=referral&utm_campaign=evergreen).
-2. Open **General application**, or choose **Initialize General Application** if it is absent. Check GPT Image model access, the chosen API, expiration, usage limit, current balance and price. No fixed trial allowance is promised.
+2. Open **General application**. Check GPT Image model access, the chosen API, expiration, usage limit, current balance and price. No fixed trial allowance is promised.
 3. Copy an existing API Key using **①**, or choose **② Manage Keys → Create** to create a separate `Glama GPT Image` key. Values in the source image are redacted.
 
 ![Real Ace Applications screenshot: copy an API Key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
@@ -75,7 +75,7 @@ Save the returned `task_id`. Call `gpt_image_get_task` with that same `id` until
 ## 中文操作指南
 
 1. 打开 [Glama 的 GPT Image Connector](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-gpt-image)，复制专属 HTTPS 地址 `https://gpt-image.mcp.acedata.cloud/mcp`。
-2. [注册或登录 Ace](https://platform.acedata.cloud/?utm_source=glama&utm_medium=referral&utm_campaign=evergreen) → [Applications／我的应用](https://platform.acedata.cloud/console/applications?utm_source=glama&utm_medium=referral&utm_campaign=evergreen) → **General application／通用应用**。缺少时先初始化；核对模型/API权限、有效期、用量、余额和当前价格。
+2. [注册或登录 Ace](https://platform.acedata.cloud/?utm_source=glama&utm_medium=referral&utm_campaign=evergreen) → [Applications／我的应用](https://platform.acedata.cloud/console/applications?utm_source=glama&utm_medium=referral&utm_campaign=evergreen) → **General application／通用应用**。核对模型和 API 权限、有效期、用量、余额和当前价格。
 3. 用图中①复制已有Key，或② **Manage Keys → Create**建立专用Token。API限制要同时允许所需图片操作和`/openai/tasks`。图片已打码，原图Dify示例名不要求照抄；不要用平台管理Token代替应用API Token。
 4. 使用 HTTPS 时，在客户端私密请求头中填 `Authorization: Bearer <application-key>`。使用本地 stdio 时，保留 `--profile gpt-image` 并将原始 Token 填入 `ACEDATACLOUD_API_TOKEN`。
 5. 先检查五工具并调用免费`gpt_image_list_models`；确认实际价格和预算后才提交一次生成/编辑，保存任务ID，之后只查同一ID到终态再展示最终图片。未跑收费示例，没有Glama终态、媒体或账单成功截图。
