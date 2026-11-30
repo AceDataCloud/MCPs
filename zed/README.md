@@ -2,7 +2,7 @@
 
 Choose the services you need for your project. For example, use Google Search to collect sources for a design note, recognize text in a screenshot, or retrieve a media task to insert its result into documentation.
 
-[Local settings](local.settings.json) cover 27 public services. [Hosted settings](remote.settings.json) cover 25. Image to Text and Digital Human run locally through their published Python packages. Copy the entries you want into your existing `context_servers` settings.
+[Individual installation settings](INSTALL.md) show one service at a time. [Local settings](local.settings.json) include 27 profiles. [Hosted settings](remote.settings.json) include 25 profiles. Copy the entries you want into your existing `context_servers` settings.
 
 ### Search, chat and utilities
 
@@ -12,7 +12,7 @@ Choose the services you need for your project. For example, use Google Search to
 | <img src="https://raw.githubusercontent.com/AceDataCloud/MCPs/b63e431b4464d1d57b1f950d4ba957402f9fa8cd/vscode-bundle/icon.png" width="28" alt=""> | AI Chat | `ace-aichat` | Create conversations and send messages across supported chat models. |
 | <img src="https://cdn.acedata.cloud/p1ge98.png" width="28" alt=""> | Grok | `ace-grok` | Chat with Grok or generate video from text or an image. |
 | <img src="https://cdn.acedata.cloud/uploads/71c11f3e-043a-4974-833d-a346d489a232" width="28" alt=""> | GLM | `ace-glm` | Send chat completions to GLM models. |
-| <img src="https://cdn.acedata.cloud/uploads/ad333990-ea8e-4889-83c5-67385fc8d7b0" width="28" alt=""> | Image to Text (local only) | `ace-image2text` | Recognize text in images. |
+| <img src="https://cdn.acedata.cloud/uploads/ad333990-ea8e-4889-83c5-67385fc8d7b0" width="28" alt=""> | Image to Text (local only) | `ace-image2text` | Recognize text in images through the published Python package. |
 | <img src="https://cdn.acedata.cloud/4f9642f3b6.svg" width="28" alt=""> | Short URL | `ace-shorturl` | Create short URLs individually or in batches. |
 | <img src="https://cdn.acedata.cloud/0442b4af2f.png" width="28" alt=""> | Web Extractor | `ace-webextrator` | Extract or render web pages and retrieve completed tasks. |
 
@@ -30,7 +30,8 @@ Choose the services you need for your project. For example, use Google Search to
 | | Service | Settings key | Example |
 | --- | --- | --- | --- |
 | <img src="https://cdn.acedata.cloud/859plc.jpg" width="28" alt=""> | Nano Banana | `ace-nano-banana` | Generate or edit an image. |
-| <img src="https://raw.githubusercontent.com/AceDataCloud/GPTImageDify/main/_assets/icon.png" width="28" alt=""> | GPT Image | `ace-gpt-image` | Generate or edit an image. The hosted OpenAI endpoint exposes its additional tools. |
+| <img src="https://raw.githubusercontent.com/AceDataCloud/GPTImageDify/main/_assets/icon.png" width="28" alt=""> | GPT Image (local profile) | `ace-gpt-image` | Generate, edit, or retrieve images using the five image-only tools. |
+| <img src="https://cdn.acedata.cloud/7dljuv.png" width="28" alt=""> | OpenAI (hosted) | `ace-openai` | Connect to the full OpenAI toolset. |
 | <img src="https://cdn.acedata.cloud/9egrbn.png" width="28" alt=""> | Seedream | `ace-seedream` | Generate, edit or decompose images. |
 | <img src="https://cdn.acedata.cloud/ogm2oa.png" width="28" alt=""> | FLUX | `ace-flux` | Generate or edit images, or create video with supported FLUX models. |
 | <img src="https://avatars.githubusercontent.com/u/141221163?s=192&v=4" width="28" alt=""> | Qwen Image | `ace-qwen-image` | Generate or edit images with Qwen Image. |
@@ -64,7 +65,7 @@ For a conversation with Gemini, Kimi or DeepSeek, use `aichat_create_conversatio
 3. Follow the service's OAuth prompt. If you already have an application key for that service, you can instead supply `Authorization` with the value `Bearer YOUR_SERVICE_KEY` in the remote server's headers. Keep keys in your personal settings.
 4. Check for the **Server is active** indicator and inspect the server's tools. Use an existing task ID with a task lookup tool to retrieve an earlier result. Starting a generation or running a search requires the matching application and may spend credits.
 
-The hosted OpenAI endpoint exposes its full tool list. For a toolset restricted to GPT Image, use the local profile below.
+The OpenAI hosted configuration now uses `ace-openai`. If you copied an earlier example with the `ace-gpt-image` key and the `openai.mcp.acedata.cloud` URL, that server still exposes the full OpenAI tool list. Use the `ace-openai` key for that URL when updating your settings. For five image-only tools, use the local `ace-gpt-image` profile.
 
 ## Run a published package locally
 
