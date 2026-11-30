@@ -71,6 +71,30 @@
       }
     }
   },
+  "gpt-image": {
+    "name": "gpt-image",
+    "label": {
+      "en_US": "GPT Image by Ace Data Cloud",
+      "zh_Hans": "GPT Image · Ace Data Cloud"
+    },
+    "description": {
+      "en_US": "Generate or edit images with GPT Image models, retrieve the original task, and inspect supported models. Use your own Ace Data Cloud application key. Media requests use credits.",
+      "zh_Hans": "使用 GPT Image 模型生成或编辑图片、查询原任务并查看支持的模型。请使用您自己的 Ace Data Cloud 应用密钥。媒体请求消耗积分。"
+    },
+    "tags": [
+      "ai",
+      "productivity"
+    ],
+    "overrides": {
+      "repository": "https://github.com/AceDataCloud/OpenAIMCP",
+      "inputs": {
+        "AUTHORIZATION": {
+          "label": "Authorization",
+          "description": "Your own Ace Data Cloud application API key. Enter the key without the Bearer prefix."
+        }
+      }
+    }
+  },
   "wan": {
     "name": "wan",
     "label": {
