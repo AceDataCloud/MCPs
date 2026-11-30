@@ -29,8 +29,9 @@ async def test_sol_fast_dispatch_preserves_public_alias(
 ) -> None:
     tools = {tool.name: tool for tool in await mcp.list_tools()}
     model_schema = tools[tool_name].inputSchema["properties"]["model"]
-    assert "gpt-5.6-sol-fast" in model_schema["enum"]
-    assert model_schema["default"] == "gpt-4.1"
+    choices = model_schema.get("anyOf", [model_schema])[0]
+    assert "gpt-5.6-sol-fast" in choices["enum"]
+    assert model_schema["default"] == (None if tool_name.endswith("_v2") else "gpt-4.1")
 
     with patch(
         f"tools.chat_tools.client.{client_method}",
@@ -63,8 +64,8 @@ async def test_gemini_argon_v2_dispatch_preserves_public_model(
 ) -> None:
     tools = {tool.name: tool for tool in await mcp.list_tools()}
     properties = tools["aichat_create_conversation_v2"].inputSchema["properties"]
-    assert model in properties["model"]["enum"]
-    assert properties["model"]["default"] == "gpt-4.1"
+    assert model in properties["model"]["anyOf"][0]["enum"]
+    assert properties["model"]["default"] is None
     assert not {"max_tokens", "thinking_level", "cached_content"} & properties.keys()
     with patch(
         "tools.chat_tools.client.create_conversation_v2",
@@ -118,8 +119,8 @@ async def test_kimi_discovery_identifies_v2_tool_and_keeps_k3_alias() -> None:
 async def test_kimi_v2_dispatch_preserves_public_alias(model: str) -> None:
     tools = {tool.name: tool for tool in await mcp.list_tools()}
     properties = tools["aichat_create_conversation_v2"].inputSchema["properties"]
-    assert model in properties["model"]["enum"]
-    assert properties["model"]["default"] == "gpt-4.1"
+    assert model in properties["model"]["anyOf"][0]["enum"]
+    assert properties["model"]["default"] is None
     assert "reasoning_effort" not in properties
     assert (
         model not in tools["aichat_create_conversation"].inputSchema["properties"]["model"]["enum"]
@@ -274,3 +275,95 @@ async def test_create_conversation_v2_forwards_array_message_payload() -> None:
         )
 
     assert mock_create_conversation_v2.await_args.kwargs["message"] == message_payload
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("tool_name", "client_method"),
+    [
+        ("aichat_create_conversation", "create_conversation"),
+        ("aichat_create_conversation_v2", "create_conversation_v2"),
+    ],
+)
+async def test_chat_keeps_default_model(tool_name, client_method) -> None:
+    with patch(
+        f"tools.chat_tools.client.{client_method}",
+        new=AsyncMock(return_value={"answer": "test"}),
+    ) as request:
+        await mcp.call_tool(tool_name, {"question": "hello"})
+    assert request.await_args.kwargs["model"] == "gpt-4.1"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("action", "arguments"),
+    [
+        ("retrieve", {}),
+        ("update", {}),
+        ("delete", {}),
+        ("retrieve_batch", {}),
+        ("retrieve_batch", {"ids": []}),
+        ("chat", {}),
+    ],
+)
+async def test_v1_required_fields_fail_before_api(action, arguments) -> None:
+    with patch("tools.chat_tools.client.create_conversation", new=AsyncMock()) as request:
+        content, _ = await mcp.call_tool(
+            "aichat_create_conversation", {"action": action, **arguments}
+        )
+    assert json.loads(content[0].text)["error"] == "Validation Error"
+    request.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("action", ["retrieve", "update", "delete", "share", "unshare"])
+async def test_v2_id_is_required_before_api(action) -> None:
+    with patch("tools.chat_tools.client.create_conversation_v2", new=AsyncMock()) as request:
+        content, _ = await mcp.call_tool("aichat_create_conversation_v2", {"action": action})
+    assert json.loads(content[0].text)["message"] == "id is required"
+    request.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("model", [None, "gpt-4.1", "gemini-4-argon"])
+async def test_v2_batch_only_filters_by_model_when_explicit(model) -> None:
+    arguments = {"action": "retrieve_batch"}
+    if model is not None:
+        arguments["model"] = model
+    with patch(
+        "tools.chat_tools.client.create_conversation_v2",
+        new=AsyncMock(return_value={"items": [], "total": 0}),
+    ) as request:
+        await mcp.call_tool("aichat_create_conversation_v2", arguments)
+    payload = request.await_args.kwargs
+    if model is None:
+        assert "model" not in payload
+    else:
+        assert payload["model"] == model
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("tool_name", "client_method", "action"),
+    [
+        ("aichat_create_conversation", "create_conversation", "share"),
+        ("aichat_create_conversation", "create_conversation", "unshare"),
+        ("aichat_create_conversation", "create_conversation", "Retrieve"),
+        ("aichat_create_conversation_v2", "create_conversation_v2", "Share"),
+        ("aichat_create_conversation_v2", "create_conversation_v2", "unknown"),
+    ],
+)
+async def test_action_enums_reject_unsupported_operations(tool_name, client_method, action) -> None:
+    with (
+        patch(f"tools.chat_tools.client.{client_method}", new=AsyncMock()) as request,
+        pytest.raises(ToolError),
+    ):
+        await mcp.call_tool(tool_name, {"action": action})
+    request.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_guide_distinguishes_management_billing_and_response_fields() -> None:
+    guide = await aichat_get_usage_guide()
+    for text in ("0 Credits", "share", "unshare", "share_id", "deleted", "count", "total"):
+        assert text in guide
