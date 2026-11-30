@@ -11,6 +11,7 @@ from functools import wraps
 from typing import Annotated, Any, Literal, get_args
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import Icon
 from pydantic import Field
 
@@ -57,7 +58,7 @@ async def gpt_image_list_models() -> str:
     )
 
 
-def create_server() -> FastMCP:
+def create_server(*, transport_security: TransportSecuritySettings | None = None) -> FastMCP:
     server = FastMCP(
         "GPT Image",
         icons=[
@@ -71,6 +72,7 @@ def create_server() -> FastMCP:
             "Ask before a billable creation. Query the same task ID until terminal. "
             "A pending response is not a finished image."
         ),
+        transport_security=transport_security,
     )
     server.add_tool(image_function(image_tools.openai_generate_image), name="gpt_image_generate")
     server.add_tool(image_function(image_tools.openai_edit_image), name="gpt_image_edit")

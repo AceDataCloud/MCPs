@@ -81,7 +81,11 @@ Environment Variables:
         "--profile",
         choices=["all", "gpt-image"],
         default="all",
-        help="Use the separate GPT Image-only tool surface (stdio only)",
+        help="Use the separate GPT Image-only tool surface",
+    )
+    parser.add_argument(
+        "--host",
+        help="HTTP bind address (default: 127.0.0.1 for GPT Image, 0.0.0.0 for OpenAI)",
     )
     parser.add_argument(
         "--port",
@@ -90,8 +94,8 @@ Environment Variables:
         help="Port for HTTP transport (default: 8000)",
     )
     args = parser.parse_args()
-    if args.profile == "gpt-image" and args.transport != "stdio":
-        parser.error("The GPT Image profile is stdio-only; it has no separate hosted remote")
+    if args.profile == "gpt-image" and args.transport == "http" and settings.is_configured:
+        parser.error("GPT Image HTTP requires caller credentials. Unset ACEDATACLOUD_API_TOKEN.")
 
     # Print startup banner
     safe_print("")
@@ -148,7 +152,13 @@ Environment Variables:
 
     # Run the server
     try:
-        if args.transport == "http":
+        if args.transport == "http" and args.profile == "gpt-image":
+            import uvicorn
+
+            from core.gpt_image_http import create_app
+
+            uvicorn.run(create_app(), host=args.host or "127.0.0.1", port=args.port)
+        elif args.transport == "http":
             import contextlib
 
             import uvicorn
@@ -205,7 +215,7 @@ Environment Variables:
             routes.append(Mount("/", app=mcp.streamable_http_app()))
 
             app = Starlette(routes=routes, lifespan=lifespan)
-            uvicorn.run(app, host="0.0.0.0", port=args.port)
+            uvicorn.run(app, host=args.host or "0.0.0.0", port=args.port)
         else:
             if args.profile == "gpt-image":
                 from gpt_image_tools import create_server
