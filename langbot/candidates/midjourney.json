@@ -1,0 +1,12 @@
+{
+  "name": "midjourney",
+  "mode": "remote",
+  "enable": false,
+  "extra_args": {
+    "url": "https://midjourney.mcp.acedata.cloud/mcp",
+    "headers": {
+      "Authorization": "Bearer ${AUTHORIZATION}"
+    },
+    "timeout": 30
+  }
+}

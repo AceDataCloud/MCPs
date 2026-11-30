@@ -65,7 +65,7 @@ The account-management server uses [Account Tokens](https://platform.acedata.clo
 
 Suno, Seedance, HappyHorse and Nano Banana keep their existing independent Registry entries and packages. Each listing uses the product name as its display title. The Registry namespace and repository identify Ace Data Cloud as the publisher. The canonical `scripts/mcp_catalog.json` supplies Registry titles, descriptions, icons and profile metadata. Run `python3 -m scripts.registry_metadata --check` to check the projection, or omit `--check` to refresh it. Website destinations use the existing documentation catalog and current marketing link contract.
 
-GPT Image has a separate image-only profile in the existing `openai/` source: [`openai/GPT_IMAGE.md`](openai/GPT_IMAGE.md). Its published `mcp-gpt-image` manifest selects `mcp-openai-pro --profile gpt-image` and exposes five image/task tools, excluding the general OpenAI tool set and remote. The official `io.github.AceDataCloud/mcp-gpt-image` listing and matching `mcp-openai-pro` package were read back at version `2026.10.18.2` on 2026-10-19. The profile reuses maintained image/task code rather than duplicating a provider implementation or renaming the general server.
+The [GPT Image profile](openai/GPT_IMAGE.md) exposes five image and task tools. Its [dedicated MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AceDataCloud%2Fmcp-gpt-image/versions/latest) provides the hosted HTTPS endpoint and the current `mcp-openai-pro --profile gpt-image` stdio configuration.
 
 The official Registry is a metadata directory, not a default LLM provider selector. Its current search matches server names; a display title does not add spaced search aliases. Downstream catalogs may render titles/icons and provide richer search, but their ingestion and actual client installation must be checked separately.
 
@@ -89,6 +89,8 @@ Use the official MCP Registry to install [Veo](veo/goose/README.md), [Google Sea
 ## LangBot Space
 
 Each [LangBot Space listing](langbot/) has a Markdown file named after its existing Space slug. This text is the service’s README in the marketplace. To update a live listing from the connected server, choose **Update existing** in Share to Space, select the existing item, and use that file as its README. Preview the configuration and required inputs before sending it for review. [LangBot sharing guide](https://github.com/langbot-app/LangBot/blob/master/docs/en/usage/mcp/readme.mdx#share-to-langbot-space)
+
+[LangBot MCP candidates](langbot/candidates/README.md) provides native remote setup and draft Space metadata for HappyHorse, Midjourney, Seedream, Wan and GPT Image.
 
 ## Publishing
 
