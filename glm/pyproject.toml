@@ -72,7 +72,7 @@ Homepage = "https://github.com/AceDataCloud/GlmMCP"
 Documentation = "https://platform.acedata.cloud/documents/glm-mcp?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen"
 Repository = "https://github.com/AceDataCloud/GlmMCP"
 Issues = "https://github.com/AceDataCloud/GlmMCP/issues"
-Changelog = "https://github.com/AceDataCloud/GlmMCP/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/AceDataCloud/GlmMCP/releases"
 
 [build-system]
 requires = ["hatchling>=1.21.0,<1.30.0"]
