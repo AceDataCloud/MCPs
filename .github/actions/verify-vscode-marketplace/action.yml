@@ -1,0 +1,21 @@
+name: Verify VS Code Marketplace package
+description: Confirm the exact public version, VSIX identity and icon against the uploaded VSIX
+inputs:
+  package-path:
+    description: Path to the uploaded VSIX
+    required: true
+  extension-id:
+    description: Existing publisher-qualified extension ID
+    required: true
+  version:
+    description: Expected public version
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VSIX_PATH: ${{ inputs.package-path }}
+        EXTENSION_ID: ${{ inputs.extension-id }}
+        EXTENSION_VERSION: ${{ inputs.version }}
+      run: python3 "$GITHUB_ACTION_PATH/verify.py" "$VSIX_PATH" "$EXTENSION_ID" "$EXTENSION_VERSION"

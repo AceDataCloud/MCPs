@@ -3,17 +3,63 @@
     "acedatacloud": {
       "status": "active",
       "type": "document",
-      "alias": "acedatacloud-mcp"
+      "alias": "acedatacloud-mcp",
+      "vscode_bundle": {
+        "label": "Ace Data Cloud Account",
+        "default": false
+      },
+      "registry": {
+        "icon": {
+          "src": "https://raw.githubusercontent.com/AceDataCloud/AceDataCloudMCP/434627d4877a05b52f562c5de175afba3ab40480/vscode/icon.png",
+          "mimeType": "image/png"
+        }
+      }
+    },
+    "acemusic": {
+      "status": "active",
+      "type": "document",
+      "alias": "mcp-acemusic",
+      "vscode_bundle": {
+        "label": "ACE Music",
+        "default": false
+      },
+      "registry": {
+        "title": "ACE Music",
+        "description": "Create ACE Music songs and lyrics with Ace Data Cloud; query the original task for results.",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/acemusic-icon-52deddfc87b9.png",
+          "mimeType": "image/png"
+        }
+      },
+      "runtime_icon": "registry"
     },
     "aichat": {
       "status": "active",
+      "runtime_icon": {
+        "src": "https://raw.githubusercontent.com/AceDataCloud/MCPs/b63e431b4464d1d57b1f950d4ba957402f9fa8cd/vscode-bundle/icon.png",
+        "mimeType": "image/png"
+      },
       "type": "document",
-      "alias": "aichat"
+      "alias": "aichat-mcp",
+      "vscode_bundle": {
+        "label": "AI Chat",
+        "default": false
+      }
     },
     "digitalhuman": {
       "status": "active",
       "type": "document",
-      "alias": "digitalhuman"
+      "alias": "digitalhuman",
+      "runtime_icon": "registry",
+      "registry": {
+        "title": "Digital Human",
+        "description": "Create lip-synced videos and voice clips from authorized media, and check existing tasks.",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/uploads/1083534c-b49d-4242-899e-b0d9190dddbc",
+          "mimeType": "image/png"
+        },
+        "local_only": true
+      }
     },
     "discord-bot": {
       "status": "active",
@@ -24,37 +70,100 @@
       "status": "active",
       "type": "service",
       "id": "8efa1d83-9b75-4562-b44a-af95ce563d05",
-      "note": "The dedicated documentation is private; use the service page."
+      "note": "The dedicated documentation is private; use the service page.",
+      "vscode_bundle": {
+        "label": "Face Transform",
+        "default": false
+      },
+      "registry": {
+        "icon": {
+          "src": "https://raw.githubusercontent.com/AceDataCloud/FaceTransformMCP/7cabed8c2152271d3ba3825a9173d4c323eb8740/vscode/icon.png",
+          "mimeType": "image/png"
+        }
+      }
     },
     "fish": {
       "status": "active",
       "type": "document",
-      "alias": "fish"
+      "alias": "fish-mcp",
+      "vscode_bundle": {
+        "label": "Fish Audio",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://raw.githubusercontent.com/AceDataCloud/FishAudioDify/main/_assets/icon.png",
+        "mimeType": "image/png"
+      }
     },
     "flux": {
       "status": "active",
       "type": "document",
-      "alias": "flux-mcp"
+      "alias": "flux-mcp",
+      "vscode_bundle": {
+        "label": "Flux",
+        "default": true
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/ogm2oa.png",
+        "mimeType": "image/png"
+      }
     },
     "glm": {
       "status": "active",
       "type": "document",
-      "alias": "glm-chat-completions"
+      "alias": "glm-mcp",
+      "vscode_bundle": {
+        "label": "GLM",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/uploads/71c11f3e-043a-4974-833d-a346d489a232",
+        "mimeType": "image/png"
+      }
     },
     "grok": {
       "status": "active",
       "type": "document",
-      "alias": "grok"
+      "alias": "grok-mcp",
+      "vscode_bundle": {
+        "label": "Grok Imagine",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/p1ge98.png",
+        "mimeType": "image/png"
+      }
     },
     "hailuo": {
       "status": "active",
       "type": "document",
-      "alias": "hailuo"
+      "alias": "hailuo-mcp",
+      "vscode_bundle": {
+        "label": "Hailuo",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/0qg4gp.png",
+        "mimeType": "image/png"
+      }
     },
     "happyhorse": {
       "status": "active",
+      "runtime_icon": "registry",
       "type": "document",
-      "alias": "happyhorse"
+      "alias": "happyhorse-mcp",
+      "vscode_bundle": {
+        "label": "HappyHorse",
+        "default": false
+      },
+      "registry": {
+        "title": "HappyHorse",
+        "description": "Generate and edit HappyHorse videos with Ace Data Cloud; retrieve the original task for results.",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/2841e8c719.png",
+          "mimeType": "image/png"
+        }
+      }
     },
     "hcaptcha": {
       "status": "active",
@@ -64,53 +173,169 @@
     "image2text": {
       "status": "active",
       "type": "service",
-      "id": "2aaa7faf-099e-410e-82f3-8d78170f25bb"
+      "id": "2aaa7faf-099e-410e-82f3-8d78170f25bb",
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/uploads/ad333990-ea8e-4889-83c5-67385fc8d7b0",
+        "mimeType": "image/png"
+      }
     },
     "kling": {
       "status": "active",
       "type": "document",
-      "alias": "kling"
+      "alias": "kling-mcp",
+      "vscode_bundle": {
+        "label": "Kling",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/qpbbbb.jpg",
+        "mimeType": "image/jpeg"
+      }
     },
     "luma": {
       "status": "active",
       "type": "document",
-      "alias": "luma-mcp"
+      "alias": "luma-mcp",
+      "vscode_bundle": {
+        "label": "Luma",
+        "default": true
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/ahjfwi.png",
+        "mimeType": "image/png"
+      }
     },
     "maestro": {
       "status": "active",
       "type": "document",
-      "alias": "maestro"
+      "alias": "maestro-mcp",
+      "vscode_bundle": {
+        "label": "Maestro",
+        "default": false
+      },
+      "runtime_icon": "registry",
+      "registry": {
+        "title": "Maestro",
+        "description": "Produce complete AI videos from a brief with Maestro",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/uploads/c05acf25-8990-4004-9a29-6fa6865ed66f",
+          "mimeType": "image/png"
+        }
+      }
     },
     "midjourney": {
       "status": "active",
       "type": "service",
       "id": "d87e5e99-b797-4ade-9e73-b896896b0461",
-      "note": "The dedicated documentation is private; use the service page."
+      "note": "The dedicated documentation is private; use the service page.",
+      "vscode_bundle": {
+        "label": "Midjourney",
+        "default": true
+      }
     },
     "minimax": {
       "status": "active",
       "type": "document",
-      "alias": "minimax-videos"
+      "alias": "minimax-mcp",
+      "vscode_bundle": {
+        "label": "MiniMax",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/2440b75bb8.png",
+        "mimeType": "image/png"
+      }
     },
     "nanobanana": {
       "status": "active",
+      "runtime_icon": "registry",
       "type": "document",
-      "alias": "nano-banana-mcp"
+      "alias": "nano-banana-mcp",
+      "vscode_bundle": {
+        "label": "NanoBanana",
+        "default": true
+      },
+      "registry": {
+        "title": "Nano Banana",
+        "description": "Generate and edit Nano Banana images with Ace Data Cloud; retrieve the same task for results.",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/859plc.jpg",
+          "mimeType": "image/jpeg"
+        }
+      }
     },
     "openai": {
       "status": "active",
       "type": "document",
-      "alias": "openai"
+      "alias": "openai-mcp",
+      "vscode_bundle": {
+        "label": "OpenAI",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/7dljuv.png",
+        "mimeType": "image/png"
+      },
+      "registry_profiles": [
+        {
+          "manifest": "gpt-image.server.json",
+          "name": "io.github.AceDataCloud/mcp-gpt-image",
+          "title": "GPT Image",
+          "description": "Generate and edit GPT Image pictures with Ace Data Cloud; query the original image task.",
+          "guide": "GPT_IMAGE.md",
+          "package_arguments": [
+            {
+              "type": "named",
+              "name": "--profile",
+              "value": "gpt-image"
+            }
+          ],
+          "icon": {
+            "src": "https://raw.githubusercontent.com/AceDataCloud/GPTImageDify/main/_assets/icon.png",
+            "mimeType": "image/png"
+          },
+          "remotes": [
+            {
+              "type": "streamable-http",
+              "url": "https://gpt-image.mcp.acedata.cloud/mcp",
+              "headers": [
+                {
+                  "name": "Authorization",
+                  "description": "Enter Bearer followed by a space and your private Ace Data Cloud application key.",
+                  "isRequired": true,
+                  "isSecret": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "producer": {
       "status": "active",
       "type": "document",
-      "alias": "producer"
+      "alias": "producer-mcp",
+      "vscode_bundle": {
+        "label": "Producer",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/id0mz5.jpg",
+        "mimeType": "image/jpeg"
+      }
     },
     "qwen-image": {
       "status": "active",
       "type": "document",
-      "alias": "qwen-image"
+      "alias": "qwen-image-mcp",
+      "vscode_bundle": {
+        "label": "Qwen Image",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://avatars.githubusercontent.com/u/141221163?s=192&v=4",
+        "mimeType": "image/png"
+      }
     },
     "recaptcha": {
       "status": "active",
@@ -119,23 +344,65 @@
     },
     "seedance": {
       "status": "active",
+      "runtime_icon": "registry",
       "type": "document",
-      "alias": "seedance-mcp"
+      "alias": "seedance-mcp",
+      "vscode_bundle": {
+        "label": "Seedance",
+        "default": true
+      },
+      "registry": {
+        "title": "Seedance",
+        "description": "Generate Seedance videos with Ace Data Cloud; retrieve the original task for finished video.",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/9q90dl.png",
+          "mimeType": "image/png"
+        }
+      }
     },
     "seedream": {
       "status": "active",
       "type": "document",
-      "alias": "seedream-mcp"
+      "alias": "seedream-mcp",
+      "vscode_bundle": {
+        "label": "Seedream",
+        "default": true
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/9egrbn.png",
+        "mimeType": "image/png"
+      }
     },
     "serp": {
       "status": "active",
       "type": "document",
-      "alias": "serp-mcp"
+      "alias": "serp-mcp",
+      "vscode_bundle": {
+        "label": "Google Search",
+        "default": true
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/27e11e555d.png",
+        "mimeType": "image/png"
+      }
     },
     "shorturl": {
       "status": "active",
       "type": "document",
-      "alias": "short-url-mcp"
+      "alias": "short-url-mcp",
+      "vscode_bundle": {
+        "label": "Short URL",
+        "default": true
+      },
+      "runtime_icon": "registry",
+      "registry": {
+        "title": "Short URL",
+        "description": "MCP server for URL shortening and management",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/4f9642f3b6.svg",
+          "mimeType": "image/svg+xml"
+        }
+      }
     },
     "sora": {
       "status": "retired"
@@ -143,7 +410,29 @@
     "suno": {
       "status": "active",
       "type": "document",
-      "alias": "suno-mcp"
+      "alias": "suno-mcp",
+      "vscode_bundle": {
+        "label": "Suno",
+        "default": true
+      },
+      "registry": {
+        "title": "Suno",
+        "description": "Create Suno music, lyrics and covers with Ace Data Cloud; retrieve the same task for results.",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/l3ffw7.jpg",
+          "mimeType": "image/jpeg"
+        }
+      },
+      "runtime_icon": "registry"
+    },
+    "tripo": {
+      "status": "active",
+      "type": "document",
+      "alias": "tripo-mcp",
+      "runtime_icon": {
+        "src": "https://cdn.acedata2.cloud/tripo/catalog/tripo-icon-a80c573eb58a.png",
+        "mimeType": "image/png"
+      }
     },
     "turnstile": {
       "status": "active",
@@ -153,17 +442,46 @@
     "veo": {
       "status": "active",
       "type": "document",
-      "alias": "veo-mcp"
+      "alias": "veo-mcp",
+      "vscode_bundle": {
+        "label": "Veo",
+        "default": true
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/8nxyy9.jpg",
+        "mimeType": "image/jpeg"
+      }
     },
     "wan": {
       "status": "active",
       "type": "document",
-      "alias": "wan"
+      "alias": "wan-mcp",
+      "vscode_bundle": {
+        "label": "Wan",
+        "default": false
+      },
+      "runtime_icon": {
+        "src": "https://cdn.acedata.cloud/a033884259.png",
+        "mimeType": "image/png"
+      }
     },
     "webextrator": {
       "status": "active",
       "type": "document",
-      "alias": "webextrator"
+      "alias": "webextrator-mcp",
+      "vscode_bundle": {
+        "label": "Web Extractor",
+        "default": false
+      },
+      "runtime_icon": "registry",
+      "registry": {
+        "title": "Web Extractor",
+        "description": "MCP server for web extraction and rendering via AceDataCloud WebExtrator",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/0442b4af2f.png",
+          "mimeType": "image/png"
+        }
+      }
     }
   }
 }

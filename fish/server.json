@@ -26,11 +26,17 @@
       ]
     }
   ],
-  "websiteUrl": "https://fish.mcp.acedata.cloud",
+  "websiteUrl": "https://platform.acedata.cloud/documents/fish-mcp?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://fish.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/AceDataCloud/FishAudioDify/main/_assets/icon.png",
+      "mimeType": "image/png"
     }
   ]
 }

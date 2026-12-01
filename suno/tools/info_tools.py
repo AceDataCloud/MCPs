@@ -12,7 +12,10 @@ async def suno_list_models() -> str:
     for your music generation.
 
     Model comparison:
-    - chirp-v5-5: Latest, highest quality, 8-minute max duration
+    - chirp-v6: Current v6 model
+    - chirp-v6-wild: v6 Wild model
+    - chirp-v6-mini: v6 Mini model
+    - chirp-v5-5: Previous model name, retained for compatibility
     - chirp-v5: High quality, 8-minute max duration
     - chirp-v4-5-plus: High quality with 8-minute duration
     - chirp-v4-5: Recommended balance of quality and speed, 4-minute duration
@@ -27,6 +30,9 @@ async def suno_list_models() -> str:
 
 | Model           | Version | Prompt Limit | Lyric Limit  | Title Limit | Style Limit | Max Duration |
 |-----------------|---------|--------------|--------------|-------------|-------------|--------------|
+| chirp-v6        | V6      | API-defined  | API-defined   | API-defined | API-defined | API-defined  |
+| chirp-v6-wild   | V6 Wild | API-defined  | API-defined   | API-defined | API-defined | API-defined  |
+| chirp-v6-mini   | V6 Mini | API-defined  | API-defined   | API-defined | API-defined | API-defined  |
 | chirp-v5-5      | V5.5    | 500 chars    | 5000 chars   | 100 chars   | 1000 chars  | 8 minutes    |
 | chirp-v5        | V5      | 500 chars    | 5000 chars   | 100 chars   | 1000 chars  | 8 minutes    |
 | chirp-v4-5-plus | V4.5+   | 500 chars    | 5000 chars   | 100 chars   | 1000 chars  | 8 minutes    |
@@ -38,7 +44,7 @@ async def suno_list_models() -> str:
 Prompt limit applies to inspiration mode (custom=false) and is 500 chars for every
 model. Lyric, title and style limits apply to custom mode (custom=true).
 
-Recommended: chirp-v5-5 for best quality, chirp-v4-5 for a reliable alternative.
+Recommended: chirp-v6. The v6 Wild and v6 Mini variants are also available.
 
 Features by Version:
 - V4.5+: Vocal gender control ('f' for female, 'm' for male)
@@ -85,6 +91,12 @@ Stems & Extraction:
 - suno_stems_music: Separate a song into vocal and instrumental stems
 - suno_all_stems_music: Separate a song into all individual stems (vocals, bass, drums, etc.)
 - suno_extract_vocals: Extract only the vocal track from a song
+
+Audio and Persona Availability:
+- suno_check_audio_availability: Synchronous precheck; send exactly one audio_id or persona_id UUID, not a task ID.
+  Requires an API token; currently costs no Credits. Use the original application, caller and creation channel for personas.
+  A private cloned persona can return available=false when its owning account is offline.
+  Unknown availability is an error; available=true does not guarantee later processing.
 
 Media Conversion:
 - suno_get_mp4: Get MP4 video version of a song
@@ -134,6 +146,17 @@ Workflow Examples:
 9. Full stems: suno_all_stems_music → use stems for further production
 10. Remix: suno_stems_music → use stems for further production
 11. Fix section: suno_replace_section → suno_get_task
+
+Additional operations:
+- suno_add_stem: Add one selected voice/instrument stem; max_mode is opt-in and costs more.
+- suno_extract_stem: Extract a stem with complementary audio results.
+- suno_generate_sound: Create one-shot or loop sound effects (optional bpm/key).
+- suno_adjust_speed: Adjust speed with optional pitch preservation.
+- suno_manage_project: Create/retrieve/save/upload/add_track/generate_track/replace_section/
+  commit_candidate/remove_track/render a versioned Studio project. Every write needs a stable
+  idempotency_key. Poll accepted task IDs; generation creates candidates, not committed tracks.
+- Custom generation supports variety/max_mode/audio_weight; custom-model generation also
+  supports instrumental, lyric_prompt and advanced controls. Never enable max_mode implicitly.
 """
 
 

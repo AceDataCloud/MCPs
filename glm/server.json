@@ -26,11 +26,17 @@
       ]
     }
   ],
-  "websiteUrl": "https://glm.mcp.acedata.cloud",
+  "websiteUrl": "https://platform.acedata.cloud/documents/glm-mcp?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://glm.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://cdn.acedata.cloud/uploads/71c11f3e-043a-4974-833d-a346d489a232",
+      "mimeType": "image/png"
     }
   ]
 }

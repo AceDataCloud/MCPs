@@ -26,11 +26,17 @@
       ]
     }
   ],
-  "websiteUrl": "https://luma.mcp.acedata.cloud",
+  "websiteUrl": "https://platform.acedata.cloud/documents/luma-mcp?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://luma.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://cdn.acedata.cloud/ahjfwi.png",
+      "mimeType": "image/png"
     }
   ]
 }

@@ -2,7 +2,7 @@
 name = "mcp-shorturl"
 version = "2026.4.5.0"
 description = "MCP Server for URL Shortening via AceDataCloud API"
-readme = "README.md"
+readme = "README.pypi.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [
@@ -40,6 +40,8 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "pydantic>=2.0.0",
     "loguru>=0.7.0",
+    "redis>=5.0.0,<7",
+    "cryptography>=42.0.0",
 ]
 
 [project.optional-dependencies]
@@ -66,11 +68,11 @@ all = [
 mcp-shorturl = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/AceDataCloud/mcp-shorturl"
-Documentation = "https://platform.acedata.cloud/documents/short-url-mcp"
-Repository = "https://github.com/AceDataCloud/mcp-shorturl"
-Issues = "https://github.com/AceDataCloud/mcp-shorturl/issues"
-Changelog = "https://github.com/AceDataCloud/mcp-shorturl/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/AceDataCloud/ShortURLMCP"
+Documentation = "https://platform.acedata.cloud/documents/short-url-mcp?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen"
+Repository = "https://github.com/AceDataCloud/ShortURLMCP"
+Issues = "https://github.com/AceDataCloud/ShortURLMCP/issues"
+Changelog = "https://github.com/AceDataCloud/ShortURLMCP/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["hatchling>=1.21.0,<1.30.0"]
@@ -87,6 +89,7 @@ include = [
     "tests/",
     "main.py",
     "README.md",
+    "README.pypi.md",
     "LICENSE",
     "CHANGELOG.md",
     ".env.example",

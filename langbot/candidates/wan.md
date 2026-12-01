@@ -1,0 +1,14 @@
+<img src="https://cdn.acedata.cloud/a033884259.png" alt="Wan" width="64" height="64" />
+
+## Wan
+
+Generate a video from a prompt or reference image, explore supported resolutions, and retrieve the original task.
+
+1. Sign in to [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=langbot&utm_medium=referral&utm_campaign=evergreen) and open **General Application**. Copy its API key and check that it has access to Wan. Check your key's Allowed APIs for the operations and task lookup you need.
+2. In LangBot, open **Plugin Management → MCP Management → Add → Add MCP Server**. Select **Remote**, enter `https://wan.mcp.acedata.cloud/mcp` and add a header named `Authorization` with the value `Bearer YOUR_ACE_APPLICATION_KEY`. If installing through Space, enter only the raw key in the private Authorization field. LangBot supplies the Bearer prefix for that field.
+3. Use **Test**, save the connection and bind it to a built-in Agent pipeline with tool use enabled. Run `wan_list_models` to inspect available options without creating media.
+4. Save the original task ID for any request you submit. Use `wan_get_task` with that ID to check progress and get the result.
+
+Media requests use Ace credits. Check [current service pricing](https://platform.acedata.cloud/models?utm_source=langbot&utm_medium=referral&utm_campaign=evergreen) before creating or editing media.
+
+[Source and usage](https://github.com/AceDataCloud/WanMCP) · [Support](https://github.com/AceDataCloud/WanMCP/issues) · [Privacy](https://platform.acedata.cloud/privacy)

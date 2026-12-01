@@ -158,14 +158,17 @@ Environment Variables:
                 return JSONResponse({"status": "ok"})
 
             async def favicon(_request: Request) -> RedirectResponse:
-                return RedirectResponse("https://cdn.acedata.cloud/kling-icon.png", status_code=301)
+                return RedirectResponse("https://cdn.acedata.cloud/qpbbbb.jpg", status_code=301)
 
             async def server_card(_request: Request) -> JSONResponse:
                 """MCP Server Card for Smithery and other registries."""
                 return JSONResponse(
                     {
                         "serverInfo": {"name": "MCP Kling"},
-                        "authentication": {"required": True, "schemes": ["bearer"]},
+                        "authentication": {
+                            "required": True,
+                            "schemes": ["bearer", "oauth2"] if oauth_provider else ["bearer"],
+                        },
                         "tools": registered_tool_cards(mcp),
                         "prompts": [
                             {

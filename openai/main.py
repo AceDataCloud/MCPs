@@ -44,7 +44,7 @@ def safe_print(text: str) -> None:
 def get_version() -> str:
     """Get the package version."""
     try:
-        return metadata.version("mcp-openai")
+        return metadata.version("mcp-openai-pro")
     except metadata.PackageNotFoundError:
         return "dev"
 
@@ -56,9 +56,9 @@ def main() -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  mcp-openai                    # Run with stdio transport (default)
-  mcp-openai --transport http   # Run with HTTP transport
-  mcp-openai --version          # Show version
+  mcp-openai-pro                    # Run with stdio transport (default)
+  mcp-openai-pro --transport http   # Run with HTTP transport
+  mcp-openai-pro --version          # Show version
 
 Environment Variables:
   ACEDATACLOUD_API_TOKEN      API token from AceDataCloud (required)
@@ -69,7 +69,7 @@ Environment Variables:
     parser.add_argument(
         "--version",
         action="version",
-        version=f"mcp-openai {get_version()}",
+        version=f"mcp-openai-pro {get_version()}",
     )
     parser.add_argument(
         "--transport",
@@ -78,17 +78,29 @@ Environment Variables:
         help="Transport mode (default: stdio)",
     )
     parser.add_argument(
+        "--profile",
+        choices=["all", "gpt-image"],
+        default="all",
+        help="Use the separate GPT Image-only tool surface",
+    )
+    parser.add_argument(
+        "--host",
+        help="HTTP bind address (default: 127.0.0.1 for GPT Image, 0.0.0.0 for OpenAI)",
+    )
+    parser.add_argument(
         "--port",
         type=int,
         default=8000,
         help="Port for HTTP transport (default: 8000)",
     )
     args = parser.parse_args()
+    if args.profile == "gpt-image" and args.transport == "http" and settings.is_configured:
+        parser.error("GPT Image HTTP requires caller credentials. Unset ACEDATACLOUD_API_TOKEN.")
 
     # Print startup banner
     safe_print("")
     safe_print("=" * 50)
-    safe_print("  MCP OpenAI Server")
+    safe_print("  GPT Image" if args.profile == "gpt-image" else "  MCP OpenAI Server")
     safe_print("=" * 50)
     safe_print("")
     safe_print(f"  Version:   {get_version()}")
@@ -117,17 +129,21 @@ Environment Variables:
     safe_print("  [OK] Tools and prompts loaded")
     safe_print("")
     safe_print("  Available tools:")
-    safe_print("    - openai_chat_completion")
-    safe_print("    - openai_create_response")
-    safe_print("    - openai_generate_image")
-    safe_print("    - openai_edit_image")
-    safe_print("    - openai_create_embedding")
-    safe_print("    - openai_get_task")
-    safe_print("    - openai_list_tasks")
-    safe_print("    - openai_list_chat_models")
-    safe_print("    - openai_list_image_models")
-    safe_print("    - openai_list_embedding_models")
-    safe_print("    - openai_get_usage_guide")
+    if args.profile == "gpt-image":
+        for tool in ("generate", "edit", "get_task", "list_tasks", "list_models"):
+            safe_print(f"    - gpt_image_{tool}")
+    else:
+        safe_print("    - openai_chat_completion")
+        safe_print("    - openai_create_response")
+        safe_print("    - openai_generate_image")
+        safe_print("    - openai_edit_image")
+        safe_print("    - openai_create_embedding")
+        safe_print("    - openai_get_task")
+        safe_print("    - openai_list_tasks")
+        safe_print("    - openai_list_chat_models")
+        safe_print("    - openai_list_image_models")
+        safe_print("    - openai_list_embedding_models")
+        safe_print("    - openai_get_usage_guide")
     safe_print("")
     safe_print("=" * 50)
     safe_print("  Ready for MCP connections")
@@ -136,7 +152,13 @@ Environment Variables:
 
     # Run the server
     try:
-        if args.transport == "http":
+        if args.transport == "http" and args.profile == "gpt-image":
+            import uvicorn
+
+            from core.gpt_image_http import create_app
+
+            uvicorn.run(create_app(), host=args.host or "127.0.0.1", port=args.port)
+        elif args.transport == "http":
             import contextlib
 
             import uvicorn
@@ -151,14 +173,17 @@ Environment Variables:
                 return JSONResponse({"status": "ok"})
 
             async def favicon(_request: Request) -> RedirectResponse:
-                return RedirectResponse("https://cdn.acedata.cloud/2870040497.png", status_code=301)
+                return RedirectResponse("https://cdn.acedata.cloud/7dljuv.png", status_code=301)
 
             async def server_card(_request: Request) -> JSONResponse:
                 """MCP Server Card for Smithery and other registries."""
                 return JSONResponse(
                     {
                         "serverInfo": {"name": "MCP OpenAI"},
-                        "authentication": {"required": True, "schemes": ["bearer"]},
+                        "authentication": {
+                            "required": True,
+                            "schemes": ["bearer", "oauth2"] if oauth_provider else ["bearer"],
+                        },
                         "tools": registered_tool_cards(mcp),
                         "prompts": [],
                         "resources": [],
@@ -193,9 +218,14 @@ Environment Variables:
             routes.append(Mount("/", app=mcp.streamable_http_app()))
 
             app = Starlette(routes=routes, lifespan=lifespan)
-            uvicorn.run(app, host="0.0.0.0", port=args.port)
+            uvicorn.run(app, host=args.host or "0.0.0.0", port=args.port)
         else:
-            mcp.run(transport="stdio")
+            if args.profile == "gpt-image":
+                from gpt_image_tools import create_server
+
+                create_server().run(transport="stdio")
+            else:
+                mcp.run(transport="stdio")
     except KeyboardInterrupt:
         safe_print("\nShutdown requested")
         sys.exit(0)

@@ -26,11 +26,17 @@
       ]
     }
   ],
-  "websiteUrl": "https://aichat.mcp.acedata.cloud",
+  "websiteUrl": "https://platform.acedata.cloud/documents/aichat-mcp?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://aichat.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/AceDataCloud/MCPs/b63e431b4464d1d57b1f950d4ba957402f9fa8cd/vscode-bundle/icon.png",
+      "mimeType": "image/png"
     }
   ]
 }

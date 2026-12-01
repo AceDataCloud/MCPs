@@ -26,11 +26,17 @@
       ]
     }
   ],
-  "websiteUrl": "https://face.mcp.acedata.cloud",
+  "websiteUrl": "https://platform.acedata.cloud/services/8efa1d83-9b75-4562-b44a-af95ce563d05?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://face.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/AceDataCloud/FaceTransformMCP/7cabed8c2152271d3ba3825a9173d4c323eb8740/vscode/icon.png",
+      "mimeType": "image/png"
     }
   ]
 }

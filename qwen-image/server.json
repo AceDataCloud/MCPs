@@ -26,11 +26,17 @@
       ]
     }
   ],
-  "websiteUrl": "https://qwen-image.mcp.acedata.cloud",
+  "websiteUrl": "https://platform.acedata.cloud/documents/qwen-image-mcp?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://qwen-image.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://avatars.githubusercontent.com/u/141221163?s=192&v=4",
+      "mimeType": "image/png"
     }
   ]
 }

@@ -1,95 +1,36 @@
 # MCP Discord Bot Server
 
-A Model Context Protocol (MCP) server that provides tools for automating Discord
-through a self-hosted [Discord Agent Proxy](https://platform.acedata.cloud) instance.
+Inspect a Discord application bot and the servers it has joined from a local MCP client.
 
-## Overview
+[![AceDataCloud/DiscordBotMCP MCP server](https://glama.ai/mcp/servers/AceDataCloud/DiscordBotMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/DiscordBotMCP)
 
-The Discord Agent Proxy is a standalone service you deploy on AceDataCloud. It maintains
-a persistent connection to Discord using your account credentials and exposes both an MCP
-and REST API interface.
+## Connect a Discord application bot
 
-This MCP server wraps the Discord Agent Proxy's REST API, exposing Discord operations
-as MCP tools for use with Claude, Cursor, and other MCP-compatible AI clients.
+Create a bot in the [Discord Developer Portal](https://discord.com/developers/applications) and install it in the server you want to inspect. Supply the application's bot token to the local MCP process through `DISCORDBOT_TOKEN`. These tools use the [Discord REST API](https://docs.discord.com/developers/reference) with bot authentication and require no privileged gateway intents.
 
-> ⚠️ **Warning**: Automating a personal Discord account (self-bot) violates Discord's Terms
-> of Service. Use a dedicated account and keep automation frequency reasonable.
-
-## Prerequisites
-
-1. Deploy a Discord Agent Proxy at [platform.acedata.cloud](https://platform.acedata.cloud/console/applications)
-2. Configure it with your Discord account credentials
-3. Note down the deployment URL and access token
-
-## Installation
-
-```bash
-pip install mcp-discord-bot
-```
-
-## Configuration
-
-Copy `.env.example` to `.env` and fill in your values:
-
-```bash
-DISCORD_BOT_BASE_URL=https://discord-bot-xxxxxxxxxxxx.app.acedata.cloud
-DISCORD_BOT_TOKEN=your_bot_token_here
-```
-
-## Usage
-
-### stdio (for AI clients)
-
-```bash
-mcp-discord-bot
-```
-
-Add to your MCP client configuration:
+Configure the MCP client to run the following command over stdio. For example, with [uv](https://docs.astral.sh/uv/) installed and `DISCORDBOT_TOKEN` set in the client's environment:
 
 ```json
 {
   "mcpServers": {
     "discord-bot": {
-      "command": "mcp-discord-bot",
-      "env": {
-        "DISCORD_BOT_BASE_URL": "https://discord-bot-xxxxxxxxxxxx.app.acedata.cloud",
-        "DISCORD_BOT_TOKEN": "your_bot_token_here"
-      }
+      "command": "uvx",
+      "args": ["mcp-discord-bot", "--bot-account"]
     }
   }
 }
 ```
 
-### HTTP Transport
+Call `discord_whoami` for the bot's ID and username. `discord_list_guilds` returns up to 200 server IDs and names. Pass the last ID as `after` to read another page.
 
-```bash
-mcp-discord-bot --transport http --port 8000
-```
+## Existing proxy installations
 
-## Available Tools
-
-| Tool | Description |
-|------|-------------|
-| `discord_whoami` | View the proxied Discord account details |
-| `discord_list_guilds` | List all servers the account has joined |
-| `discord_list_channels` | List channels in a server |
-| `discord_create_text_channel` | Create a new text channel |
-| `discord_list_members` | List server members |
-| `discord_send_message` | Send a message (with optional reply) |
-| `discord_read_messages` | Read recent messages from a channel |
-| `discord_edit_message` | Edit a message you sent |
-| `discord_delete_message` | Delete a message |
-| `discord_search_messages` | Search for messages in a channel |
-| `discord_add_reaction` | Add an emoji reaction to a message |
-| `discord_pin_message` | Pin a message in a channel |
-| `discord_create_dm` | Open a DM channel with a user |
-| `discord_send_dm` | Send a direct message to a user |
-| `discord_get_usage_guide` | Get comprehensive usage documentation |
+Running `mcp-discord-bot` without `--bot-account` preserves the separate Discord Agent Proxy interface. That client uses the instance URL `DISCORD_BOT_BASE_URL` and its own proxy access token `DISCORD_BOT_TOKEN`. The application bot mode uses only `DISCORDBOT_TOKEN` and connects directly to Discord. Discord [prohibits automation of personal accounts](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots).
 
 ## Documentation
 
 <!-- canonical-documentation -->
-[Documentation](https://platform.acedata.cloud/documents/development_discord_bot)
+[Documentation](https://platform.acedata.cloud/documents/development_discord_bot?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## License
 

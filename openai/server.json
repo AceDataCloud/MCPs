@@ -9,7 +9,7 @@
   },
   "packages": [
     {
-      "identifier": "mcp-openai",
+      "identifier": "mcp-openai-pro",
       "version": "2026.4.25.1",
       "transport": {
         "type": "stdio"
@@ -26,11 +26,17 @@
       ]
     }
   ],
-  "websiteUrl": "https://openai.mcp.acedata.cloud",
+  "websiteUrl": "https://platform.acedata.cloud/documents/openai-mcp?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://openai.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://cdn.acedata.cloud/7dljuv.png",
+      "mimeType": "image/png"
     }
   ]
 }

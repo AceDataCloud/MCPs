@@ -4,7 +4,7 @@
   "description": "MCP server for web extraction and rendering via AceDataCloud WebExtrator",
   "version": "2026.4.25.0",
   "repository": {
-    "url": "https://github.com/AceDataCloud/WebExtraterMCP",
+    "url": "https://github.com/AceDataCloud/WebExtratorMCP",
     "source": "github"
   },
   "packages": [
@@ -26,11 +26,18 @@
       ]
     }
   ],
-  "websiteUrl": "https://webextrator.mcp.acedata.cloud",
+  "websiteUrl": "https://platform.acedata.cloud/documents/webextrator-mcp?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://webextrator.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "title": "Web Extractor",
+  "icons": [
+    {
+      "src": "https://cdn.acedata.cloud/0442b4af2f.png",
+      "mimeType": "image/png"
     }
   ]
 }

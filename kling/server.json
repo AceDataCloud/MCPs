@@ -26,11 +26,17 @@
       ]
     }
   ],
-  "websiteUrl": "https://kling.mcp.acedata.cloud",
+  "websiteUrl": "https://platform.acedata.cloud/documents/kling-mcp?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://kling.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://cdn.acedata.cloud/qpbbbb.jpg",
+      "mimeType": "image/jpeg"
     }
   ]
 }

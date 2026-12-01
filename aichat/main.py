@@ -148,7 +148,8 @@ Environment Variables:
 
             async def favicon(_request: Request) -> RedirectResponse:
                 return RedirectResponse(
-                    "https://cdn.acedata.cloud/acedata-logo.png", status_code=301
+                    "https://raw.githubusercontent.com/AceDataCloud/MCPs/b63e431b4464d1d57b1f950d4ba957402f9fa8cd/vscode-bundle/icon.png",
+                    status_code=301,
                 )
 
             async def server_card(_request: Request) -> JSONResponse:
@@ -156,7 +157,10 @@ Environment Variables:
                 return JSONResponse(
                     {
                         "serverInfo": {"name": "MCP AiChat"},
-                        "authentication": {"required": True, "schemes": ["bearer"]},
+                        "authentication": {
+                            "required": True,
+                            "schemes": ["bearer", "oauth2"] if oauth_provider else ["bearer"],
+                        },
                         "tools": [
                             {
                                 "name": "aichat_create_conversation",

@@ -151,7 +151,8 @@ Environment Variables:
 
             async def favicon(_request: Request) -> RedirectResponse:
                 return RedirectResponse(
-                    "https://cdn.acedata.cloud/acedata-logo.png", status_code=301
+                    "https://raw.githubusercontent.com/AceDataCloud/FishAudioDify/main/_assets/icon.png",
+                    status_code=301,
                 )
 
             async def server_card(_request: Request) -> JSONResponse:
@@ -159,7 +160,10 @@ Environment Variables:
                 return JSONResponse(
                     {
                         "serverInfo": {"name": "MCP Fish"},
-                        "authentication": {"required": True, "schemes": ["bearer"]},
+                        "authentication": {
+                            "required": True,
+                            "schemes": ["bearer", "oauth2"] if oauth_provider else ["bearer"],
+                        },
                         "tools": registered_tool_cards(mcp),
                         "prompts": [
                             {"name": "fish_guide", "description": "Fish TTS tool selection guide"},

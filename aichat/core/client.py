@@ -83,14 +83,20 @@ class AiChatClient:
 
     async def create_conversation(
         self,
-        question: str,
-        model: str,
+        question: str | None = None,
+        model: str | None = None,
         conversation_id: str | None = None,
         preset: str | None = None,
         stateful: bool | None = None,
         references: list[str] | None = None,
+        action: str = "chat",
+        ids: list[str] | None = None,
+        title: str | None = None,
+        messages: list[dict[str, Any]] | None = None,
+        user_id: str | None = None,
+        application_id: str | None = None,
     ) -> dict[str, Any]:
-        """Create an AI conversation.
+        """Create or manage an AI conversation.
 
         Args:
             question: The prompt or question to be answered.
@@ -103,21 +109,26 @@ class AiChatClient:
         Returns:
             API response dictionary containing the answer and conversation ID.
         """
-        payload: dict[str, Any] = {
-            "question": question,
-            "model": model,
+        payload = {
+            key: value
+            for key, value in {
+                "action": action,
+                "question": question,
+                "model": model,
+                "id": conversation_id,
+                "preset": preset,
+                "stateful": stateful,
+                "references": references,
+                "ids": ids,
+                "title": title,
+                "messages": messages,
+                "user_id": user_id,
+                "application_id": application_id,
+            }.items()
+            if value is not None
         }
-        if conversation_id is not None:
-            payload["id"] = conversation_id
-        if preset is not None:
-            payload["preset"] = preset
-        if stateful is not None:
-            payload["stateful"] = stateful
-        if references is not None:
-            payload["references"] = references
 
-        logger.info(f"Creating conversation with model: {model}")
-        logger.debug(f"Question: {question[:100]}...")
+        logger.info(f"Conversation request with action: {action}")
 
         url = f"{self.base_url}/aichat/conversations"
 
@@ -195,6 +206,39 @@ class AiChatClient:
             except Exception as e:
                 logger.error(f"Request error: {e}")
                 raise AiChatAPIError(message=str(e)) from e
+
+    async def create_message(
+        self, model: str, messages: list[dict[str, Any]], max_tokens: int, **options: Any
+    ) -> dict[str, Any]:
+        """Send one non-streaming native Messages request with the existing credential."""
+        payload = {
+            **{name: value for name, value in options.items() if value is not None},
+            "model": model,
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "stream": False,
+        }
+        async with httpx.AsyncClient() as http_client:
+            try:
+                response = await http_client.post(
+                    f"{self.base_url.rstrip('/')}/v1/messages",
+                    json=payload,
+                    headers={**self._get_headers(), "anthropic-version": "2023-06-01"},
+                    timeout=self.timeout,
+                )
+            except httpx.TimeoutException as error:
+                raise AiChatTimeoutError("Native Messages request timed out") from error
+            except httpx.RequestError as error:
+                raise AiChatAPIError(message="Native Messages transport failed") from error
+        if response.status_code >= 400:
+            self._handle_error_response(response)
+        try:
+            result = response.json()
+        except ValueError as error:
+            raise AiChatAPIError(message="Native Messages returned invalid JSON") from error
+        if not isinstance(result, dict):
+            raise AiChatAPIError(message="Native Messages returned a non-object response")
+        return result
 
 
 # Global client instance
