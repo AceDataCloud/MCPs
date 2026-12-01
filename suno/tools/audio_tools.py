@@ -486,6 +486,10 @@ async def suno_remaster_music(
             description="Required remaster variation intensity. Use 'high' for maximum variation, 'normal' for balanced, or 'subtle' for minimal changes."
         ),
     ],
+    model: Annotated[
+        SunoModel | None,
+        Field(description="Existing remaster preset ID. Omit for new requests."),
+    ] = None,
     callback_url: Annotated[
         str | None,
         Field(description="Webhook callback URL for asynchronous notifications."),
@@ -507,6 +511,7 @@ async def suno_remaster_music(
         action="remaster",
         audio_id=audio_id,
         variation_category=variation_category,
+        **({"model": model} if model is not None else {}),
         callback_url=callback_url,
     )
     return format_audio_result(result)

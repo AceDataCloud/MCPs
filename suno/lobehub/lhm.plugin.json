@@ -32,10 +32,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "instrumental": {
             "default": false,
@@ -129,10 +145,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "instrumental": {
             "default": false,
@@ -295,10 +327,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "callback_url": {
             "anyOf": [
@@ -369,10 +417,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "audio_weight": {
             "anyOf": [
@@ -501,10 +565,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "callback_url": {
             "anyOf": [
@@ -702,10 +782,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "callback_url": {
             "anyOf": [
@@ -809,10 +905,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "callback_url": {
             "anyOf": [
@@ -877,10 +989,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "audio_weight": {
             "anyOf": [
@@ -978,10 +1106,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "callback_url": {
             "anyOf": [
@@ -1098,10 +1242,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "callback_url": {
             "anyOf": [
@@ -1179,10 +1339,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "callback_url": {
             "anyOf": [
@@ -1258,10 +1434,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "callback_url": {
             "anyOf": [
@@ -1337,10 +1529,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "callback_url": {
             "anyOf": [
@@ -1418,10 +1626,26 @@
             "enum": [
               "chirp-v6",
               "chirp-v6-wild",
-              "chirp-v6-mini"
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
             ],
             "title": "Model",
-            "type": "string"
+            "type": "string",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
           },
           "audio_weight": {
             "anyOf": [

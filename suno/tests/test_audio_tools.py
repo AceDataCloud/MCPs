@@ -340,7 +340,7 @@ class TestCustomDuration:
                 "suno_generate_custom_music",
                 {
                     "lyric": "[Verse]\nhello",
-                    "model": "chirp-v6-mini",
+                    "model": "chirp-v3-5",
                     "duration": 60,
                 },
             )

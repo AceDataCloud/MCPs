@@ -7,6 +7,13 @@ SunoModel = Literal[
     "chirp-v6",
     "chirp-v6-wild",
     "chirp-v6-mini",
+    "chirp-v5-5",
+    "chirp-v5",
+    "chirp-v4-5-plus",
+    "chirp-v4-5",
+    "chirp-v4",
+    "chirp-v3-5",
+    "chirp-v3-0",
 ]
 
 # Lyrics model versions (different from audio models)
