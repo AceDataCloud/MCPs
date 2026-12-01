@@ -35,15 +35,18 @@
     },
     "aichat": {
       "status": "active",
-      "runtime_icon": {
-        "src": "https://raw.githubusercontent.com/AceDataCloud/MCPs/b63e431b4464d1d57b1f950d4ba957402f9fa8cd/vscode-bundle/icon.png",
-        "mimeType": "image/png"
-      },
+      "runtime_icon": "registry",
       "type": "document",
       "alias": "aichat-mcp",
       "vscode_bundle": {
         "label": "AI Chat",
         "default": false
+      },
+      "registry": {
+        "icon": {
+          "src": "https://cdn.acedata.cloud/uploads/plugin-ace-chat-f4ba480e7127d3000346.png",
+          "mimeType": "image/png"
+        }
       }
     },
     "digitalhuman": {
