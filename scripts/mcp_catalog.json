@@ -404,6 +404,21 @@
         }
       }
     },
+    "localization": {
+      "status": "active",
+      "type": "document",
+      "alias": "localization/translate",
+      "runtime_icon": "registry",
+      "registry": {
+        "title": "Ace Localization",
+        "description": "Translate Markdown and JSON with Ace Data Cloud Localization",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/ce61d3228b.svg",
+          "mimeType": "image/svg+xml"
+        },
+        "local_only": true
+      }
+    },
     "sora": {
       "status": "retired"
     },
