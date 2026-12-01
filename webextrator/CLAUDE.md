@@ -1,4 +1,4 @@
-# WebExtraterMCP
+# WebExtratorMCP
 
 MCP (Model Context Protocol) server for web extraction and rendering via AceDataCloud WebExtrator API.
 
