@@ -415,7 +415,8 @@
         "icon": {
           "src": "https://cdn.acedata.cloud/ce61d3228b.svg",
           "mimeType": "image/svg+xml"
-        }
+        },
+        "local_only": true
       }
     },
     "sora": {

@@ -6,7 +6,7 @@ Translate Markdown and JSON locale strings with the Ace Data Cloud Localization 
 
 ## Connect
 
-Use a [Localization application key](https://platform.acedata.cloud/console/applications) in your MCP client's local environment.
+Use a [Localization application key](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) in your MCP client's local environment.
 
 ```json
 {
