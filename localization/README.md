@@ -1,29 +1,38 @@
-# MCP Localization Server
+# Ace Localization MCP
 
-A Model Context Protocol (MCP) server for AceDataCloud's Localization translation API.
+<!-- mcp-name: io.github.AceDataCloud/mcp-localization -->
 
-## Features
-- Translate Markdown strings or JSON localization objects.
-- Supports the locales, models, and `/localization/translate` endpoint from the OpenAPI spec.
-- Bearer-token authentication through AceDataCloud.
+Translate Markdown and JSON locale strings with the Ace Data Cloud Localization API.
 
-## Installation
-```bash
-pip install mcp-localization
+## Connect
+
+Use a [Localization application key](https://platform.acedata.cloud/console/applications) in your MCP client's local environment.
+
+```json
+{
+  "mcpServers": {
+    "ace-localization": {
+      "command": "uvx",
+      "args": ["mcp-localization"],
+      "env": {"ACEDATACLOUD_API_TOKEN": "YOUR_LOCALIZATION_APPLICATION_KEY"}
+    }
+  }
+}
 ```
 
-## Configuration
-```bash
-export ACEDATACLOUD_API_TOKEN=your_token_here
-export LOCALIZATION_REQUEST_TIMEOUT=120
+## Translate
+
+Call `localization_translate` with `input`, `locale` and `extension`. Use `md` for Markdown and `json` for a JSON object. The tool sends one translation request for the nonblank strings, checks the returned locale and supported placeholders, and returns `data` with the original structure. Numbers, booleans, nulls and blank strings stay in place.
+
+```json
+{
+  "input": {"titles": ["Welcome, {name}", ""], "enabled": true},
+  "locale": "de",
+  "extension": "json"
+}
 ```
 
-## Tools
-- `localization_translate` — Translate Markdown or JSON localization input
-- `localization_get_usage_guide` — Get localization usage guide
-- `localization_get_api_info` — Get localization API information
-
-## Service details
+Translation uses the application key's API credits. `localization_get_usage_guide` and `localization_get_api_info` provide local guidance.
 
 <!-- canonical-documentation -->
-[Service details](https://platform.acedata.cloud/documents/localization-translate)
+[Documentation](https://platform.acedata.cloud/documents/localization/translate?utm_source=github&utm_medium=referral&utm_campaign=evergreen)

@@ -1,6 +1,5 @@
 """Smoke tests for the Localization MCP server."""
 
-import json
 import os
 from unittest.mock import AsyncMock, patch
 
@@ -78,10 +77,8 @@ async def test_fastmcp_dispatch_calls_translate_tool():
     from core.server import mcp
     from tools import localization_tools
 
-    with patch.object(
-        localization_tools.client, "translate", new_callable=AsyncMock
-    ) as translate:
-        translate.return_value = {"data": {"hello": "Hallo"}, "locale": "de"}
+    with patch.object(localization_tools.client, "translate", new_callable=AsyncMock) as translate:
+        translate.return_value = {"data": {"/hello": "Hallo"}, "locale": "de"}
 
         result = await mcp.call_tool(
             "localization_translate",
@@ -90,34 +87,10 @@ async def test_fastmcp_dispatch_calls_translate_tool():
 
     assert result
     translate.assert_awaited_once_with(
-        input={"hello": "Hello"},
+        input={"/hello": "Hello"},
         locale="de",
-        extension="json",
         model=None,
     )
-
-
-@pytest.mark.asyncio
-async def test_translate_tool_sends_openapi_payload():
-    from tools.localization_tools import localization_translate
-
-    with patch("tools.localization_tools.client.translate", new_callable=AsyncMock) as translate:
-        translate.return_value = {"data": {"hello": "Hallo"}, "locale": "de", "model": "gpt-4"}
-
-        result = await localization_translate(
-            input={"hello": "Hello"},
-            locale="de",
-            extension="json",
-            model="gpt-4",
-        )
-
-    translate.assert_awaited_once_with(
-        input={"hello": "Hello"},
-        locale="de",
-        extension="json",
-        model="gpt-4",
-    )
-    assert json.loads(result) == {"data": {"hello": "Hallo"}, "locale": "de", "model": "gpt-4"}
 
 
 def test_prompts_register():

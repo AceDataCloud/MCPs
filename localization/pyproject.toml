@@ -20,7 +20,7 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-dependencies = ["mcp>=1.28.1,<2", "httpx>=0.27.0", "python-dotenv>=1.0.0", "pydantic>=2.0.0", "loguru>=0.7.0"]
+dependencies = ["mcp>=1.28.1,<2", "httpx>=0.27.0", "python-dotenv>=1.0.0", "pydantic>=2.0.0"]
 
 [project.optional-dependencies]
 dev = ["ruff>=0.4.0", "mypy>=1.10.0", "pre-commit>=3.7.0"]
@@ -32,10 +32,10 @@ all = ["mcp-localization[dev,test,release]"]
 mcp-localization = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/AceDataCloud/MCPs"
-Documentation = "https://platform.acedata.cloud/documents/localization-translate"
-Repository = "https://github.com/AceDataCloud/MCPs"
-Issues = "https://github.com/AceDataCloud/MCPs/issues"
+Homepage = "https://github.com/AceDataCloud/LocalizationMCP"
+Documentation = "https://platform.acedata.cloud/documents/localization/translate?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen"
+Repository = "https://github.com/AceDataCloud/LocalizationMCP"
+Issues = "https://github.com/AceDataCloud/LocalizationMCP/issues"
 
 [build-system]
 requires = ["hatchling>=1.21.0,<1.30.0"]

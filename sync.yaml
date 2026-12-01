@@ -51,6 +51,10 @@ mappings:
     repo: AceDataCloud/ShortURLMCP
     exclude:
       - .gitbooks
+  localization:
+    repo: AceDataCloud/LocalizationMCP
+    exclude:
+      - .gitbooks
   kling:
     repo: AceDataCloud/KlingMCP
     exclude:
