@@ -8,6 +8,7 @@ Monorepo for all AceDataCloud MCP (Model Context Protocol) servers.
 |---|---|---|---|---|
 | `acemusic/` | [AceMusicMCP](https://github.com/AceDataCloud/AceMusicMCP) | [mcp-acemusic](https://pypi.org/project/mcp-acemusic/) | Music | [Documentation](https://platform.acedata.cloud/documents/mcp-acemusic?utm_source=github) |
 | `acedatacloud/` | [AceDataCloudMCP](https://github.com/AceDataCloud/AceDataCloudMCP) | [mcp-acedatacloud](https://pypi.org/project/mcp-acedatacloud/) | Account | [Documentation](https://platform.acedata.cloud/documents/acedatacloud-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
+| `dreamina/` | [DreaminaMCP](https://github.com/AceDataCloud/DreaminaMCP) | [mcp-dreamina](https://pypi.org/project/mcp-dreamina/) | Video | [Documentation](https://platform.acedata.cloud/documents/dreamina?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `face/` | [FaceTransformMCP](https://github.com/AceDataCloud/FaceTransformMCP) | [mcp-face-transform](https://pypi.org/project/mcp-face-transform/) | Vision | [Service details](https://platform.acedata.cloud/services/8efa1d83-9b75-4562-b44a-af95ce563d05?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `fish/` | [FishMCP](https://github.com/AceDataCloud/FishMCP) | [mcp-fish](https://pypi.org/project/mcp-fish/) | Audio | [Documentation](https://platform.acedata.cloud/documents/fish-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `flux/` | [FluxMCP](https://github.com/AceDataCloud/FluxMCP) | [mcp-flux-pro](https://pypi.org/project/mcp-flux-pro/) | Image | [Documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
@@ -46,7 +47,7 @@ Monorepo for all AceDataCloud MCP (Model Context Protocol) servers.
 
 Each active package README now starts with its actual connection choices. For the verified hosted servers, add the HTTPS MCP URL and use your client's OAuth flow, or use an API credential only when an explicit Bearer header is needed. Local stdio packages need an API credential even though the server process runs on your machine. [Suno](suno/README.md) shows the full music-generation flow; other READMEs use their own endpoint and tool names.
 
-Two exceptions matter: [AceDataCloudMCP](acedatacloud/README.md) manages the account and uses a **platform token**, while [DiscordBotMCP](discord-bot/README.md) connects to a user's deployed Discord Agent Proxy and uses that proxy's URL and token. Five packages—Digital Human, hCaptcha, Image2Text, reCAPTCHA and Turnstile—currently document local setup because their public hosted HTTPS endpoints could not be verified. Sora remains retired.
+Two exceptions matter: [AceDataCloudMCP](acedatacloud/README.md) manages the account and uses a **platform token**, while [DiscordBotMCP](discord-bot/README.md) connects to a user's deployed Discord Agent Proxy and uses that proxy's URL and token. Digital Human and Dreamina provide local stdio packages. hCaptcha, Image2Text, reCAPTCHA and Turnstile document local setup. Sora remains retired.
 
 ## Obtain the right credential
 

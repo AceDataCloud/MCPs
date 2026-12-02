@@ -69,6 +69,21 @@
       "type": "document",
       "alias": "development_discord_bot"
     },
+    "dreamina": {
+      "status": "active",
+      "type": "document",
+      "alias": "dreamina",
+      "runtime_icon": "registry",
+      "registry": {
+        "title": "Dreamina",
+        "description": "Create lip-synced Dreamina videos from a portrait and audio, then retrieve the original task.",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/cbe3ae254e.png",
+          "mimeType": "image/png"
+        },
+        "local_only": true
+      }
+    },
     "face": {
       "status": "active",
       "type": "service",

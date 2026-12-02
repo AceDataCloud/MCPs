@@ -111,6 +111,10 @@ mappings:
     repo: AceDataCloud/AceDataCloudMCP
     exclude:
       - .gitbooks
+  dreamina:
+    repo: AceDataCloud/DreaminaMCP
+    exclude:
+      - .gitbooks
   digitalhuman:
     repo: AceDataCloud/DigitalHumanMCP
     exclude:
