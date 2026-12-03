@@ -1,4 +1,8 @@
 mappings:
+  claude:
+    repo: AceDataCloud/ClaudeMCP
+    exclude:
+      - .gitbooks
   luma:
     repo: AceDataCloud/LumaMCP
     exclude:

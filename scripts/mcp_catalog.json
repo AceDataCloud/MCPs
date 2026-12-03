@@ -74,6 +74,21 @@
         "mimeType": "image/png"
       }
     },
+    "claude": {
+      "status": "active",
+      "type": "document",
+      "alias": "claude",
+      "runtime_icon": "registry",
+      "registry": {
+        "title": "Claude",
+        "description": "Use Claude Messages, input token counting and compatible chat via Ace Data Cloud.",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/8fnw4v.jpg",
+          "mimeType": "image/jpeg"
+        },
+        "local_only": true
+      }
+    },
     "dreamina": {
       "status": "active",
       "type": "document",
