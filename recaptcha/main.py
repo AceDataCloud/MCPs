@@ -118,9 +118,7 @@ Environment Variables:
                 return JSONResponse({"status": "ok"})
 
             async def favicon(_request: Request) -> RedirectResponse:
-                return RedirectResponse(
-                    "https://cdn.acedata.cloud/acedata-logo.png", status_code=301
-                )
+                return RedirectResponse("https://cdn.acedata.cloud/7hxu2l.png", status_code=301)
 
             async def server_card(_request: Request) -> JSONResponse:
                 return JSONResponse(
