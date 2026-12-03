@@ -1,4 +1,4 @@
-<img src="https://cdn.acedata.cloud/8nxyy9.jpg" alt="Veo" width="64" height="64" />
+<img src="https://raw.githubusercontent.com/AceDataCloud/VeoComfyUI/739668c391c6b975d934d9a1dfee5af2cd7366d4/assets/logo-400.png" alt="Veo" width="64" height="64" />
 
 ## Veo
 
