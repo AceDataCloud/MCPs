@@ -3,6 +3,7 @@
 import logging
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import Icon
 
 from core.config import settings
 
@@ -45,6 +46,15 @@ if settings.server_url:
 
 # Initialize FastMCP server. Bind to all interfaces so the optional HTTP
 # transport works inside a container.
-mcp = FastMCP(settings.server_name, **mcp_kwargs)
+mcp = FastMCP(
+    settings.server_name,
+    icons=[
+        Icon(
+            src="https://raw.githubusercontent.com/AceDataCloud/AceDataCloudMCP/434627d4877a05b52f562c5de175afba3ab40480/vscode/icon.png",
+            mimeType="image/png",
+        )
+    ],
+    **mcp_kwargs,
+)
 
 logger.info(f"Initialized MCP server: {settings.server_name}")

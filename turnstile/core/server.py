@@ -38,5 +38,14 @@ if settings.server_url:
     )
     logger.info(f"OAuth enabled: issuer_url={settings.server_url}")
 
-mcp = FastMCP(settings.server_name, icons=[Icon(src="", mimeType="image/png")], **mcp_kwargs)
+mcp = FastMCP(
+    settings.server_name,
+    icons=[
+        Icon(
+            src="https://cdn.acedata.cloud/uploads/dc28743e-cf54-4d60-8e02-8be019b0a235",
+            mimeType="image/svg+xml",
+        )
+    ],
+    **mcp_kwargs,
+)
 logger.info(f"Initialized MCP server: {settings.server_name}")
