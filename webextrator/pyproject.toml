@@ -67,10 +67,10 @@ all = [
 mcp-webextrator = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/AceDataCloud/WebExtraterMCP"
+Homepage = "https://github.com/AceDataCloud/WebExtratorMCP"
 Documentation = "https://platform.acedata.cloud/documents/webextrator-mcp?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen"
-Repository = "https://github.com/AceDataCloud/WebExtraterMCP"
-Issues = "https://github.com/AceDataCloud/WebExtraterMCP/issues"
+Repository = "https://github.com/AceDataCloud/WebExtratorMCP"
+Issues = "https://github.com/AceDataCloud/WebExtratorMCP/issues"
 
 [build-system]
 requires = ["hatchling>=1.21.0,<1.30.0"]

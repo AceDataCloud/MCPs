@@ -22,8 +22,7 @@ async def test_initialize_advertises_a_valid_public_png_icon_and_existing_tools(
     # enforce the protocol schema's URI format. Reject the former empty value.
     url = TypeAdapter(AnyHttpUrl).validate_python(icon.src)
     assert url.scheme == "https"
-    assert url.host == "raw.githubusercontent.com"
-    assert url.path.endswith("/vscode-bundle/icon.png")
+    assert str(url) == "https://cdn.acedata.cloud/uploads/plugin-ace-chat-f4ba480e7127d3000346.png"
     assert icon.mimeType == "image/png"
     with pytest.raises(ValidationError):
         TypeAdapter(AnyHttpUrl).validate_python("")

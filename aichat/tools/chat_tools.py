@@ -11,6 +11,7 @@ from core.server import mcp
 from core.types import (
     DEFAULT_MODEL,
     DEFAULT_V2_MODEL,
+    AiChatAction,
     AiChatModel,
     AiChatV2Action,
     AiChatV2Model,
@@ -21,9 +22,9 @@ from core.types import (
 @mcp.tool()
 async def aichat_create_conversation(
     question: Annotated[
-        str,
-        Field(description=("The prompt or question to be answered by the AI model. Required.")),
-    ],
+        str | None,
+        Field(description="Prompt to answer. Required for chat; omit for free management actions."),
+    ] = None,
     model: Annotated[
         AiChatModel,
         Field(
@@ -38,9 +39,8 @@ async def aichat_create_conversation(
         str | None,
         Field(
             description=(
-                "The unique identifier of an existing conversation to continue. "
-                "If provided, the AI will respond in the context of the prior conversation. "
-                "Leave empty to start a new conversation."
+                "Existing conversation ID to continue; required for retrieve/update/delete. "
+                "Maps to the API id field. Leave empty to start a new conversation."
             )
         ),
     ] = None,
@@ -68,8 +68,29 @@ async def aichat_create_conversation(
             )
         ),
     ] = None,
+    action: Annotated[
+        AiChatAction,
+        Field(
+            description="Case-sensitive operation: chat (model pricing) or retrieve/retrieve_batch/update/delete (0 Credits)."
+        ),
+    ] = "chat",
+    ids: Annotated[
+        list[str] | None,
+        Field(
+            description="Conversation IDs for retrieve_batch; provide ids, user_id or application_id."
+        ),
+    ] = None,
+    title: Annotated[str | None, Field(description="New title for update.")] = None,
+    messages: Annotated[
+        list[dict[str, Any]] | None,
+        Field(description="Replacement of the entire message history for update."),
+    ] = None,
+    user_id: Annotated[str | None, Field(description="User filter for retrieve_batch.")] = None,
+    application_id: Annotated[
+        str | None, Field(description="Application filter for retrieve_batch.")
+    ] = None,
 ) -> str:
-    """Create an AI conversation using the AiChat API.
+    """Create or manage a conversation via /aichat/conversations.
 
     Sends a question to the specified AI model and returns the generated answer.
     Supports a wide range of models including GPT-4, GPT-5, o-series, DeepSeek, Grok, and GLM.
@@ -82,17 +103,29 @@ async def aichat_create_conversation(
     Returns:
         JSON response containing the conversation ID and the generated answer.
     """
-    if not question:
+    if action == "chat" and not question:
         return json.dumps({"error": "Validation Error", "message": "question is required"})
+    if action in ("retrieve", "update", "delete") and not conversation_id:
+        return json.dumps({"error": "Validation Error", "message": "conversation_id is required"})
+    if action == "retrieve_batch" and not (ids or user_id or application_id):
+        return json.dumps(
+            {"error": "Validation Error", "message": "ids, user_id or application_id is required"}
+        )
 
     try:
         result = await client.create_conversation(
-            question=question,
-            model=model,
+            question=question if action == "chat" else None,
+            model=model if action == "chat" else None,
             conversation_id=conversation_id,
             preset=preset,
             stateful=stateful,
             references=references,
+            action=action,
+            ids=ids,
+            title=title,
+            messages=messages,
+            user_id=user_id,
+            application_id=application_id,
         )
 
         if not result:
@@ -111,18 +144,22 @@ async def aichat_create_conversation(
 @mcp.tool()
 async def aichat_create_conversation_v2(
     model: Annotated[
-        AiChatV2Model,
-        Field(description="Model to use for the request."),
-    ] = DEFAULT_V2_MODEL,
+        AiChatV2Model | None,
+        Field(
+            description="Chat model (defaults to gpt-4.1); optional model filter for retrieve_batch. Omit for other management actions."
+        ),
+    ] = None,
     action: Annotated[
         AiChatV2Action,
         Field(
-            description="Operation to perform: chat (default), retrieve, retrieve_batch, update, or delete."
+            description="Case-sensitive operation: chat (default, model pricing) or retrieve/retrieve_batch/update/delete/share/unshare (0 Credits). share publishes a read-only snapshot; unshare revokes it."
         ),
     ] = "chat",
     id: Annotated[
         str | None,
-        Field(description="Conversation ID. Required for retrieve/update/delete actions."),
+        Field(
+            description="Conversation ID. Required for retrieve/update/delete/share/unshare actions."
+        ),
     ] = None,
     question: Annotated[
         str | None,
@@ -208,10 +245,14 @@ async def aichat_create_conversation_v2(
     ] = 100,
 ) -> str:
     """Create/manage conversations via AiChat v2 endpoint."""
-    payload: dict[str, Any] = {
-        "model": model,
-        "action": action,
-    }
+    if action in ("retrieve", "update", "delete", "share", "unshare") and not id:
+        return json.dumps({"error": "Validation Error", "message": "id is required"})
+
+    payload: dict[str, Any] = {"action": action}
+    if action == "chat":
+        payload["model"] = model or DEFAULT_V2_MODEL
+    elif action == "retrieve_batch" and model is not None:
+        payload["model"] = model
     optional_fields = {
         "id": id,
         "question": question,

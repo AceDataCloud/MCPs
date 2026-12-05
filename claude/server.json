@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AceDataCloud/mcp-claude",
+  "description": "Use Claude Messages, input token counting and compatible chat via Ace Data Cloud.",
+  "version": "0.1.0",
+  "repository": {"url": "https://github.com/AceDataCloud/ClaudeMCP", "source": "github"},
+  "packages": [
+    {
+      "identifier": "mcp-claude",
+      "version": "0.1.0",
+      "transport": {"type": "stdio"},
+      "registryType": "pypi",
+      "runtimeHint": "uvx",
+      "environmentVariables": [
+        {"name": "ACEDATACLOUD_API_TOKEN", "description": "Ace Data Cloud Claude application key", "isRequired": true, "isSecret": true}
+      ]
+    }
+  ],
+  "websiteUrl": "https://platform.acedata.cloud/documents/claude?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
+  "title": "Claude",
+  "icons": [{"src": "https://cdn.acedata.cloud/8fnw4v.jpg", "mimeType": "image/jpeg"}]
+}

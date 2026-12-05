@@ -110,7 +110,11 @@ AiChatModel = Literal[
 
 DEFAULT_MODEL: AiChatModel = "gpt-4.1"
 
-AiChatV2Action = Literal["chat", "retrieve", "retrieve_batch", "update", "delete"]
+AiChatAction = Literal["chat", "retrieve", "retrieve_batch", "update", "delete"]
+
+AiChatV2Action = Literal[
+    "chat", "retrieve", "retrieve_batch", "update", "delete", "share", "unshare"
+]
 
 AiChatV2ModelGroup = Literal[
     "chatgpt", "claude", "gemini", "grok", "kimi", "glm", "mimo", "deepseek"

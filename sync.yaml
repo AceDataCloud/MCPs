@@ -1,4 +1,8 @@
 mappings:
+  claude:
+    repo: AceDataCloud/ClaudeMCP
+    exclude:
+      - .gitbooks
   luma:
     repo: AceDataCloud/LumaMCP
     exclude:
@@ -49,6 +53,10 @@ mappings:
       - .gitbooks
   shorturl:
     repo: AceDataCloud/ShortURLMCP
+    exclude:
+      - .gitbooks
+  localization:
+    repo: AceDataCloud/LocalizationMCP
     exclude:
       - .gitbooks
   kling:
@@ -105,6 +113,10 @@ mappings:
       - .gitbooks
   acedatacloud:
     repo: AceDataCloud/AceDataCloudMCP
+    exclude:
+      - .gitbooks
+  dreamina:
+    repo: AceDataCloud/DreaminaMCP
     exclude:
       - .gitbooks
   digitalhuman:

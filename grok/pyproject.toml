@@ -69,11 +69,11 @@ all = [
 mcp-grok = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/AceDataCloud/mcp-grok"
+Homepage = "https://github.com/AceDataCloud/GrokMCP"
 Documentation = "https://platform.acedata.cloud/documents/grok-mcp?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen"
-Repository = "https://github.com/AceDataCloud/mcp-grok"
-Issues = "https://github.com/AceDataCloud/mcp-grok/issues"
-Changelog = "https://github.com/AceDataCloud/mcp-grok/blob/main/CHANGELOG.md"
+Repository = "https://github.com/AceDataCloud/GrokMCP"
+Issues = "https://github.com/AceDataCloud/GrokMCP/issues"
+Changelog = "https://github.com/AceDataCloud/GrokMCP/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["hatchling>=1.21.0,<1.30.0"]

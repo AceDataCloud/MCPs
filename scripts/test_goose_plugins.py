@@ -53,6 +53,25 @@ class GoosePluginContracts(unittest.TestCase):
                 self.assertIn("A disconnect or proxy timeout does not prove", text)
                 self.assertIn("`trace_id`", text)
 
+    def test_seedance_skill_and_readme_cover_public_20_choices(self):
+        skill = (ROOT / "seedance/goose/skills/seedance-video/SKILL.md").read_text()
+        readme = (ROOT / "seedance/README.md").read_text()
+        for model in (
+            "doubao-seedance-2-0-260128",
+            "doubao-seedance-2-0-fast-260128",
+            "doubao-seedance-2-0-mini-260615",
+        ):
+            self.assertIn(model, skill)
+            self.assertRegex(readme, rf"\| `{model}`\s+\|")
+        for text in (
+            "1080p or 4k",
+            "480p/720p",
+            "4–15 seconds",
+            "reference fields",
+            "Confirm the user's choice",
+        ):
+            self.assertIn(text, skill)
+
     def test_gpt_image_uses_published_narrow_profile_without_another_adapter(self):
         servers = json.loads((ROOT / "openai/.mcp.json").read_text())["mcpServers"]
         server = servers["gpt-image"]

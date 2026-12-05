@@ -47,7 +47,12 @@ if settings.server_url:
 # Initialize FastMCP server
 mcp = FastMCP(
     settings.server_name,
-    icons=[Icon(src="", mimeType="image/png")],
+    icons=[
+        Icon(
+            src="https://raw.githubusercontent.com/AceDataCloud/FaceTransformMCP/7cabed8c2152271d3ba3825a9173d4c323eb8740/vscode/icon.png",
+            mimeType="image/png",
+        )
+    ],
     **mcp_kwargs,
 )
 

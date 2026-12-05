@@ -110,3 +110,37 @@ def test_generation_and_task_requests_use_current_callers_key(remote):
 
     discovery = rpc(remote, "tools/call", {"name": "gpt_image_list_models"})
     assert "gpt-image-2" in discovery.text
+
+
+def test_http_profile_guides_the_client_to_the_original_task_result(remote):
+    task_id = "http-fixture-123"
+    terminal = {
+        "id": task_id,
+        "finished_at": 123.0,
+        "response": {"success": True, "data": [{"url": "https://example.test/result.png"}]},
+    }
+    with respx.mock(assert_all_called=True) as gateway:
+        generation = gateway.post(f"{client.base_url}/openai/images/generations").respond(
+            200, json={"task_id": task_id}
+        )
+        task = gateway.post(f"{client.base_url}/openai/tasks").respond(200, json=terminal)
+        submitted = rpc(
+            remote,
+            "tools/call",
+            {
+                "name": "gpt_image_generate",
+                "arguments": {"prompt": "fixture", "model": "gpt-image-2", "async": True},
+            },
+        ).json()["result"]
+        submission = json.loads(submitted["content"][0]["text"])
+        poll_tool = submission["mcp_async_submission"]["poll_tool"]
+        assert poll_tool == "gpt_image_get_task"
+        result = rpc(
+            remote, "tools/call", {"name": poll_tool, "arguments": {"id": task_id}}
+        ).json()["result"]
+        payload = json.loads(result["content"][0]["text"])
+    assert generation.call_count == task.call_count == 1
+    assert json.loads(task.calls.last.request.content) == {"action": "retrieve", "id": task_id}
+    assert payload["response"] == terminal["response"]
+    assert payload["mcp_task_polling"]["should_poll"] is False
+    assert payload["mcp_task_polling"]["poll_tool"] == "gpt_image_get_task"

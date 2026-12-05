@@ -22,7 +22,12 @@ logger = logging.getLogger(__name__)
 # Initialize FastMCP server
 mcp = FastMCP(
     settings.server_name,
-    icons=[Icon(src="", mimeType="image/png")],
+    icons=[
+        Icon(
+            src="https://cdn.acedata.cloud/assets/services/discord-bot/icon-3abed011a1cb.png",
+            mimeType="image/png",
+        )
+    ],
     host="0.0.0.0",
 )
 

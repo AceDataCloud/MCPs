@@ -68,11 +68,11 @@ all = [
 mcp-shorturl = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/AceDataCloud/mcp-shorturl"
+Homepage = "https://github.com/AceDataCloud/ShortURLMCP"
 Documentation = "https://platform.acedata.cloud/documents/short-url-mcp?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen"
-Repository = "https://github.com/AceDataCloud/mcp-shorturl"
-Issues = "https://github.com/AceDataCloud/mcp-shorturl/issues"
-Changelog = "https://github.com/AceDataCloud/mcp-shorturl/blob/main/CHANGELOG.md"
+Repository = "https://github.com/AceDataCloud/ShortURLMCP"
+Issues = "https://github.com/AceDataCloud/ShortURLMCP/issues"
+Changelog = "https://github.com/AceDataCloud/ShortURLMCP/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["hatchling>=1.21.0,<1.30.0"]

@@ -152,7 +152,8 @@ Environment Variables:
 
             async def favicon(_request: Request) -> RedirectResponse:
                 return RedirectResponse(
-                    "https://cdn.acedata.cloud/acedata-logo.png", status_code=301
+                    "https://raw.githubusercontent.com/AceDataCloud/FaceTransformMCP/7cabed8c2152271d3ba3825a9173d4c323eb8740/vscode/icon.png",
+                    status_code=301,
                 )
 
             async def server_card(_request: Request) -> JSONResponse:

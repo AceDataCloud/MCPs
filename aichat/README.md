@@ -186,10 +186,52 @@ For **401**, check which auth route the client used and whether the token or OAu
 
 | Tool | Description |
 |------|-------------|
-| `aichat_create_conversation` | Create an AI conversation with any supported model |
+| `aichat_create_conversation` | Chat or manage saved conversations via `/aichat/conversations` |
 | `aichat_create_conversation_v2` | Create/manage conversations via `/aichat2/conversations` |
 | `aichat_list_models` | List all available AI models |
 | `aichat_get_usage_guide` | Get API usage guide |
+
+### Conversation management and billing
+
+Start with a chat using `question`, `model` (for example `gpt-4.1`) and
+`stateful=true`. Retain the returned `id`; manage it through the same endpoint
+version. Omit `action` or use `chat` for generation, which follows the selected
+model's pricing. The MCP still defaults chat to `gpt-4.1`.
+
+The exact lowercase actions `retrieve`, `retrieve_batch`, `update` and `delete`
+cost **0 Credits** on both endpoints, with no `question` or `model` required.
+Authentication, application access and ownership checks still apply. v2 also
+supports free `share` and `unshare`; v1 does not.
+
+| Operation | `aichat_create_conversation` (v1) | `aichat_create_conversation_v2` |
+|---|---|---|
+| Retrieve | `action="retrieve", conversation_id=…` | `action="retrieve", id=…` |
+| Batch retrieve | `action="retrieve_batch", ids=[…]`; alternatively filter by `user_id` or `application_id` | `action="retrieve_batch"`; optional user/application/model filters, `offset` and `limit` |
+| Update | `action="update", conversation_id=…`, with `title` and/or `messages` | `action="update", id=…`, with `title` and/or `messages` |
+| Delete | `action="delete", conversation_id=…` | `action="delete", id=…` |
+| Share / revoke | Not supported | `action="share"` or `action="unshare"`, with `id=…` |
+
+Replace `…` with your own saved conversation ID or value. The v1 MCP argument
+`conversation_id` maps to the API's `id`. Batch retrieval in v1 requires at least
+one of `ids`, `user_id` or `application_id`. Omit the v2 `model` filter to list
+across models; it no longer inserts the chat default into management requests.
+
+Retrieve the existing conversation before replacing `messages`: update replaces
+the entire history rather than appending. Confirm before deleting a conversation.
+Only share after approving publication of a **public read-only snapshot**; sharing
+again creates or refreshes that snapshot, and `unshare` revokes it.
+
+Response fields differ by version: v1 batch retrieval returns `items` and `count`,
+update returns `id`, `title` and `messages`, and delete returns `id` and `deleted`.
+v2 batch retrieval returns `items` and `total`, share returns `id`, `share_id` and
+`shared_at`, and update/delete/unshare return `id` and `success`. Retrieval returns
+the saved conversation. The tools preserve these fields without renaming them.
+
+See the [v1 API guide](https://platform.acedata.cloud/documents/aichat-conversations?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+and [v2 API guide](https://platform.acedata.cloud/documents/aichat2-conversations-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+for the detailed schemas; check [current model pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+before generation. Native Gemini Generate Content pricing does not define the
+price of Gemini models called through this AiChat wrapper.
 
 ### AiChat v2 agent iterations
 

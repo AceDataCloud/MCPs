@@ -58,9 +58,12 @@ The output budget does not describe the model's maximum context. Calls use the c
 Create an AI conversation with any supported model.
 
 **Parameters:**
-- `question` (required): The prompt or question to ask the AI model.
-- `model` (optional): The AI model to use. Default: `gpt-4.1`
-- `conversation_id` (optional): Continue an existing conversation by providing its ID.
+- `action` (optional): `chat` (default), `retrieve`, `retrieve_batch`, `update`, `delete`.
+- `question` (required for chat): The prompt or question to ask the AI model.
+- `model` (optional for chat): The AI model to use. Default: `gpt-4.1`; omitted from management requests.
+- `conversation_id`: Continue an existing conversation; required for retrieve/update/delete. Maps to API `id`.
+- `ids`, `user_id`, `application_id`: Supply at least one for retrieve_batch.
+- `title`, `messages`: New title or replacement of the entire message history for update.
 - `preset` (optional): Preset model configuration name.
 - `stateful` (optional): Enable stateful conversation mode (boolean).
 - `references` (optional): List of reference sources for context.
@@ -69,15 +72,25 @@ Create an AI conversation with any supported model.
 Create/manage conversations via `/aichat2/conversations`.
 
 **Common parameters:**
-- `model` (required): Model to use.
-- `action` (optional): `chat` (default), `retrieve`, `retrieve_batch`, `update`, `delete`.
-- `id` (optional): Conversation ID for retrieve/update/delete.
+- `model` (optional): Defaults to `gpt-4.1` for chat; omit for management, or supply an explicit retrieve_batch model filter.
+- `action` (optional): `chat` (default), `retrieve`, `retrieve_batch`, `update`, `delete`, `share`, `unshare`.
+- `id`: Required for retrieve/update/delete/share/unshare.
 - `question` (optional): Prompt for chat action.
 - `messages` (optional): Messages payload for update/action workflows.
 - `async` (optional): Process the request asynchronously.
 - `callback_url` (optional): Webhook URL for async completion callbacks.
 - `allowed_skills` / `allowed_mcp_servers` (optional): Restrict agent capabilities for async runs.
 - `unattended_policy` (optional): Policy object controlling unattended execution.
+
+### Conversation management and billing
+The exact lowercase actions retrieve, retrieve_batch, update and delete cost 0 Credits on both conversation endpoints. v2 share and unshare also cost 0 Credits. No question or model is needed for management. Omitted action or chat uses the selected model's pricing, not the management exemption. Authentication and conversation ownership checks still apply.
+
+1. Start a chat with stateful=true; retain the returned id and use the same endpoint version to manage it.
+2. In v1, pass conversation_id to retrieve/update/delete, or ids to retrieve_batch. In v2, pass id; retrieve_batch accepts optional filters and pagination without a model.
+3. Retrieve before replacing messages, because update replaces the full history. Confirm deletion before delete.
+4. Only use v2 share after explicit approval to publish a read-only snapshot. Retain share_id and shared_at; unshare revokes the snapshot. Sharing again creates or refreshes it.
+
+v1 retrieve_batch returns items and count; update returns id, title and messages; delete returns id and deleted. v2 retrieve_batch returns items and total; share returns id, share_id and shared_at; update/delete/unshare return id and success. Pass responses through without treating the two versions as interchangeable.
 
 ### aichat_list_models
 List all available AI models grouped by provider.

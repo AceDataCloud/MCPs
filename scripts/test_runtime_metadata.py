@@ -35,6 +35,16 @@ def without_icons(source):
 
 
 class RuntimeMetadataTest(unittest.TestCase):
+    def test_every_active_server_has_a_runtime_icon(self):
+        catalog = load_catalog()
+        active_servers = {
+            alias
+            for alias, service in catalog.items()
+            if service["status"] == "active"
+            and (ROOT / alias / "core/server.py").is_file()
+        }
+        self.assertEqual(set(runtime_icons(catalog)), active_servers)
+
     def test_only_explicit_services_are_projected_and_copies_are_current(self):
         catalog = load_catalog()
         active_opt_ins = {
