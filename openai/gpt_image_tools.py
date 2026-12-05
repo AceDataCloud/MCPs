@@ -21,6 +21,35 @@ from tools import image_tools, tasks_tools
 GPT_IMAGE_MODELS = tuple(model for model in get_args(ImageModel) if model.startswith("gpt-image-"))
 
 
+def profile_guidance(result: str) -> str:
+    """Use the restricted profile's tool names in shared polling guidance."""
+    try:
+        payload = json.loads(result)
+    except (TypeError, ValueError):
+        return result
+    if not isinstance(payload, dict):
+        return result
+    changed = False
+    for key in ("mcp_async_submission", "mcp_task_polling"):
+        guidance = payload.get(key)
+        if not isinstance(guidance, dict):
+            continue
+        if guidance.get("poll_tool") == "openai_get_task":
+            guidance["poll_tool"] = "gpt_image_get_task"
+            next_step = guidance.get("next_step")
+            if isinstance(next_step, str):
+                # The tool invocation appears before the quoted task ID, so
+                # replace only that first occurrence and preserve the ID.
+                guidance["next_step"] = next_step.replace(
+                    "openai_get_task(", "gpt_image_get_task(", 1
+                )
+            changed = True
+        if guidance.get("batch_poll_tool") == "openai_list_tasks":
+            guidance["batch_poll_tool"] = "gpt_image_list_tasks"
+            changed = True
+    return json.dumps(payload, ensure_ascii=False, indent=2) if changed else result
+
+
 def image_function(original: Callable[..., Any]) -> Callable[..., Any]:
     """Reuse the full source signature, restricting only the explicit model choice."""
     signature = inspect.signature(original)
@@ -42,10 +71,32 @@ def image_function(original: Callable[..., Any]) -> Callable[..., Any]:
         bound = restricted.bind(**arguments)
         if bound.arguments["model"] not in GPT_IMAGE_MODELS:
             raise ValueError("This profile supports GPT Image models only")
-        return await original(**bound.arguments)
+        return profile_guidance(await original(**bound.arguments))
 
     invoke.__signature__ = restricted  # type: ignore[attr-defined]
     return invoke
+
+
+async def gpt_image_get_task(
+    id: Annotated[
+        str | None,
+        Field(
+            description="Task ID returned by gpt_image_generate or gpt_image_edit. Provide id or trace_id."
+        ),
+    ] = None,
+    trace_id: Annotated[
+        str | None,
+        Field(
+            description="Trace ID for the original task. When both values are provided, trace_id takes precedence."
+        ),
+    ] = None,
+) -> str:
+    """Retrieve a task from gpt_image_generate or gpt_image_edit using the original ID.
+
+    A task is terminal when it has finished_at. Return its response and stop
+    polling on either success or failure; pending tasks may be queried again.
+    """
+    return profile_guidance(await tasks_tools.openai_get_task(id=id, trace_id=trace_id))
 
 
 async def gpt_image_list_models() -> str:
@@ -74,9 +125,19 @@ def create_server(*, transport_security: TransportSecuritySettings | None = None
         ),
         transport_security=transport_security,
     )
-    server.add_tool(image_function(image_tools.openai_generate_image), name="gpt_image_generate")
-    server.add_tool(image_function(image_tools.openai_edit_image), name="gpt_image_edit")
-    server.add_tool(tasks_tools.openai_get_task, name="gpt_image_get_task")
+    server.add_tool(
+        image_function(image_tools.openai_generate_image),
+        name="gpt_image_generate",
+        description="Generate a GPT Image. If a task ID is returned, query the same ID with gpt_image_get_task "
+        "until finished_at; a synchronous result may contain image data directly.",
+    )
+    server.add_tool(
+        image_function(image_tools.openai_edit_image),
+        name="gpt_image_edit",
+        description="Edit an image with GPT Image. If a task ID is returned, query the same ID with "
+        "gpt_image_get_task until finished_at; a synchronous result may contain image data directly.",
+    )
+    server.add_tool(gpt_image_get_task, name="gpt_image_get_task")
     server.add_tool(tasks_tools.openai_list_tasks, name="gpt_image_list_tasks")
     server.add_tool(gpt_image_list_models)
     return server
