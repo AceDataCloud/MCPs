@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_service_plugin:
+        description: 'Publish the JetBrains listing only after verifying brand rights and Marketplace requirements'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build:
@@ -255,7 +261,7 @@ jobs:
 
   publish-jetbrains:
     name: Publish JetBrains Plugin
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_service_plugin
     needs: [build]
     runs-on: ubuntu-latest
     steps:

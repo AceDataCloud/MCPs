@@ -142,6 +142,8 @@ class BrandPackagesTest(unittest.TestCase):
         for alias, job in [
             ("happyhorse", "publish-jetbrains"),
             ("openai", "publish-gpt-image-jetbrains"),
+            ("fish", "publish-jetbrains"),
+            ("wan", "publish-jetbrains"),
         ]:
             config = yaml.safe_load(
                 (ROOT / alias / ".github/workflows/publish.yml").read_text()
