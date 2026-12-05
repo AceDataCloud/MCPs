@@ -114,7 +114,7 @@ def create_server(*, transport_security: TransportSecuritySettings | None = None
         "GPT Image",
         icons=[
             Icon(
-                src="https://raw.githubusercontent.com/AceDataCloud/GPTImageDify/main/_assets/icon.png",
+                src="https://cdn.acedata.cloud/7dljuv.png",
                 mimeType="image/png",
             )
         ],
