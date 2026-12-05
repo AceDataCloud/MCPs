@@ -1,6 +1,8 @@
 """Type definitions for Suno MCP server."""
 
-from typing import Literal
+from typing import Literal, cast, get_args
+
+from core.config import settings
 
 # Suno model versions
 SunoModel = Literal[
@@ -29,7 +31,9 @@ VariationCategory = Literal["high", "normal", "subtle"]
 ReplaceSectionResultMode = Literal["candidates", "full_song"]
 
 # Default model
-DEFAULT_MODEL: SunoModel = "chirp-v6"
+if settings.default_model not in get_args(SunoModel):
+    raise ValueError("SUNO_DEFAULT_MODEL must be a supported Suno model ID.")
+DEFAULT_MODEL = cast(SunoModel, settings.default_model)
 
 # Default lyrics model
 DEFAULT_LYRICS_MODEL: LyricsModel = "default"
