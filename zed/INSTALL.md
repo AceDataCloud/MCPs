@@ -34,7 +34,6 @@ Open Zed settings and merge one `context_servers` entry into your existing setti
 - [Luma](#luma) · `ace-luma`
 - [MiniMax](#minimax) · `ace-minimax`
 - [Wan](#wan) · `ace-wan`
-- [Digital Human](#digital-human) · `ace-digitalhuman`
 - [Maestro](#maestro) · `ace-maestro`
 
 ## Google Search
@@ -755,25 +754,6 @@ The hosted endpoint exposes the full OpenAI toolset. If your earlier hosted exam
   "context_servers": {
     "ace-wan": {
       "url": "https://wan.mcp.acedata.cloud/mcp"
-    }
-  }
-}
-```
-
-## Digital Human
-
-Digital Human has a published Python package and a stdio entry in the MCP Registry. Its registry record has no hosted URL.
-
-### Local
-
-```json
-{
-  "context_servers": {
-    "ace-digitalhuman": {
-      "command": "uvx",
-      "args": [
-        "mcp-digitalhuman"
-      ]
     }
   }
 }

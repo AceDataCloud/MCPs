@@ -51,7 +51,8 @@
       }
     },
     "digitalhuman": {
-      "status": "active",
+      "status": "retired",
+      "note": "Withdrawn from public MCP discovery and source mirroring: Backend service and guide are private. Preserve historical SDK code; do not republish.",
       "type": "document",
       "alias": "digitalhuman",
       "runtime_icon": "registry",

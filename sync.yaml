@@ -119,10 +119,6 @@ mappings:
     repo: AceDataCloud/DreaminaMCP
     exclude:
       - .gitbooks
-  digitalhuman:
-    repo: AceDataCloud/DigitalHumanMCP
-    exclude:
-      - .gitbooks
   hcaptcha:
     repo: AceDataCloud/HCaptchaMCP
     exclude:

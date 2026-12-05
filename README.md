@@ -32,7 +32,6 @@ Monorepo for all AceDataCloud MCP (Model Context Protocol) servers.
 | `veo/` | [VeoMCP](https://github.com/AceDataCloud/VeoMCP) | [mcp-veo](https://pypi.org/project/mcp-veo/) | Video | [Documentation](https://platform.acedata.cloud/documents/veo-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `wan/` | [WanMCP](https://github.com/AceDataCloud/WanMCP) | [mcp-wan](https://pypi.org/project/mcp-wan/) | Video | [Documentation](https://platform.acedata.cloud/documents/wan-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `aichat/` | [AiChatMCP](https://github.com/AceDataCloud/AiChatMCP) | [mcp-aichat](https://pypi.org/project/mcp-aichat/) | Chat | [Documentation](https://platform.acedata.cloud/documents/aichat-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| `digitalhuman/` | [DigitalHumanMCP](https://github.com/AceDataCloud/DigitalHumanMCP) | [mcp-digitalhuman](https://pypi.org/project/mcp-digitalhuman/) | Video | [Documentation](https://platform.acedata.cloud/documents/digitalhuman?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `hcaptcha/` | [HCaptchaMCP](https://github.com/AceDataCloud/HCaptchaMCP) | [mcp-hcaptcha](https://pypi.org/project/mcp-hcaptcha/) | CAPTCHA | [Service details](https://platform.acedata.cloud/services/018c653e-4f1b-433f-82f9-732ef2767040?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `image2text/` | [Image2TextMCP](https://github.com/AceDataCloud/Image2TextMCP) | [mcp-image2text](https://pypi.org/project/mcp-image2text/) | OCR | [Service details](https://platform.acedata.cloud/services/2aaa7faf-099e-410e-82f3-8d78170f25bb?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `recaptcha/` | [RecaptchaMCP](https://github.com/AceDataCloud/RecaptchaMCP) | [mcp-recaptcha](https://pypi.org/project/mcp-recaptcha/) | CAPTCHA | [Service details](https://platform.acedata.cloud/services/485cc5ca-7f1e-48e5-944e-1fe82b4637e8?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
@@ -48,7 +47,7 @@ Monorepo for all AceDataCloud MCP (Model Context Protocol) servers.
 
 Each active package README now starts with its actual connection choices. For the verified hosted servers, add the HTTPS MCP URL and use your client's OAuth flow, or use an API credential only when an explicit Bearer header is needed. Local stdio packages need an API credential even though the server process runs on your machine. [Suno](suno/README.md) shows the full music-generation flow; other READMEs use their own endpoint and tool names.
 
-Two exceptions matter: [AceDataCloudMCP](acedatacloud/README.md) manages the account and uses a **platform token**, while [DiscordBotMCP](discord-bot/README.md) connects to a user's deployed Discord Agent Proxy and uses that proxy's URL and token. Digital Human and Dreamina provide local stdio packages. hCaptcha, Image2Text, reCAPTCHA and Turnstile document local setup. Sora remains retired.
+Two exceptions matter: [AceDataCloudMCP](acedatacloud/README.md) manages the account and uses a **platform token**, while [DiscordBotMCP](discord-bot/README.md) connects to a user's deployed Discord Agent Proxy and uses that proxy's URL and token. Dreamina provides a local stdio package. Digital Human is withdrawn from public discovery because its backend service and guide are private. hCaptcha, Image2Text, reCAPTCHA and Turnstile document local setup. Sora remains retired.
 
 ## Obtain the right credential
 
@@ -63,6 +62,7 @@ The account-management server uses [Account Tokens](https://platform.acedata.clo
 | Directory | Standalone Repo | PyPI Package | Status |
 |---|---|---|---|
 | `sora/` | [SoraMCP](https://github.com/AceDataCloud/SoraMCP) | [mcp-sora](https://pypi.org/project/mcp-sora/) | Retired; retained for historical reference |
+| `digitalhuman/` | [DigitalHumanMCP](https://github.com/AceDataCloud/DigitalHumanMCP) | `mcp-digitalhuman` | Withdrawn; backend service and guide are private; source mirroring disabled |
 
 ## Service discovery in the official MCP Registry
 
@@ -87,7 +87,7 @@ Use the official MCP Registry to install [Veo](veo/goose/README.md), [Google Sea
 
 ## Zed
 
-[Connect media, search, chat, speech and utility tools in Zed](zed/README.md). Choose from 27 local service configurations and 25 hosted connections. The local GPT Image profile exposes five image tools.
+[Connect media, search, chat, speech and utility tools in Zed](zed/README.md). Choose from 26 local service configurations and 25 hosted connections. The local GPT Image profile exposes five image tools.
 
 ## LangBot Space
 
