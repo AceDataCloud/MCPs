@@ -152,12 +152,6 @@
         "mcp-wan"
       ]
     },
-    "ace-digitalhuman": {
-      "command": "uvx",
-      "args": [
-        "mcp-digitalhuman"
-      ]
-    },
     "ace-maestro": {
       "command": "uvx",
       "args": [

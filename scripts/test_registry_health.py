@@ -93,10 +93,12 @@ class RegistryHealthTest(unittest.TestCase):
         self.assertEqual(urlopen.call_count, 1)
         self.assertEqual(urlopen.call_args.args[0].full_url, surface.website)
 
-    def test_digitalhuman_has_only_its_installable_stdio_package(self):
+    def test_digitalhuman_is_withdrawn_with_a_historical_stdio_manifest(self):
         server = local_surfaces()[NAMESPACE + "mcp-digitalhuman"]
         self.assertEqual(server.package, "mcp-digitalhuman")
         self.assertEqual(server.remote, "")
+        self.assertEqual(server.status, "retired")
+        self.assertNotIn("/documents/digitalhuman", server.website)
 
     def test_detects_missing_retired_and_contract_drift(self) -> None:
         local = {

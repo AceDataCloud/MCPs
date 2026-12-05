@@ -46,6 +46,9 @@ class MarketingReadmeTest(unittest.TestCase):
                     self.assertEqual(query["utm_source"], [source], url)
                     self.assertEqual(query["utm_medium"], ["referral"], url)
                     self.assertEqual(query["utm_campaign"], ["evergreen"], url)
+                    if "lang" in query:
+                        self.assertTrue(urlsplit(url).path.startswith("/documents/"), url)
+                        self.assertEqual(query.pop("lang"), ["en"], url)
                     self.assertEqual(set(query), {"utm_source", "utm_medium", "utm_campaign"})
 
     def test_code_protocols_and_retired_packages_are_untouched(self):
@@ -72,6 +75,17 @@ class MarketingReadmeTest(unittest.TestCase):
         self.assertEqual(
             tagged_url(result, "pypi", contract()), result
         )
+
+    def test_document_language_survives_channel_projection(self):
+        url = "https://platform.acedata.cloud/documents/suno-audios-integration?lang=en"
+        for source in ("github", "pypi"):
+            with self.subTest(source=source):
+                text = render(f"[guide]({url})", "suno", source)
+                result = re.search(r"\]\(([^)]+)\)", text).group(1)
+                query = parse_qs(urlsplit(result).query)
+                self.assertEqual(query["lang"], ["en"])
+                self.assertEqual(query["utm_source"], [source])
+                self.assertEqual(render(text, "suno", source), text)
 
     def test_seedance_setup_anchor_and_protocol_stay_valid(self):
         text = (ROOT / "seedance/README.md").read_text()

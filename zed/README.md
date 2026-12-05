@@ -2,7 +2,7 @@
 
 Choose the services you need for your project. For example, use Google Search to collect sources for a design note, recognize text in a screenshot, or retrieve a media task to insert its result into documentation.
 
-[Individual installation settings](INSTALL.md) show one service at a time. [Local settings](local.settings.json) include 27 profiles. [Hosted settings](remote.settings.json) include 25 profiles. Copy the entries you want into your existing `context_servers` settings.
+[Individual installation settings](INSTALL.md) show one service at a time. [Local settings](local.settings.json) include 26 profiles. [Hosted settings](remote.settings.json) include 25 profiles. Copy the entries you want into your existing `context_servers` settings.
 
 ### Search, chat and utilities
 
@@ -49,7 +49,6 @@ Choose the services you need for your project. For example, use Google Search to
 | <img src="https://cdn.acedata.cloud/ahjfwi.png" width="28" alt=""> | Luma | `ace-luma` | Generate or extend video with Luma. |
 | <img src="https://cdn.acedata.cloud/2440b75bb8.png" width="28" alt=""> | MiniMax | `ace-minimax` | Generate video from text, an image or supported audio inputs. |
 | <img src="https://cdn.acedata.cloud/a033884259.png" width="28" alt=""> | Wan | `ace-wan` | Generate video from text or reference media. |
-| <img src="https://cdn.acedata.cloud/uploads/1083534c-b49d-4242-899e-b0d9190dddbc" width="28" alt=""> | Digital Human (local only) | `ace-digitalhuman` | Create a talking-character video and retrieve an existing task. |
 | <img src="https://cdn.acedata.cloud/uploads/c05acf25-8990-4004-9a29-6fa6865ed66f" width="28" alt=""> | Maestro | `ace-maestro` | Create a composed video and retrieve existing productions. |
 
 ## Use Claude Messages and other chat models
