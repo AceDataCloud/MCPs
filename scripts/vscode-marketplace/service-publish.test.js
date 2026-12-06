@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { SERVICES, selectServices, serviceMatrix, nextVersion, gallery, prepare, verifyMirror, verify } = require('../scripts/publish-service-extensions');
+const { SERVICES, selectServices, serviceMatrix, nextVersion, gallery, prepare, verifyMirror, verify } = require('./publish-service-extensions');
 
 test('publisher only accepts the supported independent packages', () => {
   assert.equal(selectServices('all').length, 6);

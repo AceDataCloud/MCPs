@@ -230,16 +230,6 @@ class CredentialGuideTest(unittest.TestCase):
         self.assertIn("/models", API_GUIDE)
         self.assertNotIn("docs.acedata.cloud", API_GUIDE)
 
-    def test_bundle_readmes_have_marketplace_attribution(self):
-        for name in ("README.md", "README.zh-CN.md"):
-            text = (ROOT / "vscode-bundle" / name).read_text()
-            for url in re.findall(
-                r"\]\((https://platform\.acedata\.cloud[^)]+)\)", text
-            ):
-                query = parse_qs(urlsplit(url).query)
-                self.assertEqual(query["utm_source"], ["vscode"])
-                self.assertEqual(set(query), {"utm_source", "utm_medium", "utm_campaign"})
-
 
 class JetBrainsDescriptionTest(unittest.TestCase):
     def test_installed_settings_use_correct_credential_page_and_attribution(self):

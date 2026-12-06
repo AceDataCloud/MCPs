@@ -1,0 +1,11 @@
+{
+  "name": "acedatacloud-vscode-publisher",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.0.0"
+  }
+}

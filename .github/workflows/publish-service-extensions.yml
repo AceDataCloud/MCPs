@@ -37,7 +37,7 @@ jobs:
       - id: matrix
         env:
           SERVICE: ${{ inputs.service }}
-        run: echo "services=$(node scripts/publish-service-extensions.js matrix "$SERVICE")" >> "$GITHUB_OUTPUT"
+        run: echo "services=$(node scripts/vscode-marketplace/publish-service-extensions.js matrix "$SERVICE")" >> "$GITHUB_OUTPUT"
 
   publish:
     needs: select
@@ -52,11 +52,6 @@ jobs:
           ref: main
       - uses: actions/checkout@v6
         with:
-          repository: AceDataCloud/MCPs
-          ref: main
-          path: service-source
-      - uses: actions/checkout@v6
-        with:
           repository: ${{ matrix.mirror }}
           ref: main
           path: service-mirror
@@ -65,32 +60,33 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: node --test test/service-publish.test.js
+          cache-dependency-path: scripts/vscode-marketplace/package-lock.json
+      - run: npm ci --prefix scripts/vscode-marketplace
+      - run: npm test --prefix scripts/vscode-marketplace
       - name: Require completed source-to-service sync
         env:
           SERVICE: ${{ matrix.service }}
-        run: node scripts/publish-service-extensions.js verify-mirror "$SERVICE" "$GITHUB_WORKSPACE/service-source" "$GITHUB_WORKSPACE/service-mirror"
+        run: node scripts/vscode-marketplace/publish-service-extensions.js verify-mirror "$SERVICE" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/service-mirror"
       - name: Materialize the pinned ACE Music icon after checking the mirror
         if: matrix.service == 'acemusic'
-        run: python3 service-source/acemusic/scripts/fetch_brand_assets.py --target vscode
+        run: python3 acemusic/scripts/fetch_brand_assets.py --target vscode
       - name: Prepare trusted service package version
         id: prepare
         env:
           SERVICE: ${{ matrix.service }}
-        run: node scripts/publish-service-extensions.js prepare "$SERVICE" "$GITHUB_WORKSPACE/service-source"
+        run: node scripts/vscode-marketplace/publish-service-extensions.js prepare "$SERVICE" "$GITHUB_WORKSPACE"
       - name: Package service extension
         working-directory: ${{ steps.prepare.outputs.directory }}
-        run: '"$GITHUB_WORKSPACE/node_modules/.bin/vsce" package --no-dependencies --out "$GITHUB_WORKSPACE/service.vsix"'
+        run: '"$GITHUB_WORKSPACE/scripts/vscode-marketplace/node_modules/.bin/vsce" package --no-dependencies --out "$GITHUB_WORKSPACE/service.vsix"'
       - name: Publish with the existing publisher credential
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           test -n "$VSCE_PAT"
-          npx vsce publish --packagePath service.vsix
+          scripts/vscode-marketplace/node_modules/.bin/vsce publish --packagePath service.vsix
       - name: Verify public validated version and icon
         env:
           SERVICE: ${{ matrix.service }}
           VERSION: ${{ steps.prepare.outputs.version }}
           ICON_DIGEST: ${{ steps.prepare.outputs.iconDigest }}
-        run: node scripts/publish-service-extensions.js verify "$SERVICE" "$VERSION" "$ICON_DIGEST"
+        run: node scripts/vscode-marketplace/publish-service-extensions.js verify "$SERVICE" "$VERSION" "$ICON_DIGEST"

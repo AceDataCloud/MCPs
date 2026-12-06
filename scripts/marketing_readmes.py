@@ -253,27 +253,6 @@ def outputs():
                 render_jetbrains_settings(settings.read_text(), alias, rules),
             )
 
-    bundle_catalog = {
-        **catalog,
-        "vscode-bundle": {
-            "status": "active",
-            "type": "document",
-            "alias": "promotion_article_mcp_all_vscode",
-        },
-    }
-    for filename in ("README.md", "README.zh-CN.md"):
-        path = ROOT / "vscode-bundle" / filename
-        yield (
-            path,
-            render(
-                path.read_text(),
-                "vscode-bundle",
-                "vscode",
-                rules,
-                bundle_catalog,
-            ),
-        )
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
