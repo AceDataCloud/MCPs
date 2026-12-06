@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-grok-video",
+  "version": "2026.1207.0",
+  "description": "Create a Grok Imagine video from a written scene or animate an image with a motion prompt. Choose an available video model and retrieve the finished clip.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/cbfe0ade-0b4e-4c42-83f4-3e2d5b429545",
+  "repository": "https://github.com/AceDataCloud/GrokMCP",
+  "license": "MIT",
+  "keywords": [
+    "video generation",
+    "image animation",
+    "grok imagine"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Grok Video",
+        "shortDescription": "Generate and animate video",
+        "longDescription": "Create a Grok Imagine video from a written scene or animate an image with a motion prompt. Choose an available video model and retrieve the finished clip. Choose text-to-video or image-to-video to match the model. Retrieve the original task to check completion. Connect an Ace Data Cloud account with access to Grok Video.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/cbfe0ade-0b4e-4c42-83f4-3e2d5b429545?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Which Grok video models are available?",
+          "Make a video of waves rolling onto a pebble beach.",
+          "Animate the sample shoreline image with gentle waves."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Which Grok video models are available",
+              "prompt": "Which Grok video models are available?",
+              "tools_triggered": "grok_video_list_models",
+              "expected_behavior": "Return the model IDs from the video profile."
+            },
+            {
+              "description": "How should I describe camera movement in my clip",
+              "prompt": "How should I describe camera movement in my clip?",
+              "tools_triggered": "grok_get_prompt_guide",
+              "expected_behavior": "Use the video prompt guidance without generating media."
+            },
+            {
+              "description": "Make a video of waves rolling onto a pebble beach",
+              "prompt": "Make a video of waves rolling onto a pebble beach.",
+              "tools_triggered": "grok_text_to_video",
+              "expected_behavior": "Submit one video task and preserve its ID."
+            },
+            {
+              "description": "Animate the sample shoreline image with gentle waves using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Animate the sample shoreline image with gentle waves.",
+              "tools_triggered": "grok_image_to_video",
+              "expected_behavior": "Use the given image and motion instructions."
+            },
+            {
+              "description": "Retrieve my completed Grok video task using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Retrieve my completed Grok video task.",
+              "tools_triggered": "grok_get_task",
+              "expected_behavior": "Report its state and return the finished clip link."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested ideas only. Respond within the conversation without starting a task or sending a prompt.",
+              "prompt": "Suggest three ideas for a video. Keep this in chat; do not use tools or generate media."
+            },
+            {
+              "description": "The plugin has no social publishing tool. Explain the limit without uploading or submitting media.",
+              "prompt": "Post the completed video to my social media accounts."
+            },
+            {
+              "description": "The user has not supplied the required source. Ask for the reference or identifier and wait for it.",
+              "prompt": "Check an earlier video task for me. I have not supplied its ID in this chat."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Create a Grok Imagine video from a written scene or animate an image with a motion prompt. Choose an available video model and retrieve the finished clip."
+      }
+    }
+  }
+}

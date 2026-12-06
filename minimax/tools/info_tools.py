@@ -1,9 +1,10 @@
 """Informational tools for the MiniMax H3 API."""
 
 from core.server import mcp
+from core.tool_annotations import READ
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def minimax_list_models() -> str:
     """Describe the MiniMax H3 model and supported input modes."""
     return """MiniMax H3 Video Model
@@ -20,7 +21,7 @@ Mode inference:
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def minimax_list_actions() -> str:
     """List MiniMax H3 generation and task tools."""
     return """MiniMax H3 Tools

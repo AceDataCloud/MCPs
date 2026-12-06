@@ -6,10 +6,11 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import CREATE
 from core.utils import format_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=CREATE)
 async def acemusic_generate_lyrics(
     prompt: Annotated[str, Field(min_length=1, description="Theme and story for the lyrics.")],
     style: str = "",

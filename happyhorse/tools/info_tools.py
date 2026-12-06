@@ -3,9 +3,10 @@
 import json
 
 from core.server import mcp
+from core.tool_annotations import READ
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def happyhorse_list_models() -> str:
     """List Happy Horse actions, compatible models, and defaults."""
     return json.dumps(

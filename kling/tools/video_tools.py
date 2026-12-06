@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import (
     DEFAULT_ASPECT_RATIO,
     DEFAULT_DURATION,
@@ -30,7 +31,7 @@ def _dump_models(items: Sequence[BaseModel] | None) -> list[dict] | None:
     return [item.model_dump(mode="json", exclude_none=True) for item in items]
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_generate_video(
     prompt: Annotated[
         str,
@@ -164,7 +165,7 @@ async def kling_generate_video(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_generate_video_from_image(
     prompt: Annotated[
         str,
@@ -309,7 +310,7 @@ async def kling_generate_video_from_image(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_extend_video(
     video_id: Annotated[
         str,

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-minimax",
+  "version": "2026.1207.0",
+  "description": "Create MiniMax H3 videos from a prompt, reference frames or audio. Choose the appropriate input mode and retrieve the finished clip from the original task.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/2add8a2a-3577-4a0f-8fd4-e08aaabe8290",
+  "repository": "https://github.com/AceDataCloud/MinimaxMCP",
+  "license": "MIT",
+  "keywords": [
+    "video generation",
+    "reference frames",
+    "audio to video"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "MiniMax",
+        "shortDescription": "Create H3 videos",
+        "longDescription": "Create MiniMax H3 videos from a prompt, reference frames or audio. Choose the appropriate input mode and retrieve the finished clip from the original task. Set the prompt and supported options for the chosen model. Retrieve the original video task to check its status. Connect an Ace Data Cloud account with access to MiniMax.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/2add8a2a-3577-4a0f-8fd4-e08aaabe8290?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Which input types does the H3 model support?",
+          "Create a clip of lanterns floating on a quiet river.",
+          "Animate the lanterns in my sample photo."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Which input types does the H3 model support",
+              "prompt": "Which input types does the H3 model support?",
+              "tools_triggered": "minimax_list_models",
+              "expected_behavior": "Report the supported inputs and model ID."
+            },
+            {
+              "description": "Which tools can turn audio or images into a video",
+              "prompt": "Which tools can turn audio or images into a video?",
+              "tools_triggered": "minimax_list_actions",
+              "expected_behavior": "Describe the corresponding H3 generation actions."
+            },
+            {
+              "description": "Create a clip of lanterns floating on a quiet river",
+              "prompt": "Create a clip of lanterns floating on a quiet river.",
+              "tools_triggered": "minimax_generate_video_from_text",
+              "expected_behavior": "Submit one text-based video request."
+            },
+            {
+              "description": "Animate the lanterns in my sample photo using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Animate the lanterns in my sample photo.",
+              "tools_triggered": "minimax_generate_video_from_images",
+              "expected_behavior": "Use the supplied reference image."
+            },
+            {
+              "description": "Show the result of my completed H3 task using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Show the result of my completed H3 task.",
+              "tools_triggered": "minimax_get_task",
+              "expected_behavior": "Return its status and video link."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested ideas only. Respond within the conversation without starting a task or sending a prompt.",
+              "prompt": "Suggest three ideas for a video. Keep this in chat; do not use tools or generate media."
+            },
+            {
+              "description": "The plugin has no social publishing tool. Explain the limit without uploading or submitting media.",
+              "prompt": "Post the completed video to my social media accounts."
+            },
+            {
+              "description": "The user has not supplied the required source. Ask for the reference or identifier and wait for it.",
+              "prompt": "Check an earlier video task for me. I have not supplied its ID in this chat."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Create MiniMax H3 videos from a prompt, reference frames or audio. Choose the appropriate input mode and retrieve the finished clip from the original task."
+      }
+    }
+  }
+}

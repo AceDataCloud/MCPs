@@ -23,7 +23,31 @@ def packager(service):
 class OpenAIPluginTests(unittest.TestCase):
     def test_packages_identify_their_mirror_and_include_review_cases(self):
         mappings = yaml.safe_load((ROOT / "sync.yaml").read_text())["mappings"]
-        for path in sorted(ROOT.glob("*/openai/plugin.json")):
+        packages = sorted(ROOT.glob("*/openai/plugin.json"))
+        self.assertEqual(
+            {p.parents[1].name for p in packages},
+            {
+                "acemusic",
+                "face",
+                "fish",
+                "flux",
+                "grok",
+                "happyhorse",
+                "kling",
+                "midjourney",
+                "minimax",
+                "nanobanana",
+                "openai",
+                "qwen-image",
+                "seedance",
+                "seedream",
+                "serp",
+                "suno",
+                "veo",
+                "wan",
+            },
+        )
+        for path in packages:
             service = path.parents[1]
             with self.subTest(service=service.name):
                 manifest = json.loads(path.read_text())
@@ -31,6 +55,21 @@ class OpenAIPluginTests(unittest.TestCase):
                     manifest["repository"],
                     "https://github.com/" + mappings[service.name]["repo"],
                 )
+                claude = json.loads(
+                    (service / "claude/.claude-plugin/plugin.json").read_text()
+                )
+                self.assertEqual(manifest["name"], claude["name"])
+                self.assertEqual(
+                    manifest["extensions"]["com.openai"]["interface"]["displayName"],
+                    claude["displayName"],
+                )
+                (target,) = json.loads((path.parent / "mcp.json").read_text())[
+                    "mcpServers"
+                ].values()
+                (expected,) = json.loads((service / "claude/.mcp.json").read_text())[
+                    "mcpServers"
+                ].values()
+                self.assertEqual(target["url"], expected["url"])
                 review = manifest["extensions"]["com.openai"]["review"]["test_cases"]
                 self.assertEqual(len(review["positive"]), 5)
                 self.assertEqual(len(review["negative"]), 3)
@@ -51,7 +90,7 @@ class OpenAIPluginTests(unittest.TestCase):
             service = path.parents[1]
             manifest = json.loads(path.read_text())
             interface = manifest["extensions"]["com.openai"]["interface"]
-            icon = (service / "vscode/icon.png").read_bytes()
+            icon = (service / "claude/assets/icon.png").read_bytes()
             validate = packager(service).validate_listing
             for key, invalid in (
                 ("shortDescription", "x" * 31),

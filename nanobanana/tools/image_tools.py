@@ -6,11 +6,12 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import AspectRatio, NanoBananaModel, Resolution
 from core.utils import format_image_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def nanobanana_generate_image(
     prompt: Annotated[
         str,
@@ -80,7 +81,7 @@ async def nanobanana_generate_image(
     return format_image_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def nanobanana_edit_image(
     prompt: Annotated[
         str,

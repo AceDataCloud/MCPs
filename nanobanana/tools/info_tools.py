@@ -4,10 +4,11 @@ import json
 from typing import get_args
 
 from core.server import mcp
+from core.tool_annotations import READ
 from core.types import NanoBananaModel
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def nanobanana_list_models() -> str:
     """List accepted model identifiers without an API request or image generation.
 

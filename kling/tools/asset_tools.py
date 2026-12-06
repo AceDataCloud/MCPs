@@ -5,6 +5,7 @@ import json
 from core.asset_types import AssetManagementRequest, AssetVideoRequest, VoiceCreationRequest
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 
 
 # Not published until its backend Document is public.
@@ -25,7 +26,7 @@ async def kling_manage_voices(request: AssetManagementRequest | VoiceCreationReq
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_generate_with_assets(request: AssetVideoRequest) -> str:
     """Generate with platform element or voice IDs. Specified V2.6 voices cost 1.68 Credits/second. Ownership is verified by the service."""
     result = await client.generate_video(

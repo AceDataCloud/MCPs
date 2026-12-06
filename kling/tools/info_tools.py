@@ -1,9 +1,10 @@
 """Informational tools for Kling API."""
 
 from core.server import mcp
+from core.tool_annotations import READ
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def kling_list_models() -> str:
     """List all available Kling models for video generation.
 
@@ -33,7 +34,7 @@ Recommended: kling-v2-master for most video content, kling-v2-5-turbo for faster
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def kling_list_actions() -> str:
     """List all available Kling API actions and corresponding tools.
 

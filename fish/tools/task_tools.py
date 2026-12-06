@@ -9,10 +9,11 @@ from pydantic import Field
 from core.client import client
 from core.exceptions import FishAPIError, FishAuthError
 from core.server import mcp
+from core.tool_annotations import READ
 from core.utils import _task_outcome, format_task_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def fish_get_task(
     task_id: Annotated[
         str,
@@ -68,7 +69,7 @@ async def fish_get_task(
         return json.dumps({"error": "Error querying task", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def fish_get_tasks_batch(
     task_ids: Annotated[
         list[str],

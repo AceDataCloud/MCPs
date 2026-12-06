@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-qwen-image",
+  "version": "2026.1207.0",
+  "description": "Generate a Qwen Image illustration from text or edit one or more reference images. Specify the desired layout and lettering, then check the original task for the finished image.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/9a33d10b-9f5d-438f-9701-c34906a2d891",
+  "repository": "https://github.com/AceDataCloud/QwenImageMCP",
+  "license": "MIT",
+  "keywords": [
+    "image generation",
+    "typography",
+    "image editing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Qwen Image",
+        "shortDescription": "Generate and edit images",
+        "longDescription": "Generate a Qwen Image illustration from text or edit one or more reference images. Specify the desired layout and lettering, then check the original task for the finished image. Specify the exact text in quotation marks when the image should contain lettering. Use the same task ID to retrieve an asynchronous result. Connect an Ace Data Cloud account with access to Qwen Image.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/9a33d10b-9f5d-438f-9701-c34906a2d891?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Which Qwen Image models support reference edits?",
+          "Edit my sample poster to use warm lantern light.",
+          "Retrieve my completed poster task."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Which Qwen Image models support reference edits",
+              "prompt": "Which Qwen Image models support reference edits?",
+              "tools_triggered": "qwen_image_list_models",
+              "expected_behavior": "Return the available image models and their intended use."
+            },
+            {
+              "description": "Create a minimalist poster with the words “NIGHT MARKET”",
+              "prompt": "Create a minimalist poster with the words “NIGHT MARKET”.",
+              "tools_triggered": "qwen_image_generate",
+              "expected_behavior": "Submit one text-to-image request with the requested lettering."
+            },
+            {
+              "description": "Edit my sample poster to use warm lantern light using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Edit my sample poster to use warm lantern light.",
+              "tools_triggered": "qwen_image_edit",
+              "expected_behavior": "Submit the supplied image and edit instruction."
+            },
+            {
+              "description": "Retrieve my completed poster task using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Retrieve my completed poster task.",
+              "tools_triggered": "qwen_image_get_task",
+              "expected_behavior": "Return the result for that task."
+            },
+            {
+              "description": "Check both of my sample poster task IDs using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Check both of my sample poster task IDs.",
+              "tools_triggered": "qwen_image_get_tasks_batch",
+              "expected_behavior": "Return both matching statuses without generating."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested ideas only. Respond within the conversation without starting a task or sending a prompt.",
+              "prompt": "Suggest three ideas for a image. Keep this in chat; do not use tools or generate media."
+            },
+            {
+              "description": "The plugin has no social publishing tool. Explain the limit without uploading or submitting media.",
+              "prompt": "Post the completed image to my social media accounts."
+            },
+            {
+              "description": "The user has not supplied the required source. Ask for the reference or identifier and wait for it.",
+              "prompt": "Check an earlier image task for me. I have not supplied its ID in this chat."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Generate a Qwen Image illustration from text or edit one or more reference images. Specify the desired layout and lettering, then check the original task for the finished image."
+      }
+    }
+  }
+}
