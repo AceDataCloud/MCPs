@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import re
+from pathlib import Path
 from unittest.mock import AsyncMock
 
 import httpx
@@ -35,6 +37,18 @@ def discovery_context(monkeypatch):
     monkeypatch.setattr(settings, "tool_profile", "curated")
     yield
     set_request_api_token(None)
+
+
+async def test_vscode_setup_examples_are_discoverable_with_public_access(monkeypatch):
+    monkeypatch.setattr("core.visibility.get_request_subject", AsyncMock(return_value={}))
+    visible = {tool.name for tool in await list_visible_tools()}
+    readme = (Path(__file__).resolve().parents[1] / "vscode" / "README.md").read_text()
+    setup, reference = readme.split("## Tools", 1)
+    first_use = re.findall(r"Call `(acedatacloud_\w+)`", setup)
+    examples = set(re.findall(r"^\| `(acedatacloud_\w+)` \|", reference, re.M))
+    assert first_use == [INFO_TOOL]
+    assert INFO_TOOL in examples
+    assert examples <= visible
 
 
 def test_every_legacy_tool_has_an_explainable_discovery_policy():
