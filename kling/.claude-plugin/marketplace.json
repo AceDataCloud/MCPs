@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-kling",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "Kling for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-kling",
+      "source": "./claude",
+      "description": "Generate Kling videos from text or images and retrieve completed video tasks."
+    }
+  ]
+}

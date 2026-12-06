@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-fish",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "Fish Audio for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-fish-audio",
+      "source": "./claude",
+      "description": "Turn text into speech and work with voices on your Ace account."
+    }
+  ]
+}

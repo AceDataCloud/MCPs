@@ -109,7 +109,9 @@ async def gpt_image_list_models() -> str:
     )
 
 
-def create_server(*, transport_security: TransportSecuritySettings | None = None) -> FastMCP:
+def create_server(
+    *, transport_security: TransportSecuritySettings | None = None, **settings: Any
+) -> FastMCP:
     server = FastMCP(
         "GPT Image",
         icons=[
@@ -124,6 +126,7 @@ def create_server(*, transport_security: TransportSecuritySettings | None = None
             "A pending response is not a finished image."
         ),
         transport_security=transport_security,
+        **settings,
     )
     server.add_tool(
         image_function(image_tools.openai_generate_image),

@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-acemusic",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "ACE Music for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-music",
+      "source": "./claude",
+      "description": "Write a song from a prompt or your own lyrics, extend a recording, or create a cover with ACE Music."
+    }
+  ]
+}

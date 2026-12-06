@@ -1,0 +1,18 @@
+{
+  "name": "ace-grok-video",
+  "displayName": "Grok Video",
+  "version": "2026.1207.0",
+  "description": "Create Grok Imagine videos from text or a reference image and retrieve completed clips.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "support@acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/cbfe0ade-0b4e-4c42-83f4-3e2d5b429545?utm_source=claude&utm_medium=referral&utm_campaign=evergreen",
+  "repository": "https://github.com/AceDataCloud/GrokMCP",
+  "license": "MIT",
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://platform.acedata.cloud/documents/grok-mcp?utm_source=claude&utm_medium=referral&utm_campaign=evergreen",
+  "privacyPolicyUrl": "https://platform.acedata.cloud/privacy",
+  "termsOfServiceUrl": "https://platform.acedata.cloud/terms",
+  "supportUrl": "https://github.com/AceDataCloud/GrokMCP/issues"
+}

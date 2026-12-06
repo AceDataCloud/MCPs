@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-face",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "Face Transform for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-face-transform",
+      "source": "./claude",
+      "description": "Apply face effects or detect facial keypoints in an image you are authorized to process."
+    }
+  ]
+}

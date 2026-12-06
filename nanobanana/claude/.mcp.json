@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "nano-banana": {
+      "type": "http",
+      "url": "https://nanobanana.mcp.acedata.cloud/mcp"
+    }
+  }
+}

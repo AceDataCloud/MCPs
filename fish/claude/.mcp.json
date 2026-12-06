@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fish-audio": {
+      "type": "http",
+      "url": "https://fish.mcp.acedata.cloud/mcp"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-grok",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "Grok Video for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-grok-video",
+      "source": "./claude",
+      "description": "Create Grok Imagine videos from text or a reference image and retrieve completed clips."
+    }
+  ]
+}
