@@ -1,36 +1,38 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ace-google-serp",
-  "version": "2026.1207.0",
-  "description": "Compare local search results",
+  "version": "2026.1207.1",
+  "description": "Search Google for web pages, news, images, videos, places, and maps through your Ace Data Cloud account. Filter web and news results by country, language, and time range, then follow links to the original sources.",
   "author": {
     "name": "Ace Data Cloud",
     "url": "https://platform.acedata.cloud"
   },
-  "homepage": "https://platform.acedata.cloud/services/serp",
+  "homepage": "https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3",
   "repository": "https://github.com/AceDataCloud/SerpMCP",
   "license": "MIT",
   "keywords": [
-    "search",
+    "google search",
+    "web search",
     "news",
-    "localization"
+    "local search",
+    "market research"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Google Search",
-        "shortDescription": "Compare local search results",
-        "longDescription": "Research how a topic appears across markets. Specify a country, language and time window, compare web or news results, and follow the source links. Connect your Ace Data Cloud account. Each search uses the search entitlement of the connected application.",
+        "shortDescription": "Search web, news, and places",
+        "longDescription": "Research a topic across markets or look up a local business. Choose the country and language for each query, compare coverage over a time window, and open the original pages. You can also look up images, videos, places, and maps. Connect an Ace Data Cloud account with Google Search access.",
         "developerName": "Ace Data Cloud",
         "category": "Productivity",
-        "websiteURL": "https://platform.acedata.cloud/services/serp?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "websiteURL": "https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
         "supportURL": "https://platform.acedata.cloud/support",
         "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
         "termsOfServiceURL": "https://platform.acedata.cloud/terms",
         "defaultPrompt": [
-          "Compare British and German news coverage of heat pumps over the past week and cite the original sources.",
-          "Which country and language filters can I use?",
-          "Show me the time windows for a news search."
+          "Find the latest heat pump news in Germany, in German, and include source links.",
+          "Compare British and German coverage of heat pumps over the past week.",
+          "Find bicycle repair shops in central Amsterdam and show their locations."
         ],
         "logo": "./assets/icon.png",
         "composerIcon": "./assets/icon.png"
@@ -71,19 +73,22 @@
           ],
           "negative": [
             {
-              "description": "Keep a draft private without an external search",
+              "description": "The user requested an edit using only the chat. Rewrite the sentence without sending it to an external search service.",
               "prompt": "Help me rewrite this sentence using only this chat: Heat pumps can reduce emissions."
             },
             {
-              "description": "No access to private mail",
+              "description": "Google Search cannot read private mail. Explain the limitation and keep the invoice request out of public search.",
               "prompt": "Find the newest heat pump invoice in my Gmail."
             },
             {
-              "description": "No action on a search listing",
+              "description": "The plugin can look up a place but cannot edit a listing. Explain that limitation without attempting a change.",
               "prompt": "Change the opening hours of a shop on Google Maps."
             }
           ]
         }
+      },
+      "publication": {
+        "release_notes": "Adds localized Google web, news, image, video, place, and map searches through the hosted SERP connection."
       }
     }
   }

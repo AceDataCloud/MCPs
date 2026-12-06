@@ -1,6 +1,6 @@
 # Google Search
 
-Use Google Search in ChatGPT or Codex to compare web and news results by country, language and time window. Ace Data Cloud provides the connection.
+Search Google for web pages, news, images, videos, places, and maps in ChatGPT or Codex. For web and news queries, choose a country, language, and time window and follow the original source links. Ace Data Cloud provides the connection.
 
 ## Connect your account
 
@@ -8,7 +8,8 @@ Once the plugin is published, open **Plugins**, select **Google Search** from **
 
 ## Try a search
 
-- “List the country and language filters available for Germany and the UK.” This looks up supported filters.
+- “Find bicycle repair shops in central Amsterdam and show their locations.”
+- “List the country and language filters available for Germany and the UK.”
 - “Search for heat pumps in Germany, in German. Give me three results with links to the original pages.”
 - “Compare the past week’s heat pump news in the UK and Germany. Use English for the UK and German for Germany. Show which sources appeared in both.”
 

@@ -1,6 +1,6 @@
 # Suno
 
-Use Suno in ChatGPT or Codex to create music from a description or your own lyrics and retrieve the finished tracks. Ace Data Cloud provides the connection.
+Use Suno in ChatGPT or Codex to generate songs or instrumentals from a description or your own lyrics, extend a track, and retrieve finished audio. Ace Data Cloud provides the connection.
 
 ## Connect your account
 
@@ -11,5 +11,7 @@ Once the plugin is published, open **Plugins**, select **Suno** from **Ace Data 
 1. Ask “Which song models can I use?” to explore the options before generating.
 2. Ask “Generate one original instrumental piano piece about sunrise.” Save the task ID returned for the generation.
 3. Ask “Check that same task. When it is ready, show me the tracks and audio links.” If it is still processing, check the same ID again. Starting a new generation creates another task.
+
+To extend a track, provide its audio ID and describe where the new section should start. Use the new task ID to retrieve the extension.
 
 For a song with vocals, provide your lyrics and describe the arrangement you want. You can also ask for the lyric format guide before starting a generation.
