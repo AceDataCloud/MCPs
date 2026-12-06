@@ -14,6 +14,10 @@ A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for Goo
 
 Perform Google searches and get structured results directly from Claude, VS Code, or any MCP-compatible client.
 
+## Google Search for Claude
+
+Install the Google Search plugin from `AceDataCloud/SerpMCP` in Claude Code, or add the hosted MCP URL as a custom connector in Claude chat. Both use OAuth and the same search tools. [Installation and examples](https://github.com/AceDataCloud/SerpMCP/tree/main/claude#google-search)
+
 ## Use in Kiro
 
 [![Add Google Search to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=acedatacloud-serp&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22mcp-serp%3D%3D2026.11.27.0%22%2C%22mcp-serp%22%5D%2C%22env%22%3A%7B%22ACEDATACLOUD_API_TOKEN%22%3A%22%24%7BACEDATACLOUD_API_TOKEN%7D%22%7D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
@@ -397,6 +401,16 @@ mypy core tools
 ```
 
 ### Build & Publish
+
+#### Claude plugin and connector
+
+Edit `serp/claude/` in the MCPs monorepo. When changing files shipped in the plugin, bump `version` in `claude/.claude-plugin/plugin.json` in the same PR. Use the VS Code date format, for example `2026.1206.0` for the first build on December 6 and `2026.1206.1` for the next. On merge, the existing sync copies the plugin into `SerpMCP/claude/`. The marketplace manifest at the mirror root points to that folder. The mirror validates the plugin, tests a clean install, and publishes a verified ZIP as a GitHub Release. [Source](https://github.com/AceDataCloud/MCPs/tree/main/serp) · [Public mirror](https://github.com/AceDataCloud/SerpMCP)
+
+Claude Code users can enable marketplace auto-updates or run `claude plugin marketplace update acedatacloud-serp` followed by `claude plugin update google-search-by-ace-data-cloud@acedatacloud-serp`.
+
+For Anthropic's directory, use the [developer portal](https://claude.ai/directory/manage) from the publishing organization. Check existing submissions first. Submit the **MCP connector** with `https://serp.mcp.acedata.cloud/mcp`, then submit the **Plugin bundle** with repository `AceDataCloud/SerpMCP`, path `claude`, branch `main`, and pair the two listings. Set up the portal's GitHub push webhook to scan mirrored updates. The first version requires review and publication through the portal. Later passing versions can auto-publish if Anthropic enables that setting for the listing. Track official status using the portal receipts for each submission. [Plugin publication](https://claude.com/docs/plugins/submit) · [Connector submission](https://claude.com/docs/connectors/building/submission)
+
+#### Python package
 
 ```bash
 # Install build dependencies

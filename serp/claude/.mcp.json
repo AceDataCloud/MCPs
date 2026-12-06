@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "google-search": {
+      "type": "http",
+      "url": "https://serp.mcp.acedata.cloud/mcp"
+    }
+  }
+}
