@@ -18,11 +18,13 @@ def build(service: Path, output: Path) -> Path:
         raise ValueError("Expected a YYYY.MDD.build plugin version (e.g. 2026.1206.0)")
 
     servers = json.loads((source / "mcp.json").read_bytes())["mcpServers"]
-    (alias, server), = servers.items()
+    ((alias, server),) = servers.items()
     auth = {"type": "oauth", "client": {"mode": "dcr"}, "baseScopes": ["mcp:access"]}
-    if (server["url"] != f"https://{alias}.mcp.acedata.cloud/mcp"
-            or server["type"] != "streamable-http"
-            or server["extensions"] != {"com.openai": {"auth": auth}}):
+    if (
+        server["url"] != f"https://{alias}.mcp.acedata.cloud/mcp"
+        or server["type"] != "streamable-http"
+        or server["extensions"] != {"com.openai": {"auth": auth}}
+    ):
         raise ValueError("Expected one hosted Ace MCP with OAuth dynamic client registration")
 
     interface = manifest["extensions"]["com.openai"]["interface"]
