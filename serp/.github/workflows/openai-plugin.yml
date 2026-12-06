@@ -1,0 +1,26 @@
+name: Release OpenAI plugin
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'openai/**'
+      - 'vscode/icon.png'
+      - 'LICENSE'
+      - '.github/workflows/openai-plugin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: openai-plugin-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: AceDataCloud/MCPs/.github/actions/openai-plugin@main
+        with:
+          publish: 'true'

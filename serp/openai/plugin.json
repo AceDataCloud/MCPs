@@ -1,0 +1,90 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-google-serp",
+  "version": "2026.1206.0",
+  "description": "Compare local search results",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/serp",
+  "repository": "https://github.com/AceDataCloud/SerpMCP",
+  "license": "MIT",
+  "keywords": [
+    "search",
+    "news",
+    "localization"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Google Search",
+        "shortDescription": "Compare local search results",
+        "longDescription": "Research how a topic appears across markets. Specify a country, language and time window, compare web or news results, and follow the source links. Connect your Ace Data Cloud account. Each search uses the search entitlement of the connected application.",
+        "developerName": "Ace Data Cloud",
+        "category": "Productivity",
+        "websiteURL": "https://platform.acedata.cloud/services/serp?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Compare British and German news coverage of heat pumps over the past week and cite the original sources.",
+          "Which country and language filters can I use?",
+          "Show me the time windows for a news search."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Choose a market",
+              "prompt": "Which country codes cover Germany and the UK?",
+              "tools_triggered": "serp_list_countries",
+              "expected_behavior": "Return the supported codes from the reference list without running a search."
+            },
+            {
+              "description": "Choose a language",
+              "prompt": "Which language codes cover German and English?",
+              "tools_triggered": "serp_list_languages",
+              "expected_behavior": "Identify each supported language using the reference list."
+            },
+            {
+              "description": "Choose a time window",
+              "prompt": "What time windows are available for a news query?",
+              "tools_triggered": "serp_list_time_ranges",
+              "expected_behavior": "Describe the supported filters, including the past week."
+            },
+            {
+              "description": "Run a localized web search",
+              "prompt": "Run one search for heat pumps in Germany, in German. Return the top three source links.",
+              "tools_triggered": "serp_google_search",
+              "expected_behavior": "Use the requested market, language and result count. Cite only links returned by that query."
+            },
+            {
+              "description": "Compare markets",
+              "prompt": "Run two news searches on heat pumps in the past week, one in German for Germany and one in English for the UK. Compare sources and link them.",
+              "tools_triggered": "serp_google_news",
+              "expected_behavior": "Query each market in its own language. Group matching and distinct sources and identify empty results explicitly."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Keep a draft private without an external search",
+              "prompt": "Help me rewrite this sentence using only this chat: Heat pumps can reduce emissions."
+            },
+            {
+              "description": "No access to private mail",
+              "prompt": "Find the newest heat pump invoice in my Gmail."
+            },
+            {
+              "description": "No action on a search listing",
+              "prompt": "Change the opening hours of a shop on Google Maps."
+            }
+          ]
+        }
+      }
+    }
+  }
+}

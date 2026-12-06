@@ -1,0 +1,48 @@
+name: OpenAI plugins
+on:
+  pull_request:
+    paths:
+      - '.github/actions/openai-plugin/**'
+      - '.github/workflows/openai-plugins.yml'
+      - 'scripts/verify_openai_plugin_install.py'
+      - 'serp/openai/**'
+      - 'suno/openai/**'
+      - 'serp/.github/workflows/openai-plugin.yml'
+      - 'suno/.github/workflows/openai-plugin.yml'
+      - 'serp/vscode/icon.png'
+      - 'suno/vscode/icon.png'
+      - 'serp/LICENSE'
+      - 'suno/LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [serp, suno]
+    steps:
+      - uses: actions/checkout@v6
+      - id: package
+        uses: ./.github/actions/openai-plugin
+        with:
+          service: ${{ matrix.service }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify installation with Codex
+        env:
+          OUTPUT: ${{ steps.package.outputs.directory }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/codex-cli" @openai/codex@0.172.0
+          PATH="$RUNNER_TEMP/codex-cli/node_modules/.bin:$PATH" \
+            python3 scripts/verify_openai_plugin_install.py "$OUTPUT"/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openai-${{ matrix.service }}
+          path: ${{ steps.package.outputs.directory }}
+          if-no-files-found: error

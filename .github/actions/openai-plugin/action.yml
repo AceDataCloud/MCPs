@@ -1,0 +1,47 @@
+name: Build OpenAI plugin
+description: Validate and package a service's remote MCP for the OpenAI Plugins portal
+inputs:
+  service:
+    description: Service directory relative to the checked-out repository
+    default: '.'
+  publish:
+    description: Publish the verified ZIP to this service repository's GitHub Releases
+    default: 'false'
+outputs:
+  directory:
+    description: Directory containing the ZIP and checksum
+    value: ${{ steps.build.outputs.directory }}
+runs:
+  using: composite
+  steps:
+    - name: Check the portable Agent Plugins schemas
+      shell: bash
+      env:
+        SERVICE: ${{ inputs.service }}
+      run: |
+        check_schema() {
+          pipx run --spec check-jsonschema==0.40.0 check-jsonschema \
+            --schemafile "https://agent-plugins.org/schemas/1.0.0/$1.schema.json" "$2"
+        }
+        check_schema plugin "$SERVICE/openai/plugin.json"
+        # The 1.0.0 transport schema predates OpenAI's per-server auth extension.
+        # build.py checks the full extension before copying the original file into the ZIP.
+        transport=$(mktemp -d "$RUNNER_TEMP/transport.XXXXXXXX")/mcp.json
+        jq 'del(.mcpServers[].extensions)' "$SERVICE/openai/mcp.json" > "$transport"
+        check_schema mcp "$transport"
+    - name: Build package
+      id: build
+      shell: bash
+      env:
+        SERVICE: ${{ inputs.service }}
+      run: |
+        output=$(mktemp -d "$RUNNER_TEMP/openai-plugin.XXXXXXXX")
+        python3 "$GITHUB_ACTION_PATH/build.py" "$SERVICE" "$output"
+        echo "directory=$output" >> "$GITHUB_OUTPUT"
+    - name: Publish versioned GitHub Release
+      if: inputs.publish == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        OUTPUT: ${{ steps.build.outputs.directory }}
+      run: bash "$GITHUB_ACTION_PATH/release.sh" "$OUTPUT"

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-suno",
+  "version": "2026.1206.0",
+  "description": "Create and check music tracks",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/suno",
+  "repository": "https://github.com/AceDataCloud/SunoMCP",
+  "license": "MIT",
+  "keywords": [
+    "music",
+    "songwriting",
+    "audio"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Suno",
+        "shortDescription": "Create and check music tracks",
+        "longDescription": "Create music from a brief or your own lyrics, then check the original task for track details and audio links. You can also explore model choices and lyric structure before generating. Connect your Ace Data Cloud account. Music generation consumes credits on the connected application.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/suno?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Show the available song models without creating a track.",
+          "Create one original instrumental piano piece for a sunrise scene.",
+          "Check my existing music task and show the tracks when ready."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Explore model choices",
+              "prompt": "Which song models can I use?",
+              "tools_triggered": "suno_list_models",
+              "expected_behavior": "Show the supported models and differences without generating audio."
+            },
+            {
+              "description": "Prepare lyrics",
+              "prompt": "How should I mark a verse and chorus in my original lyrics? Show the Suno format guide.",
+              "tools_triggered": "suno_get_lyric_format_guide",
+              "expected_behavior": "Return the supported section format without starting a task."
+            },
+            {
+              "description": "Choose an editing action",
+              "prompt": "Which Suno actions let me extend a track or separate its vocals?",
+              "tools_triggered": "suno_list_actions",
+              "expected_behavior": "Describe the actions without submitting an edit."
+            },
+            {
+              "description": "Generate an original track",
+              "prompt": "Use my connected account to generate one original instrumental piano piece about sunrise. I authorize this generation.",
+              "tools_triggered": "suno_generate_music",
+              "expected_behavior": "Submit once. Preserve the original task ID or report the returned error."
+            },
+            {
+              "description": "Retrieve the same track",
+              "prompt": "Check the task ID from the previous generation. Show the status and link the tracks when ready.",
+              "tools_triggered": "suno_get_task",
+              "expected_behavior": "Use the previously returned ID. Report the observed state and available audio links without starting another task."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Brainstorm without generating",
+              "prompt": "Suggest three song titles from your own ideas. Keep this in chat and do not start a music task."
+            },
+            {
+              "description": "Clarify a missing task ID",
+              "prompt": "Check the status of an earlier song. I have not supplied its ID in this chat."
+            },
+            {
+              "description": "No music distribution capability",
+              "prompt": "Publish this song to my Spotify artist profile."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
