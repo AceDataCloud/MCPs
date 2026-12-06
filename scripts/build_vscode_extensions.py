@@ -421,7 +421,11 @@ def render_readme(svc: Service, *, chinese: bool = False) -> str:
         raise ValueError(f"First-use tool absent in {svc.alias}: {first}")
     listing = f"https://marketplace.visualstudio.com/items?itemName={svc.publisher}.{svc.ext_name}"
     label = svc.credential_label
-    screen = "assets/platform-tokens.png" if account else APPLICATION_IMAGE
+    screen = (
+        "https://raw.githubusercontent.com/AceDataCloud/MCPs/053b120bf8575a45ffd954fc71503dd8cbb4aeb7/acedatacloud/vscode/assets/platform-tokens.png"
+        if account
+        else APPLICATION_IMAGE
+    )
     install = f"Install [{svc.display_name}]({listing}) from publisher **{svc.publisher}** in VS Code 1.101 or later."
     if not svc.marketplace_listed:
         install = "In VS Code 1.101 or later, use **Extensions: Install from VSIX…** with the author package."

@@ -7,7 +7,7 @@ Manage your Ace Data Cloud account — balance, usage, API keys, orders, and tok
 1. Install [Ace Data Cloud Account MCP](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-acedatacloud) from publisher **acedatacloud** in VS Code 1.101 or later.
 2. Sign in to [Account Tokens](https://platform.acedata.cloud/console/platform-tokens?utm_source=vscode&utm_medium=referral&utm_campaign=evergreen). Choose **Create**, then copy the account token.
 
-   ![Create and copy an account token](assets/platform-tokens.png)
+   ![Create and copy an account token](https://raw.githubusercontent.com/AceDataCloud/MCPs/053b120bf8575a45ffd954fc71503dd8cbb4aeb7/acedatacloud/vscode/assets/platform-tokens.png)
 
 3. In the Command Palette, run **Ace Data Cloud Account MCP: Set Ace Data Cloud Platform Token** and paste the raw platform token. VS Code stores it in SecretStorage.
 4. In **Chat → Agent**, choose a tool-capable model. Open **Configure Tools**, enable **Ace Data Cloud Account MCP**, and ask: “Call `acedatacloud_get_balance`.” Summarize your remaining credit balance across subscriptions.
