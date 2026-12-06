@@ -209,7 +209,7 @@ snapshot using PlatformBackend's `scripts/export_marketing_contract.py --consume
 mcps --target /path/to/MCPs`. Service destinations stay in the existing MCP catalog.
 A new service needs no AuthBackend, frontend or global-contract edit.
 
-Tags use source `github`, `pypi`, `vscode_marketplace` or `jetbrains_marketplace`,
+Tags use source `github`, `pypi`, `vscode` or `jetbrains_marketplace`,
 medium `referral`, campaign `evergreen`, and content
 `<service>_mcp_<readme|package|vscode|jetbrains>_<placement>`. A marketplace README
 identifies its distribution artifact; UTM labels are not verified HTTP referrers.
