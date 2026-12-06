@@ -1,6 +1,6 @@
 {
   "name": "mcp-happyhorse",
-  "displayName": "HappyHorse",
+  "displayName": "HappyHorse MCP",
   "description": "HappyHorse video generation by Ace Data Cloud — text, image, references, editing and task results in VS Code Chat.",
   "version": "0.3.0",
   "publisher": "acedatacloud",
@@ -43,18 +43,18 @@
     "mcpServerDefinitionProviders": [
       {
         "id": "acedatacloud.happyhorse",
-        "label": "HappyHorse"
+        "label": "HappyHorse MCP"
       }
     ],
     "commands": [
       {
         "command": "acedatacloud.happyhorse.setApiToken",
-        "title": "HappyHorse: Set Ace Data Cloud API Key",
+        "title": "HappyHorse MCP: Set Ace Data Cloud API Key",
         "category": "MCP"
       },
       {
         "command": "acedatacloud.happyhorse.clearApiToken",
-        "title": "HappyHorse: Clear Ace Data Cloud API Key",
+        "title": "HappyHorse MCP: Clear Ace Data Cloud API Key",
         "category": "MCP"
       }
     ]

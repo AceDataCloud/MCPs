@@ -227,7 +227,7 @@ def outputs():
         )
         yield project_path, project
         for directory, channel in (
-            ("vscode", "vscode_marketplace"),
+            ("vscode", "vscode"),
             ("jetbrains", "jetbrains_marketplace"),
         ):
             path = ROOT / alias / directory / "README.md"
@@ -268,7 +268,7 @@ def outputs():
             render(
                 path.read_text(),
                 "vscode-bundle",
-                "vscode_marketplace",
+                "vscode",
                 rules,
                 bundle_catalog,
             ),

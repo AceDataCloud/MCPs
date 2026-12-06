@@ -7,7 +7,7 @@ on:
         description: Service card to publish from MCPs main
         type: choice
         required: true
-        options: [all, suno, seedance, happyhorse, gpt-image, nanobanana]
+        options: [all, acemusic, suno, seedance, happyhorse, gpt-image, nanobanana]
       confirm_marketplace_requirements:
         description: Confirm the selected service listing meets brand and Marketplace submission requirements
         type: boolean
@@ -71,6 +71,9 @@ jobs:
         env:
           SERVICE: ${{ matrix.service }}
         run: node scripts/publish-service-extensions.js verify-mirror "$SERVICE" "$GITHUB_WORKSPACE/service-source" "$GITHUB_WORKSPACE/service-mirror"
+      - name: Materialize the pinned ACE Music icon after checking the mirror
+        if: matrix.service == 'acemusic'
+        run: python3 service-source/acemusic/scripts/fetch_brand_assets.py --target vscode
       - name: Prepare trusted service package version
         id: prepare
         env:

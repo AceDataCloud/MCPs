@@ -30,7 +30,7 @@ class MarketingReadmeTest(unittest.TestCase):
             for source, file in [
                 ("github", "README.md"),
                 ("pypi", "README.pypi.md"),
-                ("vscode_marketplace", "vscode/README.md"),
+                ("vscode", "vscode/README.md"),
                 ("jetbrains_marketplace", "jetbrains/README.md"),
             ]:
                 path = ROOT / alias / file
@@ -203,13 +203,13 @@ class CredentialGuideTest(unittest.TestCase):
         from scripts.token_onboarding import refresh_token_guide
 
         marked = "<!-- BEGIN TOKEN ONBOARDING -->stale<!-- END TOKEN ONBOARDING -->"
-        account = render(marked, "acedatacloud", "vscode_marketplace")
+        account = render(marked, "acedatacloud", "vscode")
         service = render(marked, "suno", "pypi")
-        self.assertIn("/console/platform-tokens?utm_source=vscode_marketplace", account)
+        self.assertIn("/console/platform-tokens?utm_source=vscode", account)
         self.assertNotIn("/console/applications", account)
         self.assertIn("/console/applications?utm_source=pypi", service)
         self.assertIn("General application", service)
-        self.assertEqual(render(account, "acedatacloud", "vscode_marketplace"), account)
+        self.assertEqual(render(account, "acedatacloud", "vscode"), account)
         self.assertEqual(
             refresh_token_guide("no managed block", "suno"), "no managed block"
         )
@@ -237,7 +237,7 @@ class CredentialGuideTest(unittest.TestCase):
                 r"\]\((https://platform\.acedata\.cloud[^)]+)\)", text
             ):
                 query = parse_qs(urlsplit(url).query)
-                self.assertEqual(query["utm_source"], ["vscode_marketplace"])
+                self.assertEqual(query["utm_source"], ["vscode"])
                 self.assertEqual(set(query), {"utm_source", "utm_medium", "utm_campaign"})
 
 

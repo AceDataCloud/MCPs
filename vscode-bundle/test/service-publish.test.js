@@ -6,8 +6,8 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { SERVICES, selectServices, serviceMatrix, nextVersion, gallery, prepare, verifyMirror, verify } = require('../scripts/publish-service-extensions');
 
-test('publisher only accepts five fixed independent packages', () => {
-  assert.equal(selectServices('all').length, 5);
+test('publisher only accepts the supported independent packages', () => {
+  assert.equal(selectServices('all').length, 6);
   assert.equal(SERVICES['gpt-image'].directory, 'openai/vscode');
   assert.equal(SERVICES.happyhorse.extension, 'mcp-happyhorse');
   assert.deepEqual(serviceMatrix('gpt-image'), [{ service: 'gpt-image', mirror: 'AceDataCloud/OpenAIMCP' }]);

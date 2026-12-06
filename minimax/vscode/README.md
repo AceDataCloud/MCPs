@@ -1,53 +1,58 @@
-# MiniMax H3 MCP for VS Code
+# MiniMax H3 MCP
 
-Connect VS Code MCP clients to MiniMax H3 video generation through AceDataCloud.
-
-[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-blue?logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-minimax)
-
-## Capabilities
-
-- text-to-video
-- one to nine reference images
-- one to three audio references with required images
-- 4–15 second output in 768P or 2K, with 16:9 or 9:16
-- asynchronous task retrieval
+Generate MiniMax H3 videos and retrieve video tasks.
 
 ## Setup
 
-1. Install the extension.
-2. Run **MiniMax MCP: Set Ace Data Cloud API Key**.
-3. **Select a model with tool calling in VS Code Chat.** You can use your existing model, or install [Ace Data Cloud Chat Models](https://marketplace.visualstudio.com/items?itemName=acedatacloud.chat-models). For the Ace model, first follow its [setup guide](https://github.com/AceDataCloud/VSCodeModelProvider#4-show-the-model-in-chat), open **Chat: Manage Language Models**, make the model visible, and select it in Chat. BYOK Chat does not require GitHub sign-in or a Copilot plan; organization policies still apply.
-4. **Enable this server's tools.** Open **Chat → Agent → Configure Tools** and select only the tools you need under **MiniMax MCP**. If the list is empty, choose **Update Tools**. The extension prompts for the API key on first use and saves it in VS Code's `SecretStorage`. Disable another copy of the same server from the Ace MCP bundle or manual `mcp.json` to avoid duplicate tools.
-5. **Verify one result.** Check the Tool Reference below and current pricing before running a request. If you already have a task ID, enable its task-query tool and query that same ID first. An accepted generation is not a completed result: poll the original task until it reaches a successful terminal state, open the returned media, and match the task ID in [Usage](https://platform.acedata.cloud/console/usage?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen). Do not resubmit generation to poll. Model Chat and background utility calls can add separate charges to the service request.
+1. Install [MiniMax H3 MCP](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-minimax) from publisher **acedatacloud** in VS Code 1.101 or later.
+2. Open [Applications](https://platform.acedata.cloud/console/applications?utm_source=vscode&utm_medium=referral&utm_campaign=evergreen) and sign in. On **General application**, choose **Create API Key** if you have no key, then use **① Copy**. For a separate key, select **② Manage Keys → Create**.
 
-The extension connects to `https://minimax.mcp.acedata.cloud/mcp`. Get an application API key using the instructions below.
+   ![Copy the masked application key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-### Get your API key
+3. In the Command Palette, run **MiniMax H3 MCP: Set Ace Data Cloud API Key** and paste the raw api key. VS Code stores it in SecretStorage.
+4. In **Chat → Agent**, choose a tool-capable model. Open **Configure Tools**, enable **MiniMax H3 MCP**, and ask: “Call `minimax_list_models`.” Describe the MiniMax H3 model and supported input modes.
 
-<!-- BEGIN TOKEN ONBOARDING -->
-1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Find **General application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the General application card, or open **Keys / Manage Keys** to copy an existing key. Paste only the raw token into the client's API Key / API Token field or environment variable, without quotation marks, spaces, or `Bearer `. Only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+Check pricing before generating. If a request returns a task ID, keep it and query that same task for the result.
 
-![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
-
-Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays. Task lookup does not grant permission to submit a generation. Never put the key in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance.
-
-**Optional — separate integration key:** After setup, use **Keys / Manage Keys → Create** if you need an independently revocable key. Review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**, then copy the new token from the key list. See the [detailed credential guide](https://platform.acedata.cloud/documents/platform-credential-create?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen).
-<!-- END TOKEN ONBOARDING -->
+[Documentation](https://platform.acedata.cloud/documents/minimax-mcp?utm_source=vscode&utm_medium=referral&utm_campaign=evergreen)
 
 ## Tools
 
-- `minimax_generate_video_from_text`
-- `minimax_generate_video_from_images`
-- `minimax_generate_video_from_audio`
-- `minimax_get_task`
-- `minimax_get_tasks_batch`
-- `minimax_list_models`
-- `minimax_list_actions`
+| Tool | Purpose |
+|---|---|
+| `minimax_delete_task` | Delete a MiniMax video generation task. |
+| `minimax_generate_video` | Generate a video from the full MiniMax content schema. |
+| `minimax_generate_video_from_audio` | Generate a MiniMax H3 video guided by audio and reference images. |
+| `minimax_generate_video_from_images` | Generate from one first-frame image or multiple reference images. |
+| `minimax_generate_video_from_text` | Generate a MiniMax H3 video from a text prompt. |
+| `minimax_get_task` | Query the status and result of a video generation task. |
+| `minimax_get_tasks_batch` | Query multiple video generation tasks at once. |
+| `minimax_list_actions` | List MiniMax H3 generation and task tools. |
+| `minimax_list_models` | Describe the MiniMax H3 model and supported input modes. |
+| `minimax_list_tasks` | List video generation tasks, optionally filtered by creation timestamp. |
 
-Public pricing is $0.057143/s for 768P and $0.091429/s for 2K. Failed tasks are not charged.
+### Alternative: manual `mcp.json`
 
-## Documentation
+Use **MCP: Open User Configuration** or a workspace's `.vscode/mcp.json` instead of enabling the same server twice.
 
-[Documentation](https://platform.acedata.cloud/documents/minimax-mcp?utm_source=vscode_marketplace&utm_medium=referral&utm_campaign=evergreen)
+```json
+{
+  "servers": {
+    "minimax": {
+      "type": "http",
+      "url": "https://minimax.mcp.acedata.cloud/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:acedatacloud_api_token}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "acedatacloud_api_token",
+      "description": "Ace Data Cloud API Key",
+      "password": true
+    }
+  ]
+}
+```

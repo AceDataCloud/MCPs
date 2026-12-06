@@ -303,7 +303,7 @@
       "type": "document",
       "alias": "nano-banana-mcp",
       "vscode_bundle": {
-        "label": "NanoBanana",
+        "label": "Nano Banana",
         "default": true
       },
       "registry": {
