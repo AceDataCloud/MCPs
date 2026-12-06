@@ -1,28 +1,32 @@
-# MiniMax H3 MCP — JetBrains Plugin
+# Minimax MCP
 
-Configure MiniMax H3 multimodal video generation for JetBrains AI Assistant through MCP.
+[中文上手](README.zh-CN.md)
 
-## Capabilities
+Generate MiniMax H3 videos from text, one to nine reference images, or audio with reference images. Published by Ace Data Cloud.
 
-- text-to-video
-- one to nine reference images
-- one to three audio references with required images
-- asynchronous task tracking
+## Install
 
-## Setup
+Search for **Minimax MCP** under **Settings → Plugins → Marketplace** and check the publisher, Ace Data Cloud. [Marketplace lookup](https://plugins.jetbrains.com/plugin/33394). If your IDE offers no compatible release, use the gear menu’s **Install Plugin from Disk** with a trusted ZIP for this plugin.
 
-1. Install the plugin.
-2. Open **Settings → Tools → MiniMax MCP**.
-3. Enter your AceDataCloud API token.
-4. Copy the STDIO or hosted HTTP configuration into AI Assistant MCP settings.
+## Connect AI Assistant over HTTP
 
-Hosted endpoint: `https://minimax.mcp.acedata.cloud/mcp`
+1. Open **Settings → Tools → Minimax MCP**. Sign in to [Applications](https://platform.acedata.cloud/console/applications?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) and copy an application key with access to this service from **General application**. Create a key if the card has none.
+2. Paste the raw value in **API Token**, click **Apply** to save it, then click **Copy HTTP Config**. The copied configuration contains your credential. Keep it in your personal IDE settings.
+3. Open **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, click **Add**, select **HTTP**, paste the configuration and save. Check that the server connects, then call the tool below in AI Assistant chat.
 
-Local command: `uvx mcp-minimax`
+## First use in chat
 
-Get a token at https://platform.acedata.cloud/console/applications.?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen
+First ask AI Assistant to call `minimax_list_models` to confirm the server responds without starting a billable operation.
 
-### Get your API key
+After checking service access and current pricing, submit once. Ask AI Assistant to call `minimax_generate_video_from_text` with `{"prompt": "A sailboat crossing calm water at sunrise"}`. Open the finished video.
+
+If the response contains only a `task_id` or is pending, save it and call `minimax_get_task` with that value in `task_id`. On timeout, query the original ID again. Open the final output on success and keep the error and ID on failure.
+
+### Local STDIO connection
+
+For a local server, install [uv](https://docs.astral.sh/uv/) and make `uvx` available to the IDE. After saving the credential, click **Copy STDIO Config**. In AI Assistant’s **Add** dialog select **STDIO** and paste the configuration to launch `mcp-minimax`. Choose one transport per server.
+
+## Credentials and troubleshooting
 
 <!-- BEGIN TOKEN ONBOARDING -->
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
@@ -36,10 +40,10 @@ Confirm the application's balance can cover your first request; any trial allowa
 **Optional — separate integration key:** After setup, use **Keys / Manage Keys → Create** if you need an independently revocable key. Review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**, then copy the new token from the key list. See the [detailed credential guide](https://platform.acedata.cloud/documents/platform-credential-create?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen).
 <!-- END TOKEN ONBOARDING -->
 
-## Documentation
+If tools are missing, check the server status in AI Assistant and refresh its tools. For a 401, check the credential and its expiry. For a 403, check service permissions. Keep configurations containing credentials out of shared projects and screenshots.
 
-[Documentation](https://platform.acedata.cloud/documents/minimax-mcp?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen)
+[Plugin source](https://github.com/AceDataCloud/MinimaxMCP) · [PyPI](https://pypi.org/project/mcp-minimax/)
 
-## License
+[Service documentation](https://platform.acedata.cloud/documents/minimax-mcp?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) · [Server tools and configuration](../README.md) · [JetBrains MCP](https://www.jetbrains.com/help/ai-assistant/mcp.html#connect-to-an-mcp-server)
 
 MIT

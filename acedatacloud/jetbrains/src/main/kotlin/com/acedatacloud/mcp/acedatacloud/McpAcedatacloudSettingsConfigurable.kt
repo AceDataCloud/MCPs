@@ -109,10 +109,11 @@ class McpAcedatacloudSettingsConfigurable : Configurable {
 
     override fun isModified(): Boolean {
         val settings = McpAcedatacloudSettings.getInstance()
-        return apiToken != settings.state.apiToken
+        return myPanel?.isModified() == true || apiToken != settings.state.apiToken
     }
 
     override fun apply() {
+        myPanel?.apply()
         val settings = McpAcedatacloudSettings.getInstance()
         settings.state.apiToken = apiToken
     }

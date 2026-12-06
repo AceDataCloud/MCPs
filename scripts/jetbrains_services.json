@@ -74,7 +74,8 @@
       "repo": "HappyHorseMCP",
       "pypi": "mcp-happyhorse",
       "listing": null,
-      "docs": "https://platform.acedata.cloud/documents/happyhorse-mcp"
+      "docs": "https://platform.acedata.cloud/documents/happyhorse-mcp",
+      "pending_listing": "https://plugins.jetbrains.com/plugin/36390"
     },
     {
       "alias": "gpt-image",
@@ -114,7 +115,8 @@
       "repo": "AceMusicMCP",
       "pypi": "mcp-acemusic",
       "listing": null,
-      "docs": "https://platform.acedata.cloud/documents/mcp-acemusic"
+      "docs": "https://platform.acedata.cloud/documents/mcp-acemusic",
+      "pending_listing": "https://plugins.jetbrains.com/plugin/36203"
     },
     {
       "alias": "qwen-image",

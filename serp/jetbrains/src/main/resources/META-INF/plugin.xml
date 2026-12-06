@@ -4,41 +4,14 @@
     <vendor email="dev@acedata.cloud" url="https://acedata.cloud">Ace Data Cloud</vendor>
 
     <description><![CDATA[
-<p><b>Google Search</b> with <a href="https://google.com">Google SERP</a> via
-<a href="https://modelcontextprotocol.io">Model Context Protocol (MCP)</a>.</p>
-
-<p>This plugin helps you set up the MCP Google SERP server with JetBrains AI Assistant.
-Once configured, AI Assistant can web, images, news, videos, maps and more
-— all powered by <a href="https://platform.acedata.cloud?utm_source=jetbrains_marketplace&amp;utm_medium=referral&amp;utm_campaign=evergreen">Ace Data Cloud</a>.</p>
-
-<h3>Features</h3>
-<ul>
-    <li><b>11 AI Tools</b> — Web, Images, News, Videos, Maps and more</li>
-    <li><b>Easy Setup</b> — One-click copy MCP configuration for AI Assistant</li>
-    <li><b>Dual Mode</b> — STDIO (local) and HTTP (remote) server support</li>
-    <li><b>Token Management</b> — Store API token securely in IDE settings</li>
-</ul>
-
-<h3>Available Tools</h3>
-<ul>
-    <li><b>Web Search</b> — Google web search results</li>
-    <li><b>Image Search</b> — Find images across the web</li>
-    <li><b>News Search</b> — Latest news articles</li>
-    <li><b>Video Search</b> — Find videos</li>
-    <li><b>Maps Search</b> — Local places and maps</li>
-    <li><b>Shopping</b> — Product search results</li>
-</ul>
-
-<h3>Quick Start</h3>
+<p>Search Google for web pages, images, news, videos and places.</p>
 <ol>
-    <li>Install this plugin</li>
-    <li>Open <b>Settings → Tools → Serp MCP</b></li>
-    <li>Enter your <a href="https://platform.acedata.cloud?utm_source=jetbrains_marketplace&amp;utm_medium=referral&amp;utm_campaign=evergreen">Ace Data Cloud</a> API token</li>
-    <li>Click <b>Copy Config</b> and paste into <b>Settings → Tools → AI Assistant → MCP</b></li>
+<li>Open <b>Settings → Tools → Serp MCP</b>. Sign in to <a href="https://platform.acedata.cloud/console/applications?utm_source=jetbrains_marketplace&amp;utm_medium=referral&amp;utm_campaign=evergreen">Applications</a> and copy an application key with access to this service from <b>General application</b>. Create a key if the card has none.</li>
+<li>Paste the raw value in <b>API Token</b>, click <b>Apply</b> to save it, then click <b>Copy HTTP Config</b>. The copied configuration contains your credential. Keep it in your personal IDE settings.</li>
+<li>Open <b>Settings → Tools → AI Assistant → Model Context Protocol (MCP)</b>, click <b>Add</b>, select <b>HTTP</b>, paste the configuration and save. Check that the server connects, then call the tool below in AI Assistant chat.</li>
 </ol>
-
-<p>Requires <a href="https://github.com/astral-sh/uv">uv</a> (Python package runner) for STDIO mode,
-or use HTTP mode for zero-install remote access.</p>
+<p>First ask AI Assistant to call <code>serp_list_countries</code> to confirm the server responds without starting a billable operation.</p><p>After checking service access and current pricing, submit once. Ask AI Assistant to call <code>serp_google_search</code> with <code>{&quot;query&quot;: &quot;site:jetbrains.com AI Assistant MCP&quot;}</code>. Show the first result’s title and link.</p>
+<p>Published by Ace Data Cloud. <a href="https://platform.acedata.cloud/documents/serp-mcp?utm_source=jetbrains_marketplace&amp;utm_medium=referral&amp;utm_campaign=evergreen">Service documentation</a></p>
 <!-- BEGIN TOKEN ONBOARDING -->
 <h3>Get your Ace Data Cloud API key</h3>
 <ol><li>Open <a href="https://platform.acedata.cloud/console/applications?utm_source=jetbrains_marketplace&amp;utm_medium=referral&amp;utm_campaign=evergreen">Ace Data Cloud → Applications</a>. Sign in, or register an account first.</li><li>Find <b>General application</b>. A general key can use the services available to your account; a dedicated application&#x27;s key is limited to its service. Check the required service/model access and <a href="https://platform.acedata.cloud/models?utm_source=jetbrains_marketplace&amp;utm_medium=referral&amp;utm_campaign=evergreen">current pricing</a>.</li><li>Copy the <b>API Key</b> from the General application card, or open <b>Keys / Manage Keys</b> to copy an existing key. Paste only the raw token into the client&#x27;s API Key / API Token field or environment variable, without quotation marks, spaces, or <code>Bearer </code>. Only a manually configured HTTP <code>Authorization</code> header needs the <code>Bearer </code> prefix. A <code>platform-...</code> account-management token cannot replace a generation API key.</li></ol>
