@@ -97,7 +97,7 @@ Each [LangBot Space listing](langbot/) has a Markdown file named after its exist
 
 ## Publishing
 
-[AceDataCloud MCP](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-acedatacloud) connects VS Code to the Ace Data Cloud management platform for accounts, applications and orders. Its source is in `acedatacloud/vscode/`. Install an individual service extension for media generation or search.
+[Ace Data Cloud Platform MCP](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-acedatacloud) connects VS Code to the Ace Data Cloud management platform for accounts, applications and orders. Its source is in `acedatacloud/vscode/`. Install an individual service extension for media generation or search.
 
 The [independent VS Code publisher](.github/workflows/publish-service-extensions.yml) builds selected service cards from this repository and checks their synchronized mirrors before uploading. The former [AceDataCloud Toolbox MCP](https://github.com/AceDataCloud/VSCodeMCP) is retired.
 
