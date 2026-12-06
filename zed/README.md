@@ -23,7 +23,7 @@ Choose the services you need for your project. For example, use Google Search to
 | <img src="https://cdn.acedata.cloud/acemusic-icon-52deddfc87b9.png" width="28" alt=""> | ACE Music | `ace-music` | Generate music and retrieve existing audio tasks. |
 | <img src="https://cdn.acedata.cloud/l3ffw7.jpg" width="28" alt=""> | Suno | `ace-suno` | Generate, extend or cover songs and look up prior tasks. |
 | <img src="https://cdn.acedata.cloud/id0mz5.jpg" width="28" alt=""> | Producer | `ace-producer` | Generate music, extend tracks or make a cover. |
-| <img src="https://raw.githubusercontent.com/AceDataCloud/FishAudioDify/main/_assets/icon.png" width="28" alt=""> | Fish Audio | `ace-fish` | Generate speech with Fish Audio and retrieve audio tasks. |
+| <img src="https://cdn.acedata.cloud/e40fccc727.png" width="28" alt=""> | Fish Audio | `ace-fish` | Generate speech with Fish Audio and retrieve audio tasks. |
 
 ### Images and 3D
 
@@ -45,7 +45,7 @@ Choose the services you need for your project. For example, use Google Search to
 | <img src="https://cdn.acedata.cloud/qpbbbb.jpg" width="28" alt=""> | Kling | `ace-kling` | Generate videos with assets, motion control or lip sync. |
 | <img src="https://cdn.acedata.cloud/8nxyy9.jpg" width="28" alt=""> | Veo | `ace-veo` | Generate a video from text or an image and retrieve higher-resolution output. |
 | <img src="https://cdn.acedata.cloud/0qg4gp.png" width="28" alt=""> | Hailuo | `ace-hailuo` | Generate a video from text or an image with Hailuo. |
-| <img src="https://cdn.acedata.cloud/2841e8c719.png" width="28" alt=""> | HappyHorse | `ace-happyhorse` | Generate a video from references or edit an existing video. |
+| <img src="https://img.alicdn.com/imgextra/i1/O1CN01HtmeRD1ubFJYSMwQf_!!6000000006055-2-tps-160-160.png" width="28" alt=""> | HappyHorse | `ace-happyhorse` | Generate a video from references or edit an existing video. |
 | <img src="https://cdn.acedata.cloud/ahjfwi.png" width="28" alt=""> | Luma | `ace-luma` | Generate or extend video with Luma. |
 | <img src="https://cdn.acedata.cloud/2440b75bb8.png" width="28" alt=""> | MiniMax | `ace-minimax` | Generate video from text, an image or supported audio inputs. |
 | <img src="https://cdn.acedata.cloud/a033884259.png" width="28" alt=""> | Wan | `ace-wan` | Generate video from text or reference media. |

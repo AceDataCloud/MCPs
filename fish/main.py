@@ -151,7 +151,7 @@ Environment Variables:
 
             async def favicon(_request: Request) -> RedirectResponse:
                 return RedirectResponse(
-                    "https://raw.githubusercontent.com/AceDataCloud/FishAudioDify/main/_assets/icon.png",
+                    "https://cdn.acedata.cloud/e40fccc727.png",
                     status_code=301,
                 )
 

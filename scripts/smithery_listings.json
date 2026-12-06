@@ -99,7 +99,7 @@
       "generation_tool": "happyhorse_generate_video",
       "first_prompt": "List the HappyHorse models available through this integration. Do not generate a video.",
       "first_prompt_zh": "列出本集成可用的 HappyHorse 模型，不生成视频。",
-      "icon_url": "https://cdn.acedata.cloud/2841e8c719.png"
+      "icon_url": "https://img.alicdn.com/imgextra/i1/O1CN01HtmeRD1ubFJYSMwQf_!!6000000006055-2-tps-160-160.png"
     },
     {
       "alias": "openai",
