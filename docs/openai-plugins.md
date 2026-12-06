@@ -9,18 +9,17 @@ Both packages connect one hosted MCP using Ace Data Cloud OAuth. After public ap
 
 ## Build and preview
 
-From the monorepo root, run the following for either service. Codex CLI 0.172.0 is used in CI. The verifier installs the extracted ZIP in a temporary local marketplace and checks the installed files and enabled state.
+Run these commands from a standalone service checkout, or from `serp/` or `suno/` in the monorepo. CI uses Codex CLI 0.172.0. The verifier installs the extracted ZIP in a temporary local marketplace and checks the installed files and enabled state.
 
 ```sh
-service=serp
 out=$(mktemp -d)
-python3 .github/actions/openai-plugin/build.py "$service" "$out"
-python3 scripts/verify_openai_plugin_install.py "$out"/*.zip
+python3 openai/ci/build.py . "$out"
+python3 openai/ci/verify_install.py "$out"/*.zip
 ```
 
-Edit the files in `<service>/openai/` in this repository. The build copies the service's existing product artwork from `vscode/icon.png` into the ZIP and includes the license. The packages contain the remote connection and listing metadata. Both use the tools maintained by their existing service. They need no bundled Skill, local executable, directory catalog or personal API key.
+Edit the files in `<service>/openai/` in this repository. The build copies the service's existing product artwork from `vscode/icon.png` into the ZIP and includes the service-specific user guide and license. The packages contain the remote connection and listing metadata. Both use the tools maintained by their existing service. They need no bundled Skill, local executable, directory catalog or personal API key.
 
-The PR workflow attaches a ZIP and SHA-256 checksum for each service. After sync to the service repository, changes to the package or artwork trigger its GitHub Release. Increment the manifest version when changing the ZIP contents, using `YYYY.MDD.build` (for example `2026.1206.1`). Published tags are immutable. A rerun checks existing bytes and resumes interrupted draft uploads. Run the child repository's **Release OpenAI plugin** workflow on `main` to retry. The previous release ZIP remains available.
+The monorepo PR exports each service subtree into an empty workspace and runs its local build and install checks as a preview. Merging a service change syncs its entire directory, including its release workflow and helpers, to the mapped repository. On that repository’s main branch, its own workflow builds, validates and installs the package from its checkout, then uploads the ZIP and checksum to its own GitHub Release. Increment the manifest version when changing the ZIP contents, using `YYYY.MDD.build` (for example `2026.1206.1`). Published tags are immutable. A rerun checks existing bytes and resumes interrupted draft uploads. Run the child repository's **Release Google Search for OpenAI** or **Release Suno for OpenAI** workflow on `main` to retry. The previous release ZIP remains available.
 
 ## Submit each package to OpenAI
 

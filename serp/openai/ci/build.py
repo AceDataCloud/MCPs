@@ -31,6 +31,7 @@ def build(service: Path, output: Path) -> Path:
     files = {
         "plugin.json": source / "plugin.json",
         "mcp.json": source / "mcp.json",
+        "README.md": source / "README.md",
         "assets/icon.png": service / "vscode/icon.png",
         "LICENSE": service / "LICENSE",
     }

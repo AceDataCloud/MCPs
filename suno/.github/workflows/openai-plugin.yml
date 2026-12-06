@@ -1,4 +1,4 @@
-name: Release OpenAI plugin
+name: Release Suno for OpenAI
 on:
   push:
     branches: [main]
@@ -17,10 +17,14 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'AceDataCloud/SunoMCP' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: AceDataCloud/MCPs/.github/actions/openai-plugin@main
-        with:
-          publish: 'true'
+      - id: package
+        uses: ./openai/ci
+      - name: Publish the verified ZIP to this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTPUT: ${{ steps.package.outputs.directory }}
+        run: bash openai/ci/release.sh "$OUTPUT"

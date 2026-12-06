@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ace-google-serp",
-  "version": "2026.1206.0",
+  "version": "2026.1207.0",
   "description": "Compare local search results",
   "author": {
     "name": "Ace Data Cloud",
