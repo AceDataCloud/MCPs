@@ -91,6 +91,22 @@ For developers installing from our own Claude Code marketplaces, use the corresp
 | --- | --- | --- |
 | [Google Search](serp/claude/README.md) | `/plugin marketplace add AceDataCloud/SerpMCP` | `/plugin install ace-google-serp@acedatacloud-serp` |
 | [Suno](suno/claude/README.md) | `/plugin marketplace add AceDataCloud/SunoMCP` | `/plugin install ace-suno@acedatacloud-suno` |
+| [ACE Music](acemusic/claude/README.md) | `/plugin marketplace add AceDataCloud/AceMusicMCP` | `/plugin install ace-music@acedatacloud-acemusic` |
+| [Fish Audio](fish/claude/README.md) | `/plugin marketplace add AceDataCloud/FishMCP` | `/plugin install ace-fish-audio@acedatacloud-fish` |
+| [GPT Image](openai/claude/README.md) | `/plugin marketplace add AceDataCloud/OpenAIMCP` | `/plugin install ace-gpt-image@acedatacloud-openai` |
+| [Nano Banana](nanobanana/claude/README.md) | `/plugin marketplace add AceDataCloud/NanoBananaMCP` | `/plugin install ace-nano-banana@acedatacloud-nanobanana` |
+| [Midjourney](midjourney/claude/README.md) | `/plugin marketplace add AceDataCloud/MidjourneyMCP` | `/plugin install ace-midjourney@acedatacloud-midjourney` |
+| [Seedream](seedream/claude/README.md) | `/plugin marketplace add AceDataCloud/SeedreamMCP` | `/plugin install ace-seedream@acedatacloud-seedream` |
+| [Qwen Image](qwen-image/claude/README.md) | `/plugin marketplace add AceDataCloud/QwenImageMCP` | `/plugin install ace-qwen-image@acedatacloud-qwen-image` |
+| [HappyHorse](happyhorse/claude/README.md) | `/plugin marketplace add AceDataCloud/HappyHorseMCP` | `/plugin install ace-happyhorse@acedatacloud-happyhorse` |
+| [Seedance](seedance/claude/README.md) | `/plugin marketplace add AceDataCloud/SeedanceMCP` | `/plugin install ace-seedance@acedatacloud-seedance` |
+| [Wan](wan/claude/README.md) | `/plugin marketplace add AceDataCloud/WanMCP` | `/plugin install ace-wan@acedatacloud-wan` |
+| [Kling](kling/claude/README.md) | `/plugin marketplace add AceDataCloud/KlingMCP` | `/plugin install ace-kling@acedatacloud-kling` |
+| [MiniMax](minimax/claude/README.md) | `/plugin marketplace add AceDataCloud/MinimaxMCP` | `/plugin install ace-minimax@acedatacloud-minimax` |
+| [Veo](veo/claude/README.md) | `/plugin marketplace add AceDataCloud/VeoMCP` | `/plugin install ace-veo@acedatacloud-veo` |
+| [Flux](flux/claude/README.md) | `/plugin marketplace add AceDataCloud/FluxMCP` | `/plugin install ace-flux@acedatacloud-flux` |
+| [Grok Video](grok/claude/README.md) | `/plugin marketplace add AceDataCloud/GrokMCP` | `/plugin install ace-grok-video@acedatacloud-grok` |
+| [Face Transform](face/claude/README.md) | `/plugin marketplace add AceDataCloud/FaceTransformMCP` | `/plugin install ace-face-transform@acedatacloud-face` |
 
 Each plugin loads the service's hosted MCP over OAuth. Edit its files in `<service>/claude/`. Bump the manifest version when changing shipped files, using the VS Code date format (for example, `2026.1206.0` then `2026.1206.1`). The existing sync copies each service directory, including its full release workflow, to its public mirror. On a plugin update, that mirror validates and installs its own plugin, then publishes a verified ZIP to its own GitHub Releases. [Google Search release workflow](serp/.github/workflows/claude-plugin.yml) · [Suno release workflow](suno/.github/workflows/claude-plugin.yml)
 
@@ -98,7 +114,9 @@ Claude Code users can enable marketplace auto-updates or run `claude plugin mark
 
 The repository registered with `marketplace add` needs `.claude-plugin/marketplace.json` at its root. Each service's copy points to its `./claude` plugin folder, which has its own `.claude-plugin/plugin.json` and `.mcp.json`. Users can also connect to the hosted URL directly as a custom connector. [Claude Code marketplace format](https://code.claude.com/docs/en/plugin-marketplaces)
 
-For the Anthropic directory, check existing submissions in the Ace publishing organization, then submit or reuse the MCP connector. Submit the plugin bundle from the service mirror, branch `main`, folder `claude`, using the same MCP URL. Pair the listings in the developer portal and configure its GitHub push webhook for updates. The first version requires review. Later versions follow the listing's publishing settings. [Developer portal](https://claude.ai/directory/manage) · [Plugin submission](https://claude.com/docs/plugins/submit) · [Connector submission](https://claude.com/docs/connectors/building/submission)
+For Google Search, the [submission fields and production test evidence](.github/claude-directory/google-search.md) cover the connector and paired plugin. The [directory policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) excludes AI music, speech and video generation unless Anthropic gives written permission. Image generation has a limited design-only exception. The Ace marketplaces distribute the service plugins independently.
+
+For eligible services, check existing submissions in the Ace publishing organization, then submit or reuse the MCP connector. Submit the plugin bundle from the service mirror, branch `main`, folder `claude`, using the same MCP URL. Pair the listings in the developer portal and configure its GitHub push webhook for updates. The first version requires review. Later versions follow the listing's publishing settings. [Developer portal](https://claude.ai/directory/manage) · [Plugin submission](https://claude.com/docs/plugins/submit) · [Connector submission](https://claude.com/docs/connectors/building/submission)
 
 ## Goose
 

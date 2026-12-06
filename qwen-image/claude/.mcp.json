@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "qwen-image": {
+      "type": "http",
+      "url": "https://qwen-image.mcp.acedata.cloud/mcp"
+    }
+  }
+}

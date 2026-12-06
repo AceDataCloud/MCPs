@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "face-transform": {
+      "type": "http",
+      "url": "https://face.mcp.acedata.cloud/mcp"
+    }
+  }
+}

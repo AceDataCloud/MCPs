@@ -148,7 +148,7 @@ Environment Variables:
             from starlette.responses import JSONResponse, RedirectResponse
             from starlette.routing import BaseRoute, Mount, Route
 
-            from core.server import oauth_provider
+            from core.server import mcp_kwargs, oauth_provider
 
             async def health(_request: Request) -> JSONResponse:
                 return JSONResponse({"status": "ok"})
@@ -175,9 +175,20 @@ Environment Variables:
                     }
                 )
 
+            from core.video_profile import create_video_server
+
+            profile = (
+                create_video_server(**mcp_kwargs, stateless_http=True, json_response=True)
+                if oauth_provider
+                else None
+            )
+
             @contextlib.asynccontextmanager
             async def lifespan(_app: Starlette):  # type: ignore[no-untyped-def]
-                async with mcp.session_manager.run():
+                async with contextlib.AsyncExitStack() as stack:
+                    await stack.enter_async_context(mcp.session_manager.run())
+                    if profile is not None:
+                        await stack.enter_async_context(profile.session_manager.run())
                     yield
 
             mcp.settings.stateless_http = True
@@ -194,6 +205,9 @@ Environment Variables:
             # Add OAuth callback route if OAuth is enabled
             if oauth_provider:
                 routes.append(Route("/oauth/callback", oauth_provider.handle_callback))
+
+            if profile is not None:
+                routes.append(Mount("/video", app=profile.streamable_http_app()))
 
             # Mount legacy SSE transport (/sse + /messages) alongside Streamable HTTP (/mcp)
             # so SSE-only clients (e.g. OOBE Synapse SDK) and modern Streamable HTTP

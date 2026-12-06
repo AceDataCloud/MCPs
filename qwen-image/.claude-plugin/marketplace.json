@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-qwen-image",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "Qwen Image for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-qwen-image",
+      "source": "./claude",
+      "description": "Generate and edit images with Qwen Image through your Ace account."
+    }
+  ]
+}

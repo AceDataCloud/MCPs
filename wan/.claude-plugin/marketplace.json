@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-wan",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "Wan for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-wan",
+      "source": "./claude",
+      "description": "Create Wan videos from text or animate a starting image."
+    }
+  ]
+}

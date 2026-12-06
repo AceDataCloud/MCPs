@@ -1,0 +1,18 @@
+{
+  "name": "ace-face-transform",
+  "displayName": "Face Transform",
+  "version": "2026.1207.0",
+  "description": "Apply face effects or detect facial keypoints in an image you are authorized to process.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "support@acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/8efa1d83-9b75-4562-b44a-af95ce563d05?utm_source=claude&utm_medium=referral&utm_campaign=evergreen",
+  "repository": "https://github.com/AceDataCloud/FaceTransformMCP",
+  "license": "MIT",
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://platform.acedata.cloud/services/8efa1d83-9b75-4562-b44a-af95ce563d05?utm_source=claude&utm_medium=referral&utm_campaign=evergreen",
+  "privacyPolicyUrl": "https://platform.acedata.cloud/privacy",
+  "termsOfServiceUrl": "https://platform.acedata.cloud/terms",
+  "supportUrl": "https://github.com/AceDataCloud/FaceTransformMCP/issues"
+}

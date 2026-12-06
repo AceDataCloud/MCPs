@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "minimax": {
+      "type": "http",
+      "url": "https://minimax.mcp.acedata.cloud/mcp"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-happyhorse",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "HappyHorse for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-happyhorse",
+      "source": "./claude",
+      "description": "Generate a video from text or animate a reference image with HappyHorse."
+    }
+  ]
+}

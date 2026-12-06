@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-openai",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "GPT Image for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-gpt-image",
+      "source": "./claude",
+      "description": "Generate images from a description or edit an existing image with GPT Image."
+    }
+  ]
+}

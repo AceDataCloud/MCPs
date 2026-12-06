@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-minimax",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "MiniMax for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-minimax",
+      "source": "./claude",
+      "description": "Generate MiniMax H3 videos and retrieve the finished clips."
+    }
+  ]
+}

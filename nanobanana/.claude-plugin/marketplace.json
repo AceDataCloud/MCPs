@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-nanobanana",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "Nano Banana for Claude through Ace Data Cloud."
+  },
+  "plugins": [
+    {
+      "name": "ace-nano-banana",
+      "source": "./claude",
+      "description": "Create images from text or use a reference to edit an existing image with Nano Banana."
+    }
+  ]
+}

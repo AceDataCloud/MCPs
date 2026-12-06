@@ -3,7 +3,17 @@ name: deploy
 on:
   push:
     branches: [main]
-    paths-ignore: [README.md, CHANGELOG.md, LICENSE]
+    paths-ignore:
+      - 'claude/**'
+      - '.claude-plugin/**'
+      - '.github/workflows/claude-plugin.yml'
+      - '.github/workflows/publish.yml'
+      - '.github/workflows/deploy.yaml'
+      - README.md
+      - CHANGELOG.md
+      - LICENSE
+
+  workflow_dispatch:
 
 jobs:
   deploy:

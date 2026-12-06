@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "grok-video": {
+      "type": "http",
+      "url": "https://grok.mcp.acedata.cloud/video/mcp"
+    }
+  }
+}
