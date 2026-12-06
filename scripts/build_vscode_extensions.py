@@ -332,7 +332,7 @@ module.exports = {{ activate, deactivate }};
 LOCALIZED = {"suno", "seedance", "happyhorse", "openai", "nanobanana"}
 APPLICATION_IMAGE = "https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png"
 FIRST_TOOL = {
-    "acedatacloud": "acedatacloud_get_balance",
+    "acedatacloud": "acedatacloud_get_usage_guide",
     "face": "face_get_usage_guide",
     "midjourney": "midjourney_list_actions",
     "luma": "luma_list_aspect_ratios",
@@ -354,9 +354,9 @@ def registered_tools(svc: Service) -> dict[str, str]:
     if svc.alias == "openai":
         return GPT_IMAGE_REFERENCE.copy()
     account_examples = {
-        "acedatacloud_get_balance",
-        "acedatacloud_get_user_info",
-        "acedatacloud_list_models",
+        "acedatacloud_get_usage_guide",
+        "acedatacloud_list_model_catalog",
+        "acedatacloud_list_announcements",
     }
     result = {}
     for path in sorted((ROOT / svc.alias / "tools").rglob("*.py")):
@@ -498,7 +498,7 @@ def render_readme(svc: Service, *, chinese: bool = False) -> str:
     lines += ["## 工具" if chinese else "## Tools", ""]
     if account:
         lines += [
-            "The tools visible in Chat depend on your account permissions. "
+            "These read-only examples are available with basic access. The other tools visible in Chat depend on your account permissions. "
             f"[Full registered tool list]({svc.repo_url}/blob/main/tests/snapshots/tools_list.json).",
             "",
         ]
