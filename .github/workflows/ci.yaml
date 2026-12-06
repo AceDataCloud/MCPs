@@ -108,6 +108,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.changes.outputs.matrix }}
+      openai_plugins: ${{ steps.changes.outputs.openai_plugins }}
       has_changes: ${{ steps.changes.outputs.has_changes }}
     steps:
       - uses: actions/checkout@v6
@@ -124,20 +125,57 @@ jobs:
             CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || git diff --name-only HEAD)
           fi
 
-          DIRS=$(ls -d */ 2>/dev/null | grep -v '^\.' | sed 's|/||' | grep -v '^\.github$')
           MATRIX="[]"
+          OPENAI_PLUGINS=()
           HAS_CHANGES="false"
 
-          for dir in $DIRS; do
+          for directory in */; do
+            dir=${directory%/}
             if [ -f "$dir/pyproject.toml" ] && echo "$CHANGED" | grep -q "^${dir}/"; then
               MATRIX=$(echo "$MATRIX" | jq -c --arg d "$dir" '. + [$d]')
               HAS_CHANGES="true"
+              if [[ -f "$dir/openai/plugin.json" ]]; then
+                OPENAI_PLUGINS+=("$dir")
+              fi
             fi
           done
 
-          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
-          echo "has_changes=$HAS_CHANGES" >> $GITHUB_OUTPUT
+          openai_matrix=$(jq -cn --args '$ARGS.positional' "${OPENAI_PLUGINS[@]}")
+          {
+            echo "matrix=$MATRIX"
+            echo "openai_plugins=$openai_matrix"
+            echo "has_changes=$HAS_CHANGES"
+          } >> "$GITHUB_OUTPUT"
           echo "Changed MCPs: $MATRIX"
+
+  openai-plugin-preview:
+    name: Preview OpenAI plugin (${{ matrix.service }})
+    needs: detect-changes
+    if: github.event_name == 'pull_request' && needs.detect-changes.outputs.openai_plugins != '[]'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJson(needs.detect-changes.outputs.openai_plugins) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: monorepo
+      - name: Reproduce the standalone checkout
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          mv monorepo "$RUNNER_TEMP/monorepo"
+          git -C "$RUNNER_TEMP/monorepo" archive "HEAD:$SERVICE" | tar -x
+      - id: package
+        uses: ./openai/ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openai-${{ matrix.service }}
+          path: ${{ steps.package.outputs.directory }}
+          if-no-files-found: error
 
   lint:
     name: Lint (${{ matrix.mcp }})

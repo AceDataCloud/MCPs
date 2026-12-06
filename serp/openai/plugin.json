@@ -1,0 +1,95 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-google-serp",
+  "version": "2026.1207.1",
+  "description": "Search Google for web pages, news, images, videos, places, and maps through your Ace Data Cloud account. Filter web and news results by country, language, and time range, then follow links to the original sources.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3",
+  "repository": "https://github.com/AceDataCloud/SerpMCP",
+  "license": "MIT",
+  "keywords": [
+    "google search",
+    "web search",
+    "news",
+    "local search",
+    "market research"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Google Search",
+        "shortDescription": "Search web, news, and places",
+        "longDescription": "Research a topic across markets or look up a local business. Choose the country and language for each query, compare coverage over a time window, and open the original pages. You can also look up images, videos, places, and maps. Connect an Ace Data Cloud account with Google Search access.",
+        "developerName": "Ace Data Cloud",
+        "category": "Productivity",
+        "websiteURL": "https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Find the latest heat pump news in Germany, in German, and include source links.",
+          "Compare British and German coverage of heat pumps over the past week.",
+          "Find bicycle repair shops in central Amsterdam and show their locations."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Choose a market",
+              "prompt": "Which country codes cover Germany and the UK?",
+              "tools_triggered": "serp_list_countries",
+              "expected_behavior": "Return the supported codes from the reference list without running a search."
+            },
+            {
+              "description": "Choose a language",
+              "prompt": "Which language codes cover German and English?",
+              "tools_triggered": "serp_list_languages",
+              "expected_behavior": "Identify each supported language using the reference list."
+            },
+            {
+              "description": "Choose a time window",
+              "prompt": "What time windows are available for a news query?",
+              "tools_triggered": "serp_list_time_ranges",
+              "expected_behavior": "Describe the supported filters, including the past week."
+            },
+            {
+              "description": "Run a localized web search",
+              "prompt": "Run one search for heat pumps in Germany, in German. Return the top three source links.",
+              "tools_triggered": "serp_google_search",
+              "expected_behavior": "Use the requested market, language and result count. Cite only links returned by that query."
+            },
+            {
+              "description": "Compare markets",
+              "prompt": "Run two news searches on heat pumps in the past week, one in German for Germany and one in English for the UK. Compare sources and link them.",
+              "tools_triggered": "serp_google_news",
+              "expected_behavior": "Query each market in its own language. Group matching and distinct sources and identify empty results explicitly."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested an edit using only the chat. Rewrite the sentence without sending it to an external search service.",
+              "prompt": "Help me rewrite this sentence using only this chat: Heat pumps can reduce emissions."
+            },
+            {
+              "description": "Google Search cannot read private mail. Explain the limitation and keep the invoice request out of public search.",
+              "prompt": "Find the newest heat pump invoice in my Gmail."
+            },
+            {
+              "description": "The plugin can look up a place but cannot edit a listing. Explain that limitation without attempting a change.",
+              "prompt": "Change the opening hours of a shop on Google Maps."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Adds localized Google web, news, image, video, place, and map searches through the hosted SERP connection."
+      }
+    }
+  }
+}
