@@ -7,8 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  vscode-bundle:
-    name: VS Code MCP bundle
+  vscode-extensions:
+    name: VS Code extensions
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -16,15 +16,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: vscode-bundle/package-lock.json
-      - run: npm ci --prefix vscode-bundle
-      - run: npm test --prefix vscode-bundle
-      - run: npm run check --prefix vscode-bundle
-      - run: npm run package --prefix vscode-bundle
-      - name: Package five independent service cards
+          cache-dependency-path: scripts/vscode-marketplace/package-lock.json
+      - run: npm ci --prefix scripts/vscode-marketplace
+      - run: npm test --prefix scripts/vscode-marketplace
+      - name: Package independent extensions
         run: |
-          for service in suno seedance happyhorse openai nanobanana; do
-            (cd "$service/vscode" && ../../vscode-bundle/node_modules/.bin/vsce package --no-dependencies --out "/tmp/${service}.vsix")
+          for service in acedatacloud suno seedance happyhorse openai nanobanana; do
+            (cd "$service/vscode" && "$GITHUB_WORKSPACE/scripts/vscode-marketplace/node_modules/.bin/vsce" package --no-dependencies --out "/tmp/${service}.vsix")
           done
 
   inventory:

@@ -498,7 +498,10 @@ def render_readme(svc: Service, *, chinese: bool = False) -> str:
     lines += ["## 工具" if chinese else "## Tools", ""]
     if account:
         lines += [
-            "These read-only examples are available with basic access. The other tools visible in Chat depend on your account permissions. "
+            "These read-only examples are available with basic access. With the required account permissions, "
+            "you can also read your profile (`acedatacloud_get_user_info`), list or create applications "
+            "(`acedatacloud_list_applications`, `acedatacloud_create_application`), and look up orders "
+            "(`acedatacloud_list_orders`). "
             f"[Full registered tool list]({svc.repo_url}/blob/main/tests/snapshots/tools_list.json).",
             "",
         ]

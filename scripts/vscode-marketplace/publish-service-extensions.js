@@ -1,4 +1,4 @@
-// Fixed service allowlist. Run from the trusted VSCodeMCP publisher workflow.
+// Fixed service allowlist. Used by the independent VS Code publisher in MCPs.
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const path = require('node:path');

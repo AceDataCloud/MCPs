@@ -116,16 +116,17 @@ class BrandPackagesTest(unittest.TestCase):
         )
         for filename in [
             ".github/workflows/ci.yaml",
-            "vscode-bundle/.github/workflows/publish-service-extensions.yml",
+            ".github/workflows/publish-service-extensions.yml",
         ]:
             yaml.load((ROOT / filename).read_text(), Loader=UniqueLoader)
 
     def test_publisher_checks_out_main_and_reuses_existing_credential(self):
         workflow = (
-            ROOT / "vscode-bundle/.github/workflows/publish-service-extensions.yml"
+            ROOT / ".github/workflows/publish-service-extensions.yml"
         ).read_text()
         self.assertIn("github.ref == 'refs/heads/main'", workflow)
-        self.assertIn("repository: AceDataCloud/MCPs", workflow)
+        self.assertIn("ref: main", workflow)
+        self.assertNotIn("VSCodeMCP", workflow)
         self.assertIn("secrets.VSCE_PAT", workflow)
         self.assertNotIn("inputs.repository", workflow)
         self.assertNotIn("inputs.ref", workflow)
@@ -158,7 +159,7 @@ class BrandPackagesTest(unittest.TestCase):
             )
         config = yaml.safe_load(
             (
-                ROOT / "vscode-bundle/.github/workflows/publish-service-extensions.yml"
+                ROOT / ".github/workflows/publish-service-extensions.yml"
             ).read_text()
         )
         events = config.get("on", config.get(True))

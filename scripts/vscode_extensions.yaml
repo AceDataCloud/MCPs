@@ -28,18 +28,17 @@ defaults:
 
 services:
   acedatacloud:
-    display_name: Ace Data Cloud Account MCP
+    display_name: AceDataCloud MCP
     repo: AceDataCloudMCP
     domain: account
     # Umbrella management server is hosted at the bare apex, not <alias>.mcp...
     hosted_url: https://mcp.acedata.cloud/mcp
     # Console/management API uses a PLATFORM token, not a per-service data token.
     token_env: ACEDATACLOUD_PLATFORM_TOKEN
-    tagline: "Manage your Ace Data Cloud account — balance, usage, API keys, orders, and tokens."
+    tagline: "Manage your Ace Data Cloud account, applications and orders from VS Code."
     description: >
-      Connect VS Code's AI agents to the Ace Data Cloud platform console. Check your
-      balance, look up usage and spend, manage API keys and platform tokens, list
-      services and models, and create or pay recharge orders — all from chat.
+      Read account details, manage applications and API keys, and view or create
+      recharge orders using the permissions granted to your platform token.
     keywords: [acedatacloud, ace data cloud, account, billing, usage, api keys, platform]
     examples:
       - 'What is my Ace Data Cloud balance and usage this month?'
