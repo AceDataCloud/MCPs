@@ -7,7 +7,7 @@
 
 A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for OpenAI API access using [AceDataCloud](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
-Interact with OpenAI models for chat completions, image generation, text embeddings, and more — directly from Claude, VS Code, or any MCP-compatible client.
+From Claude, VS Code, or another MCP client, [connect the OpenAI server](#connect-hosted-oauth-api-token-or-local-stdio) to [send a chat message](#chat-completion), or follow the [GPT Image guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GPT_IMAGE.md) to generate or edit an image. The general server also supports embeddings and audio.
 
 The AceDataCloud distribution is `mcp-openai-pro`. The unrelated
 `mcp-openai` package on PyPI is not maintained by AceDataCloud. Update existing
