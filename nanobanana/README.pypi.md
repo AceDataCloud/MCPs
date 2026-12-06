@@ -31,7 +31,7 @@ Find the Ace-provided [Nano Banana source listing](https://glama.ai/mcp/servers/
 
 ## Nano Banana in goose
 
-Use the independent **Nano Banana** native goose plugin: [install and API Token guide](goose/README.md) · [简体中文](goose/README_zh_Hans.md). It reuses this MCP server and does not imply goose Marketplace or default-provider inclusion.
+Use the independent **Nano Banana** native goose plugin: [install and API Token guide](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/goose/README.md) · [简体中文](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/goose/README_zh_Hans.md). It reuses this MCP server and does not imply goose Marketplace or default-provider inclusion.
 
 ## Find the Nano Banana integration in the official MCP Registry
 
@@ -462,7 +462,7 @@ Contributions are welcome! Please:
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/LICENSE) for details.
 
 ## Links
 

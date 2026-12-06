@@ -178,7 +178,7 @@ For **401**, check which auth route the client used and whether the token or OAu
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/AceDataCloud/MCPs/blob/main/webextrator/LICENSE).
 
 ### Rendering and cache controls
 

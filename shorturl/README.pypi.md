@@ -392,4 +392,4 @@ Full API documentation: [AceDataCloud Platform](https://platform.acedata.cloud/d
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/AceDataCloud/MCPs/blob/main/shorturl/LICENSE) for details.

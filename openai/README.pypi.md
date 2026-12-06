@@ -30,7 +30,7 @@ The [GPT Image Connector on Glama](https://glama.ai/mcp/connectors/io.github.Ace
 
 ## GPT Image in goose
 
-Use the independent **GPT Image** native goose plugin: [install and API Token guide](goose/README.md) · [简体中文](goose/README_zh_Hans.md). It reuses this MCP server and does not imply goose Marketplace or default-provider inclusion.
+Use the independent **GPT Image** native goose plugin: [install and API Token guide](https://github.com/AceDataCloud/MCPs/blob/main/openai/goose/README.md) · [简体中文](https://github.com/AceDataCloud/MCPs/blob/main/openai/goose/README_zh_Hans.md). It reuses this MCP server and does not imply goose Marketplace or default-provider inclusion.
 
 ## GPT Image service profile
 

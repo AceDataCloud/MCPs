@@ -396,7 +396,7 @@ Contributions are welcome! Please:
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/AceDataCloud/MCPs/blob/main/luma/LICENSE) for details.
 
 ## Links
 

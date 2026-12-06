@@ -69,6 +69,24 @@ def tagged_url(url, source, rules):
     )
 
 
+RELATIVE_LINK = re.compile(r"(!\[[^\]\n]*\]\(|\]\()((?![#/]|[a-zA-Z][a-zA-Z0-9+.\-]*:)[^\s)]+)(?=\))")
+
+
+def package_link(match, alias):
+    parts = urlsplit(match[2])
+    path = ((ROOT / alias) / parts.path).resolve()
+    relative = path.relative_to(ROOT).as_posix()
+    if not path.exists():
+        raise ValueError(f"Missing README target for {alias}: {parts.path}")
+    base = (
+        "https://raw.githubusercontent.com/AceDataCloud/MCPs/main/"
+        if match[1].startswith("!")
+        else "https://github.com/AceDataCloud/MCPs/blob/main/"
+    )
+    url = base + relative
+    return match[1] + urlunsplit(urlsplit(url)._replace(query=parts.query, fragment=parts.fragment))
+
+
 def render(text, alias, source, rules=None, catalog=None):
     rules = rules or contract()
     catalog = catalog or load_catalog()
@@ -104,6 +122,8 @@ def render(text, alias, source, rules=None, catalog=None):
                 lambda m: tagged_url(m[0], source, rules),
                 chunks[i],
             )
+            if source == "pypi":
+                chunks[i] = RELATIVE_LINK.sub(lambda match: package_link(match, alias), chunks[i])
         output.append("".join(chunks))
     return "".join(output)
 

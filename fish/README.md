@@ -206,7 +206,7 @@ For **401**, check which auth route the client used and whether the token or OAu
 
 ## License
 
-MIT — see [LICENSE](../LICENSE) at the repository root.
+MIT — see [LICENSE](LICENSE).
 
 ## Create a reusable public voice
 
