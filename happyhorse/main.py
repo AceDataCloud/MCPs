@@ -67,7 +67,10 @@ def main() -> None:
         return JSONResponse({"status": "ok"})
 
     async def favicon(_request: Request) -> RedirectResponse:
-        return RedirectResponse("https://cdn.acedata.cloud/2841e8c719.png", status_code=301)
+        return RedirectResponse(
+            "https://img.alicdn.com/imgextra/i1/O1CN01HtmeRD1ubFJYSMwQf_!!6000000006055-2-tps-160-160.png",
+            status_code=301,
+        )
 
     async def server_card(_request: Request) -> JSONResponse:
         return JSONResponse(

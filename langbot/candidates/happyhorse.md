@@ -1,4 +1,4 @@
-<img src="https://cdn.acedata.cloud/2841e8c719.png" alt="HappyHorse" width="64" height="64" />
+<img src="https://img.alicdn.com/imgextra/i1/O1CN01HtmeRD1ubFJYSMwQf_!!6000000006055-2-tps-160-160.png" alt="HappyHorse" width="64" height="64" />
 
 ## HappyHorse
 

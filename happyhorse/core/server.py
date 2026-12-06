@@ -39,6 +39,11 @@ if settings.server_url:
 
 mcp = FastMCP(
     settings.server_name,
-    icons=[Icon(src="https://cdn.acedata.cloud/2841e8c719.png", mimeType="image/png")],
+    icons=[
+        Icon(
+            src="https://img.alicdn.com/imgextra/i1/O1CN01HtmeRD1ubFJYSMwQf_!!6000000006055-2-tps-160-160.png",
+            mimeType="image/png",
+        )
+    ],
     **mcp_kwargs,
 )
