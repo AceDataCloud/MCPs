@@ -796,4 +796,4 @@ and does not read a production .env or execute endpoint handlers.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/AceDataCloud/MCPs/blob/main/acedatacloud/LICENSE).

@@ -51,6 +51,21 @@ class MarketingReadmeTest(unittest.TestCase):
                         self.assertEqual(query.pop("lang"), ["en"], url)
                     self.assertEqual(set(query), {"utm_source", "utm_medium", "utm_campaign"})
 
+    def test_package_guide_link_uses_its_repository_path_and_anchor(self):
+        text = "[Guide](goose/README.md#setup) and `[Guide](goose/README.md#setup)`"
+        self.assertEqual(render(text, "suno", "github"), text)
+        self.assertEqual(
+            render(text, "suno", "pypi"),
+            "[Guide](https://github.com/AceDataCloud/MCPs/blob/main/suno/goose/README.md#setup) "
+            "and `[Guide](goose/README.md#setup)`",
+        )
+
+    def test_package_image_uses_raw_contents(self):
+        self.assertEqual(
+            render("![Suno](vscode/icon.png)", "suno", "pypi"),
+            "![Suno](https://raw.githubusercontent.com/AceDataCloud/MCPs/main/suno/vscode/icon.png)",
+        )
+
     def test_code_protocols_and_retired_packages_are_untouched(self):
         sample = '```json\n{"base_url": "https://platform.acedata.cloud"}\n```\n`[config](https://platform.acedata.cloud)`\n[mcp](https://suno.mcp.acedata.cloud/mcp)\n[API](https://platform.acedata.cloud/api/v1/users/)\n'
         self.assertEqual(render(sample, "suno", "github"), sample)

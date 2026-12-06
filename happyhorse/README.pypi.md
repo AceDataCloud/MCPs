@@ -7,7 +7,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/mcp-happyhorse.svg)](https://pypi.org/project/mcp-happyhorse/)
 [![Python](https://img.shields.io/pypi/pyversions/mcp-happyhorse.svg)](https://pypi.org/project/mcp-happyhorse/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/AceDataCloud/MCPs/blob/main/happyhorse/LICENSE)
 
 Model Context Protocol server for Happy Horse AI video generation and editing through the
 [Ace Data Cloud](https://platform.acedata.cloud/documents/happyhorse?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) API.
@@ -18,7 +18,7 @@ Find the Ace-provided [HappyHorse source listing](https://glama.ai/mcp/servers/A
 
 ## HappyHorse in goose
 
-Use the independent **HappyHorse** native goose plugin: [install and API Token guide](goose/README.md) · [简体中文](goose/README_zh_Hans.md). It reuses this MCP server and does not imply goose Marketplace or default-provider inclusion.
+Use the independent **HappyHorse** native goose plugin: [install and API Token guide](https://github.com/AceDataCloud/MCPs/blob/main/happyhorse/goose/README.md) · [简体中文](https://github.com/AceDataCloud/MCPs/blob/main/happyhorse/goose/README_zh_Hans.md). It reuses this MCP server and does not imply goose Marketplace or default-provider inclusion.
 
 ## Find the HappyHorse integration in the official MCP Registry
 
@@ -255,7 +255,7 @@ mypy core tools main.py
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/AceDataCloud/MCPs/blob/main/happyhorse/LICENSE)
 
 ## Cline setup / Cline 图文接入
 

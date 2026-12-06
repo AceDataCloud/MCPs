@@ -12,7 +12,7 @@ Supports the published AiChat and native Messages models, including GPT, Claude,
 
 ## Ace Data Cloud in goose
 
-[Named provider preset and upstream acceptance status](goose/README.md). This independently installed preset is not an official built-in provider.
+[Named provider preset and upstream acceptance status](https://github.com/AceDataCloud/MCPs/blob/main/aichat/goose/README.md). This independently installed preset is not an official built-in provider.
 
 ## Native Messages, including Claude 5.5
 

@@ -9,7 +9,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/mcp-minimax.svg)](https://pypi.org/project/mcp-minimax/)
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
-[![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-yellow.svg)](https://github.com/AceDataCloud/MCPs/blob/main/minimax/LICENSE)
 
 Model Context Protocol server for MiniMax H3 multimodal video generation through AceDataCloud.
 

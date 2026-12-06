@@ -207,7 +207,7 @@ For **401**, check which auth route the client used and whether the token or OAu
 
 ## License
 
-MIT — see [LICENSE](../LICENSE) at the repository root.
+MIT — see [LICENSE](https://github.com/AceDataCloud/MCPs/blob/main/fish/LICENSE).
 
 ## Create a reusable public voice
 
