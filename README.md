@@ -92,7 +92,9 @@ For developers installing from our own Claude Code marketplaces, use the corresp
 | [Google Search](serp/claude/README.md) | `/plugin marketplace add AceDataCloud/SerpMCP` | `/plugin install ace-google-serp@acedatacloud-serp` |
 | [Suno](suno/claude/README.md) | `/plugin marketplace add AceDataCloud/SunoMCP` | `/plugin install ace-suno@acedatacloud-suno` |
 
-Each plugin loads the service's hosted MCP over OAuth. Edit its files in `<service>/claude/`. Bump the manifest version when changing shipped files, using the VS Code date format (for example, `2026.1206.0` then `2026.1206.1`). The existing sync copies the service directory to its public mirror. The mirror validates the plugin, installs it from the marketplace, and publishes a verified ZIP as a GitHub Release. Claude Code users can enable marketplace auto-updates or run `claude plugin marketplace update <marketplace>` followed by `claude plugin update <plugin>@<marketplace>`.
+Each plugin loads the service's hosted MCP over OAuth. Edit its files in `<service>/claude/`. Bump the manifest version when changing shipped files, using the VS Code date format (for example, `2026.1206.0` then `2026.1206.1`). The existing sync copies each service directory, including its full release workflow, to its public mirror. On a plugin update, that mirror validates and installs its own plugin, then publishes a verified ZIP to its own GitHub Releases. [Google Search release workflow](serp/.github/workflows/claude-plugin.yml) · [Suno release workflow](suno/.github/workflows/claude-plugin.yml)
+
+Claude Code users can enable marketplace auto-updates or run `claude plugin marketplace update <marketplace>` followed by `claude plugin update <plugin>@<marketplace>`.
 
 The repository registered with `marketplace add` needs `.claude-plugin/marketplace.json` at its root. Each service's copy points to its `./claude` plugin folder, which has its own `.claude-plugin/plugin.json` and `.mcp.json`. Users can also connect to the hosted URL directly as a custom connector. [Claude Code marketplace format](https://code.claude.com/docs/en/plugin-marketplaces)
 

@@ -17,7 +17,16 @@ Perform Google searches and get structured results directly from Claude, VS Code
 
 ## Google Search for Claude
 
-Once listed in your directory, open **Google Search** under **Customize → Plugins**, choose **Add**, then connect your Ace account under **Connectors**. The installation guide also covers direct custom connectors and the Ace marketplace for Claude Code. [Installation and examples](https://github.com/AceDataCloud/SerpMCP/tree/main/claude)
+In Claude, open the **Google Search** plugin and connect your Ace account. [Plugin guide and examples](https://github.com/AceDataCloud/SerpMCP/tree/main/claude)
+
+To install from the Ace marketplace in Claude Code, run:
+
+```text
+/plugin marketplace add AceDataCloud/SerpMCP
+/plugin install ace-google-serp@acedatacloud-serp
+```
+
+Then open `/mcp` to sign in. To connect directly in Claude, add `https://serp.mcp.acedata.cloud/mcp` as a custom connector. If you already have this service from another marketplace or a manual setup, enable one copy to avoid duplicate tools.
 
 ## Use in Kiro
 
@@ -403,7 +412,7 @@ mypy core tools
 
 ### Build & Publish
 
-[Claude plugin releases and connector submission](https://github.com/AceDataCloud/MCPs#claude-plugins)
+The **Release Google Search for Claude** workflow runs here after changes to `claude/` reach `main`. It validates the bundle, tests installation and publishes the ZIP under the `claude-v<version>` release tag in this repository. To test the ZIP in Claude, choose **Customize → Plugins → Add → Upload plugin**. [Release workflow](https://github.com/AceDataCloud/SerpMCP/actions/workflows/claude-plugin.yml) · [GitHub Releases](https://github.com/AceDataCloud/SerpMCP/releases?q=claude-v) · [Anthropic directory submission](https://claude.com/docs/plugins/submit)
 
 ```bash
 # Install build dependencies
