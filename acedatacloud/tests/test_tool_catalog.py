@@ -22,6 +22,7 @@ from contracts.tool_catalog import (
     TOOL_CATALOG,
     advertised_tools,
 )
+from contracts.tool_names import LEGACY_TOOL_NAMES
 from core.client import get_request_api_token, reset_request_api_token, set_request_api_token
 from core.config import Settings, settings
 from core.exceptions import PlatformAuthError
@@ -49,6 +50,30 @@ async def test_vscode_setup_examples_are_discoverable_with_public_access(monkeyp
     assert first_use == [INFO_TOOL]
     assert INFO_TOOL in examples
     assert examples <= visible
+
+
+@pytest.mark.parametrize("profile", ["curated", "full"])
+async def test_vscode_can_register_every_discovered_tool(profile, monkeypatch):
+    monkeypatch.setattr("core.visibility.client.api_token", "")
+    monkeypatch.setattr(settings, "tool_profile", profile)
+    entries = await list_visible_tools()
+    names = [tool.name for tool in entries]
+    assert set(names) == advertised_tools(profile)
+    assert all(re.fullmatch(r"[a-z0-9_-]+", name) for name in names)
+    assert len({("mcp_acedatacloud_" + name)[:64] for name in names}) == len(names)
+    assert all(tool.description for tool in entries)
+    assert not set(names).intersection(LEGACY_TOOL_NAMES)
+
+
+@pytest.mark.parametrize("old_name, current_name", LEGACY_TOOL_NAMES.items())
+async def test_saved_tool_names_use_the_current_handler(old_name, current_name, monkeypatch):
+    from mcp.server.fastmcp import FastMCP
+
+    dispatch = AsyncMock(return_value=[])
+    monkeypatch.setattr(FastMCP, "call_tool", dispatch)
+    arguments = {"confirm": False}
+    await mcp.call_tool(old_name, arguments)
+    dispatch.assert_awaited_once_with(current_name, arguments)
 
 
 def test_every_legacy_tool_has_an_explainable_discovery_policy():

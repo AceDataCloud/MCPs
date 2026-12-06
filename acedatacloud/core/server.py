@@ -1,10 +1,12 @@
 """MCP server initialization."""
 
 import logging
+from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import Icon
 
+from contracts.tool_names import LEGACY_TOOL_NAMES
 from core.config import settings
 
 # Configure logging
@@ -44,9 +46,16 @@ if settings.server_url:
     )
     logger.info(f"OAuth enabled: issuer_url={settings.server_url}")
 
+
+class PlatformMCP(FastMCP):
+    async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
+        """Accept older clients' saved tool calls on the same validated handlers."""
+        return await super().call_tool(LEGACY_TOOL_NAMES.get(name, name), arguments)
+
+
 # Initialize FastMCP server. Bind to all interfaces so the optional HTTP
 # transport works inside a container.
-mcp = FastMCP(
+mcp = PlatformMCP(
     settings.server_name,
     icons=[
         Icon(

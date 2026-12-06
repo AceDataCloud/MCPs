@@ -16,12 +16,14 @@ from core.config import settings
 from core.exceptions import PlatformError
 from core.server import mcp
 
+BY_TOOL = {operation.tool: operation for operation in OPERATIONS if operation.tool}
+
 
 def _describe(tool: Tool) -> Tool:
     entry = TOOL_CATALOG.get(tool.name)
     if entry is None:
         return tool
-    description = tool_description(tool.name, tool.description or "")
+    description = tool_description(tool.name, tool.description or BY_TOOL[tool.name].description)
     if tool.name in CROSS_ACCOUNT_TOOLS:
         description += (
             "\nAdministrative cross-account collection query. Requires "
@@ -47,13 +49,12 @@ async def list_visible_tools() -> list[Tool]:
     except PlatformError:
         subject = {}
     granted = set(subject.get("permissions", []))
-    by_tool = {operation.tool: operation for operation in OPERATIONS if operation.tool}
     visible = []
     superuser_tools = {spec["name"] for spec in SURFACE_TOOLS if spec.get("requires_admin_health")}
     for tool in tools:
         if tool.name in superuser_tools and (subject.get("can_read_admin_health") is not True):
             continue
-        operation = by_tool.get(tool.name)
+        operation = BY_TOOL.get(tool.name)
         if (
             tool.name == INFO_TOOL
             or operation is not None
