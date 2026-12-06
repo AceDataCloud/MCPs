@@ -21,9 +21,7 @@
 
 ![真实 Ace 应用 Key 界面，敏感内容已遮挡](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![真实 Ace 创建 Key 界面，可设置过期、额度和接口范围](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-原图来自固定版本 SunoDify 教程，图片仓库更新日期 **2026-10-09 Asia/Shanghai**，不是本次新建凭据实拍。创建框保留历史名称 `Dify tutorial`；这里只解释同一 Ace 平台流程，不伪称已经创建 GPT Image Key。密钥内容已遮挡；任何新截图也必须遮住 Key。
+原图来自固定版本 SunoDify 教程，图片仓库更新日期 **2026-10-09 Asia/Shanghai**，不是本次新建凭据实拍。这里只解释同一 Ace 平台流程，不伪称已经创建 GPT Image Key。密钥内容已遮挡；任何新截图也必须遮住 Key。
 
 ## 3. 客户端中的填写位置
 

@@ -13,9 +13,7 @@
 
 ![真实脱敏 Ace 页面：复制 API Key 或打开 Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![真实 Ace 页面：创建可选的专用 Key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-图片复用 SunoDify 固定提交 `8d3d035` 的真实脱敏账户页面，2026-10-18 引用；原拍摄日期未标注。创建图的示例名仍是 `Dify tutorial`，不是已创建的 goose Key，也不是 goose 运行或计费证据。
+图片复用 SunoDify 固定提交 `8d3d035` 的真实脱敏账户页面，2026-10-18 引用；原拍摄日期未标注。
 
 ## 2. 独立安装命名预设
 

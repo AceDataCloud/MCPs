@@ -14,9 +14,7 @@ See the [official Registry entry](https://registry.modelcontextprotocol.io/v0.1/
 
 ![Real Ace Applications screenshot: copy an existing key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Real Ace key creation screenshot: use a separately named restricted key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-These are existing Ace platform screenshots from the pinned SunoDify tutorial source, reused for the same Applications/key flow. They do not show GPT Image installed or a new image generated. Never expose the real copied key in a screenshot, prompt, workflow or commit.
+This is an existing Ace platform screenshot from the pinned SunoDify tutorial source, reused for the same Applications/key flow. It does not show GPT Image installed or a new image generated. Never expose the real copied key in a screenshot, prompt, workflow or commit.
 
 ## 2. Install the service profile
 

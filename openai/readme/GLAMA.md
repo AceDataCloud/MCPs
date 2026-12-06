@@ -22,9 +22,7 @@ This real **2026-10-17 Suno page** illustrates Glama's directory navigation only
 
 4. When using **Allowed APIs**, allow the image operation you actually need (`/openai/images/generations` or `/openai/images/edits`) and `/openai/tasks` to retrieve the same task. Creation and task-query permission are separate. Copy the token after creation.
 
-![Real optional dedicated-key creation screen](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-These unchanged screenshots come from the [SunoDify source pinned at 8d3d0357](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md), visually checked 2026-10-18. The source example name `Dify tutorial` is not a required Glama name. They show Ace key acquisition, not Glama authorization. Use the raw application API Token; do not copy redaction blocks, prefix it with `Bearer ` in the environment variable, or substitute an account-management platform token.
+These unchanged screenshot comes from the [SunoDify source pinned at 8d3d0357](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md), visually checked 2026-10-18. It shows Ace key acquisition, not Glama authorization. Use the raw application API Token; do not copy redaction blocks, prefix it with `Bearer ` in the environment variable, or substitute an account-management platform token.
 
 ## 3. Install the five-tool profile
 

@@ -52,7 +52,7 @@ class LobeHubListingsTest(unittest.TestCase):
                     self.assertRegex(text, r"(?i)general application|通用应用")
                     self.assertIn("Manage Keys", text)
                     self.assertIn("get-api-key-en.png", text)
-                    self.assertIn("create-api-key-en.png", text)
+                    self.assertNotIn("create-api-key-en.png", text)
                     self.assertIn("Bearer", text)
                     urls = re.findall(r"https://platform\.acedata\.cloud/[^\s)]+", text)
                     self.assertTrue(urls)
