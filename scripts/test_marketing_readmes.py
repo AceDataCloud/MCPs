@@ -49,6 +49,9 @@ class MarketingReadmeTest(unittest.TestCase):
                     if "lang" in query:
                         self.assertTrue(urlsplit(url).path.startswith("/documents/"), url)
                         self.assertEqual(query.pop("lang"), ["en"], url)
+                    if "tab" in query:
+                        self.assertTrue(urlsplit(url).path.startswith("/services/"), url)
+                        self.assertEqual(query.pop("tab"), ["pricing"], url)
                     self.assertEqual(set(query), {"utm_source", "utm_medium", "utm_campaign"})
 
     def test_package_guide_link_uses_its_repository_path_and_anchor(self):
@@ -101,6 +104,17 @@ class MarketingReadmeTest(unittest.TestCase):
                 self.assertEqual(query["lang"], ["en"])
                 self.assertEqual(query["utm_source"], [source])
                 self.assertEqual(render(text, "suno", source), text)
+
+    def test_service_pricing_tab_survives_channel_projection(self):
+        url = "https://platform.acedata.cloud/services/seedream?tab=pricing"
+        for source in ("github", "pypi"):
+            with self.subTest(source=source):
+                text = render(f"[pricing]({url})", "seedream", source)
+                result = re.search(r"\]\(([^)]+)\)", text).group(1)
+                query = parse_qs(urlsplit(result).query)
+                self.assertEqual(query["tab"], ["pricing"])
+                self.assertEqual(query["utm_source"], [source])
+                self.assertEqual(render(text, "seedream", source), text)
 
     def test_seedance_setup_anchor_and_protocol_stay_valid(self):
         text = (ROOT / "seedance/README.md").read_text()
