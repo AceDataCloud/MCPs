@@ -112,6 +112,22 @@ services:
     models: ["seedream-3.0", "seedream-4.0", "seedream-4.5", "seedream-5.0", "seededit-3.0"]
     pricing_note: "From $0.02 per image. Free trial credit on sign-up."
 
+  qwen-image:
+    display_name: Qwen Image
+    repo: QwenImageMCP
+    domain: image
+    marketplace_listed: false
+    tagline: "Qwen Image generation and editing through Ace Data Cloud in VS Code Chat."
+    description: >
+      Generate images from text or edit one to three reference images with Qwen Image 3.
+      List models and retrieve one or more existing task results from VS Code Chat.
+    keywords: [qwen, qwen image, image generation, image editing, text to image]
+    examples:
+      - 'List the Qwen Image models with qwen_image_list_models.'
+      - 'Check the existing Qwen Image task <id> and show the result when it is ready.'
+    models: [qwen-image-3.0, qwen-image-3.0-pro]
+    pricing_note: "Generation and editing use your Ace Data Cloud balance. Check current pricing before submitting a task."
+
   nanobanana:
     display_name: Nano Banana
     repo: NanoBananaMCP
