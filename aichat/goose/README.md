@@ -10,9 +10,7 @@ Register/sign in at [Applications](https://platform.acedata.cloud/console/applic
 
 ![Copy the API Key or Manage Keys — real Ace console reference](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Create a dedicated API Key — real Ace console reference](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-Images are redacted shared Ace console screenshots from the fixed SunoDify tutorial, referenced 2026-10-18; not goose runtime evidence.
+This redacted screenshot shows the Ace console from the fixed SunoDify tutorial, referenced 2026-10-18; not goose runtime evidence.
 
 Run `goose info` to locate the profile's config directory. Create `custom_providers/` there if needed, then save [`acedatacloud.json`](acedatacloud.json) as `custom_providers/custom_acedatacloud.json`. Goose uses the provider ID as the filename when opening its settings. If you already installed the preset as `acedatacloud.json`, rename that file to `custom_acedatacloud.json`. If the destination already exists, keep just one copy after checking which settings to retain.
 
