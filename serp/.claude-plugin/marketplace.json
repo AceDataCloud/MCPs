@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "name": "google-search-by-ace-data-cloud",
+      "name": "ace-google-serp",
       "source": "./claude",
       "description": "Google Search through the Ace Data Cloud remote MCP server."
     }

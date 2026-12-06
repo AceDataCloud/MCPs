@@ -81,6 +81,23 @@ This changes neither server names/tools nor Registry manifests, Smithery server
 cards or listing metadata. Valid protocol metadata does not prove that a client
 has fetched or rendered the image.
 
+## Claude plugins
+
+Once a plugin is available in the Claude directory, users select it under **Customize → Plugins**, choose **Add**, then authorize Ace under **Connectors**. The plugin supplies the hosted URL. Users can also add that URL directly as a custom connector. [Claude's bundled connector guide](https://claude.com/docs/plugins/overview#bundled-connectors)
+
+For developers installing from our own Claude Code marketplaces, use the corresponding repository and plugin ID.
+
+| Plugin | Add the marketplace in Claude Code | Install the plugin |
+| --- | --- | --- |
+| [Google Search](serp/claude/README.md) | `/plugin marketplace add AceDataCloud/SerpMCP` | `/plugin install ace-google-serp@acedatacloud-serp` |
+| [Suno](suno/claude/README.md) | `/plugin marketplace add AceDataCloud/SunoMCP` | `/plugin install ace-suno@acedatacloud-suno` |
+
+Each plugin loads the service's hosted MCP over OAuth. Edit its files in `<service>/claude/`. Bump the manifest version when changing shipped files, using the VS Code date format (for example, `2026.1206.0` then `2026.1206.1`). The existing sync copies the service directory to its public mirror. The mirror validates the plugin, installs it from the marketplace, and publishes a verified ZIP as a GitHub Release. Claude Code users can enable marketplace auto-updates or run `claude plugin marketplace update <marketplace>` followed by `claude plugin update <plugin>@<marketplace>`.
+
+The repository registered with `marketplace add` needs `.claude-plugin/marketplace.json` at its root. Each service's copy points to its `./claude` plugin folder, which has its own `.claude-plugin/plugin.json` and `.mcp.json`. Users can also connect to the hosted URL directly as a custom connector. [Claude Code marketplace format](https://code.claude.com/docs/en/plugin-marketplaces)
+
+For the Anthropic directory, check existing submissions in the Ace publishing organization, then submit or reuse the MCP connector. Submit the plugin bundle from the service mirror, branch `main`, folder `claude`, using the same MCP URL. Pair the listings in the developer portal and configure its GitHub push webhook for updates. The first version requires review. Later versions follow the listing's publishing settings. [Developer portal](https://claude.ai/directory/manage) · [Plugin submission](https://claude.com/docs/plugins/submit) · [Connector submission](https://claude.com/docs/connectors/building/submission)
+
 ## Goose
 
 Use the official MCP Registry to install [Veo](veo/goose/README.md), [Google Search](serp/goose/README.md), [Seedream](seedream/goose/README.md), or [Wan](wan/goose/README.md) in Goose. The guides cover the local package and the hosted OAuth extension.

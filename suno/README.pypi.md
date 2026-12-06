@@ -31,6 +31,10 @@ If the task fails, show the error and stop.
 
 Open a final `audio_url` from the completed task to hear your song. While it is pending, check the original task ID again without submitting another generation. [Suno MCP guide](https://platform.acedata.cloud/documents/suno-mcp?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen)
 
+## Suno for Claude
+
+Once listed in your directory, open **Suno** under **Customize → Plugins**, choose **Add**, then connect your Ace account under **Connectors**. The installation guide also covers direct custom connectors and the Ace marketplace for Claude Code. [Installation and examples](https://github.com/AceDataCloud/SunoMCP/tree/main/claude)
+
 ## Use in Kiro
 
 [![Add Suno to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=acedatacloud-suno&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22mcp-suno%3D%3D2026.11.25.0%22%2C%22mcp-suno%22%5D%2C%22env%22%3A%7B%22ACEDATACLOUD_API_TOKEN%22%3A%22%24%7BACEDATACLOUD_API_TOKEN%7D%22%7D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
@@ -510,6 +514,8 @@ mypy core tools
 ```
 
 ### Build & Publish
+
+[Claude plugin releases and connector submission](https://github.com/AceDataCloud/MCPs#claude-plugins)
 
 ```bash
 # Install build dependencies
