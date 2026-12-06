@@ -1,0 +1,62 @@
+{
+  "name": "mcp-qwen-image",
+  "displayName": "Qwen Image",
+  "description": "Qwen Image generation and editing through Ace Data Cloud in VS Code Chat.",
+  "version": "0.3.0",
+  "publisher": "acedatacloud",
+  "icon": "icon.png",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "keywords": [
+    "mcp",
+    "model context protocol",
+    "ai",
+    "copilot",
+    "ace data cloud",
+    "qwen",
+    "qwen image",
+    "image generation",
+    "image editing",
+    "text to image"
+  ],
+  "galleryBanner": {
+    "color": "#0E1117",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/AceDataCloud/QwenImageMCP",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AceDataCloud/QwenImageMCP"
+  },
+  "bugs": {
+    "url": "https://github.com/AceDataCloud/QwenImageMCP/issues"
+  },
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "acedatacloud.qwen-image",
+        "label": "Qwen Image"
+      }
+    ],
+    "commands": [
+      {
+        "command": "acedatacloud.qwen-image.setApiToken",
+        "title": "Qwen Image: Set Ace Data Cloud API Key",
+        "category": "MCP"
+      },
+      {
+        "command": "acedatacloud.qwen-image.clearApiToken",
+        "title": "Qwen Image: Clear Ace Data Cloud API Key",
+        "category": "MCP"
+      }
+    ]
+  }
+}

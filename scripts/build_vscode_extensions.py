@@ -62,6 +62,7 @@ class Service:
     common_keywords: list[str]
     hosted_url_override: str | None
     token_env: str
+    marketplace_listed: bool
 
     @property
     def hosted_url(self) -> str:
@@ -176,6 +177,7 @@ def load_services() -> list[Service]:
                 common_keywords=list(defaults["common_keywords"]),
                 hosted_url_override=cfg.get("hosted_url"),
                 token_env=cfg.get("token_env") or "ACEDATACLOUD_API_TOKEN",
+                marketplace_listed=cfg.get("marketplace_listed", True),
             )
         )
     return services
@@ -349,11 +351,15 @@ module.exports = {{ activate, deactivate }};
 
 
 def render_readme(svc: Service, tools: list[tuple[str, str]]) -> str:
-    badge_line = (
+    marketplace_badge = (
         f"[![VS Code Marketplace]"
         f"(https://img.shields.io/visual-studio-marketplace/v/{svc.publisher}.{svc.ext_name}?label=VS%20Code)]"
         f"(https://marketplace.visualstudio.com/items?itemName={svc.publisher}.{svc.ext_name}) "
-        f"[![PyPI]"
+        if svc.marketplace_listed
+        else ""
+    )
+    badge_line = (
+        marketplace_badge + f"[![PyPI]"
         f"(https://img.shields.io/pypi/v/{svc.pypi_pkg}.svg?label=PyPI)]"
         f"({svc.pypi_url}) "
         f"[![Hosted MCP](https://img.shields.io/badge/hosted-mcp-blue)]({svc.hosted_url})"
@@ -428,6 +434,12 @@ def render_readme(svc: Service, tools: list[tuple[str, str]]) -> str:
     credential_label = (
         "account token" if svc.token_env == "ACEDATACLOUD_PLATFORM_TOKEN" else "API key"
     )
+    install_step = "**Install this extension.**"
+    if not svc.marketplace_listed:
+        install_step = (
+            "**Install the author candidate.** Run **Extensions: Install from VSIX...** "
+            "and select the local package."
+        )
     brand_note = ""
     if svc.alias in {"suno", "seedance", "happyhorse", "openai", "nanobanana"}:
         brand_note = (
@@ -456,7 +468,7 @@ can call it directly from chat.
 
 ## Quick Start
 
-1. **Install this extension.** VS Code registers the `{svc.alias}` MCP server automatically.
+1. {install_step} VS Code registers the `{svc.alias}` MCP server automatically.
 2. {credential_step}
 3. **Select a model with tool calling in VS Code Chat.** You can use your existing model, or install [Ace Data Cloud Chat Models](https://marketplace.visualstudio.com/items?itemName=acedatacloud.chat-models). For the Ace model, first follow its [setup guide](https://github.com/AceDataCloud/VSCodeModelProvider#4-show-the-model-in-chat), open **Chat: Manage Language Models**, make the model visible, and select it in Chat. BYOK Chat does not require GitHub sign-in or a Copilot plan; organization policies still apply.
 4. **Enable this server's tools.** Open **Chat → Agent → Configure Tools** and select only the tools you need under **{svc.display_name}**. If the list is empty, choose **Update Tools**. The extension prompts for the {credential_label} on first use and saves it in VS Code's `SecretStorage`. Disable another copy of the same server from the Ace MCP bundle or manual `mcp.json` to avoid duplicate tools.

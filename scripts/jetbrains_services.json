@@ -115,6 +115,25 @@
       "pypi": "mcp-acemusic",
       "listing": null,
       "docs": "https://platform.acedata.cloud/documents/mcp-acemusic"
+    },
+    {
+      "alias": "qwen-image",
+      "directory": "qwen-image/jetbrains",
+      "package": "com.acedatacloud.mcp.qwenimage",
+      "settings_class": "McpSettings",
+      "configurable": "McpSettingsConfigurable",
+      "title": "Qwen Image",
+      "brand": "Qwen Image",
+      "kind": "image",
+      "model_tool": "qwen_image_list_models",
+      "generate_tool": "qwen_image_generate",
+      "task_tool": "qwen_image_get_task",
+      "task_arg": "task_id",
+      "endpoint": "https://qwen-image.mcp.acedata.cloud/mcp",
+      "repo": "QwenImageMCP",
+      "pypi": "mcp-qwen-image",
+      "listing": null,
+      "docs": "https://platform.acedata.cloud/documents/qwen-image-mcp"
     }
   ]
 }

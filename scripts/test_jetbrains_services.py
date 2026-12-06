@@ -23,10 +23,18 @@ class JetBrainsServiceTest(unittest.TestCase):
             capture_output=True,
         )
 
-    def test_top_five_keep_service_first_names_and_independent_ids(self):
+    def test_service_plugins_keep_service_first_names_and_independent_ids(self):
         self.assertEqual(
             {s["alias"] for s in SERVICES},
-            {"acemusic", "suno", "seedance", "nanobanana", "happyhorse", "gpt-image"},
+            {
+                "acemusic",
+                "suno",
+                "seedance",
+                "nanobanana",
+                "happyhorse",
+                "gpt-image",
+                "qwen-image",
+            },
         )
         identities = set()
         for service in SERVICES:
