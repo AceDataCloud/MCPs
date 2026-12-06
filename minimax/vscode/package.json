@@ -1,8 +1,8 @@
 {
   "name": "mcp-minimax",
   "displayName": "MiniMax H3 MCP",
-  "description": "MiniMax H3 video generation from text, up to nine images, or up to three audio references.",
-  "version": "0.1.0",
+  "description": "Generate MiniMax H3 videos and retrieve video tasks.",
+  "version": "0.3.0",
   "publisher": "acedatacloud",
   "icon": "icon.png",
   "license": "MIT",
@@ -20,9 +20,7 @@
     "copilot",
     "ace data cloud",
     "minimax",
-    "minimax h3",
-    "video generation",
-    "audio guided video"
+    "video generation"
   ],
   "galleryBanner": {
     "color": "#0E1117",
@@ -42,18 +40,18 @@
     "mcpServerDefinitionProviders": [
       {
         "id": "acedatacloud.minimax",
-        "label": "Minimax MCP"
+        "label": "MiniMax H3 MCP"
       }
     ],
     "commands": [
       {
         "command": "acedatacloud.minimax.setApiToken",
-        "title": "Minimax MCP: Set Ace Data Cloud API Key",
+        "title": "MiniMax H3 MCP: Set Ace Data Cloud API Key",
         "category": "MCP"
       },
       {
         "command": "acedatacloud.minimax.clearApiToken",
-        "title": "Minimax MCP: Clear Ace Data Cloud API Key",
+        "title": "MiniMax H3 MCP: Clear Ace Data Cloud API Key",
         "category": "MCP"
       }
     ]

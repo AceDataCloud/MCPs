@@ -17,8 +17,8 @@ async function promptCredential(context, key, platform, label) {
   const token = await vscode.window.showInputBox({
     title: label,
     prompt: platform
-      ? "Enter a platform token from https://platform.acedata.cloud/console/platform-tokens. Account tools use this token separately from API keys."
-      : "Enter an API key from https://platform.acedata.cloud/console/applications. Saved securely in VS Code SecretStorage.",
+      ? "Enter a platform token from https://platform.acedata.cloud/console/platform-tokens?utm_source=vscode&utm_medium=referral&utm_campaign=evergreen. Account tools use this token separately from API keys."
+      : "Enter an API key from https://platform.acedata.cloud/console/applications?utm_source=vscode&utm_medium=referral&utm_campaign=evergreen. Saved securely in VS Code SecretStorage.",
     password: true,
     ignoreFocusOut: true,
   });

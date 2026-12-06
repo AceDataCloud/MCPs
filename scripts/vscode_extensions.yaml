@@ -48,7 +48,7 @@ services:
     pricing_note: "Free — management API calls are not billed. Recharges use your existing balance."
 
   suno:
-    display_name: Suno
+    display_name: Suno MCP
     repo: SunoMCP
     domain: music
     tagline: "Suno music generation by Ace Data Cloud — songs, lyrics, covers and task results in VS Code Chat."
@@ -113,7 +113,7 @@ services:
     pricing_note: "From $0.02 per image. Free trial credit on sign-up."
 
   qwen-image:
-    display_name: Qwen Image
+    display_name: Qwen Image MCP
     repo: QwenImageMCP
     domain: image
     marketplace_listed: false
@@ -129,7 +129,7 @@ services:
     pricing_note: "Generation and editing use your Ace Data Cloud balance. Check current pricing before submitting a task."
 
   nanobanana:
-    display_name: Nano Banana
+    display_name: Nano Banana MCP
     repo: NanoBananaMCP
     pypi_override: mcp-nanobanana-pro
     domain: image
@@ -247,7 +247,7 @@ services:
     pricing_note: "From $0.18 per clip. Free trial credit on sign-up."
 
   seedance:
-    display_name: Seedance
+    display_name: Seedance MCP
     repo: SeedanceMCP
     domain: video
     tagline: "Seedance video generation by Ace Data Cloud — text, image and existing task results in VS Code Chat."
@@ -341,7 +341,7 @@ services:
     pricing_note: "Per-character billing. Free trial credit on sign-up."
 
   happyhorse:
-    display_name: HappyHorse
+    display_name: HappyHorse MCP
     repo: HappyHorseMCP
     domain: video
     tagline: "HappyHorse video generation by Ace Data Cloud — text, image, references, editing and task results in VS Code Chat."
@@ -356,7 +356,7 @@ services:
     pricing_note: "Video generation is metered. Check current model pricing and your account balance before submitting."
 
   openai:
-    display_name: GPT Image
+    display_name: GPT Image MCP
     ext_name: mcp-gpt-image
     repo: OpenAIMCP
     domain: image
@@ -372,7 +372,7 @@ services:
     pricing_note: "Image generation is metered. Check the exact model, quality, count, pricing and account balance before submitting."
 
   acemusic:
-    display_name: ACE Music
+    display_name: ACE Music MCP
     repo: AceMusicMCP
     domain: music
     tagline: "ACE Music songs and lyrics with Ace Data Cloud; retrieve original task results."
@@ -387,3 +387,11 @@ services:
       - 'Check the original ACE Music task and return the final MP3 URLs.'
     models: ["acemusic-v1.1", "acemusic-v1"]
     pricing_note: "Generation and lyrics are priced separately. Check current package pricing; task lookup is authenticated and free."
+
+  minimax:
+    display_name: MiniMax H3 MCP
+    repo: MinimaxMCP
+    domain: video
+    tagline: "Generate MiniMax H3 videos and retrieve video tasks."
+    description: "Use MiniMax H3 text, image and audio references from VS Code Chat."
+    keywords: [minimax, video generation]

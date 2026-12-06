@@ -1,6 +1,6 @@
 {
   "name": "mcp-acemusic",
-  "displayName": "ACE Music",
+  "displayName": "ACE Music MCP",
   "description": "ACE Music songs and lyrics with Ace Data Cloud; retrieve original task results.",
   "version": "0.3.0",
   "publisher": "acedatacloud",
@@ -44,18 +44,18 @@
     "mcpServerDefinitionProviders": [
       {
         "id": "acedatacloud.acemusic",
-        "label": "ACE Music"
+        "label": "ACE Music MCP"
       }
     ],
     "commands": [
       {
         "command": "acedatacloud.acemusic.setApiToken",
-        "title": "ACE Music: Set Ace Data Cloud API Key",
+        "title": "ACE Music MCP: Set Ace Data Cloud API Key",
         "category": "MCP"
       },
       {
         "command": "acedatacloud.acemusic.clearApiToken",
-        "title": "ACE Music: Clear Ace Data Cloud API Key",
+        "title": "ACE Music MCP: Clear Ace Data Cloud API Key",
         "category": "MCP"
       }
     ]

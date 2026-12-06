@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import sys
@@ -32,7 +33,6 @@ import yaml
 from marketing_readmes import contract as attribution_contract
 from marketing_readmes import render as render_marketing_readme
 from mcp_catalog import documentation_target, load_catalog
-from token_onboarding import token_guide
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "scripts" / "vscode_extensions.yaml"
@@ -183,29 +183,6 @@ def load_services() -> list[Service]:
     return services
 
 
-TOOL_TABLE_RE = re.compile(
-    r"^## (?:Tool Reference|Available Tools|Tools)\s*\n+\| Tool \| (?:Description|Purpose) \|\s*\n\|[^\n]+\|\s*\n((?:\|[^\n]+\|\s*\n)+)",
-    re.MULTILINE,
-)
-
-
-def extract_tools(main_readme: Path) -> list[tuple[str, str]]:
-    """Parse the first `## Tool Reference` table out of the main README."""
-    text = main_readme.read_text(encoding="utf-8")
-    m = TOOL_TABLE_RE.search(text)
-    if not m:
-        return []
-    rows: list[tuple[str, str]] = []
-    for line in m.group(1).strip().splitlines():
-        parts = [p.strip() for p in line.strip().strip("|").split("|")]
-        if len(parts) < 2:
-            continue
-        tool, desc = parts[0], parts[1]
-        tool = tool.strip("`")
-        rows.append((tool, desc))
-    return rows
-
-
 def render_package_json(svc: Service) -> str:
     pkg: dict[str, object] = {
         "name": svc.ext_name,
@@ -246,7 +223,9 @@ def render_package_json(svc: Service) -> str:
         },
     }
     if svc.alias == "acemusic":
-        pkg["scripts"] = {"vscode:prepublish": "python3 ../scripts/fetch_brand_assets.py --target vscode"}
+        pkg["scripts"] = {
+            "vscode:prepublish": "python3 ../scripts/fetch_brand_assets.py --target vscode"
+        }
     # Pretty + trailing newline.
     return json.dumps(pkg, indent=2, ensure_ascii=False) + "\n"
 
@@ -350,386 +329,210 @@ module.exports = {{ activate, deactivate }};
 """
 
 
-def render_readme(svc: Service, tools: list[tuple[str, str]]) -> str:
-    marketplace_badge = (
-        f"[![VS Code Marketplace]"
-        f"(https://img.shields.io/visual-studio-marketplace/v/{svc.publisher}.{svc.ext_name}?label=VS%20Code)]"
-        f"(https://marketplace.visualstudio.com/items?itemName={svc.publisher}.{svc.ext_name}) "
-        if svc.marketplace_listed
-        else ""
-    )
-    badge_line = (
-        marketplace_badge + f"[![PyPI]"
-        f"(https://img.shields.io/pypi/v/{svc.pypi_pkg}.svg?label=PyPI)]"
-        f"({svc.pypi_url}) "
-        f"[![Hosted MCP](https://img.shields.io/badge/hosted-mcp-blue)]({svc.hosted_url})"
-    )
-
-    examples_md = (
-        "\n".join(f'- "{ex}"' for ex in svc.examples) or "_(see Tool Reference below)_"
-    )
-
-    if svc.alias == "openai":
-        # The standalone extension uses the GPT Image profile. The main README
-        # documents the general OpenAI server's tools.
-        tools = [
-            (
-                "gpt_image_list_models",
-                "Read image-model reference information without generating an image.",
-            ),
-            (
-                "gpt_image_generate",
-                "Submit one image-generation task after reviewing model, quality, count and price.",
-            ),
-            (
-                "gpt_image_edit",
-                "Submit an image-editing task after reviewing the request and price.",
-            ),
-            (
-                "gpt_image_get_task",
-                "Pass the original task ID as `id` to check its status and result.",
-            ),
-            (
-                "gpt_image_list_tasks",
-                "List the application's existing tasks without generating new images.",
-            ),
-        ]
-
-    if tools:
-        tool_table = ["| Tool | Description |", "| --- | --- |"]
-        for name, desc in tools:
-            tool_table.append(f"| `{name}` | {desc} |")
-        tool_table_md = "\n".join(tool_table)
-        tool_count_line = f"**{len(tools)} tools** available via this server."
-    else:
-        tool_table_md = "_Tool list is dynamically loaded from the server. Run a query to discover available tools._"
-        tool_count_line = ""
-
-    models_section = ""
-    if svc.models:
-        models_section = (
-            "## Supported Models\n\n" + ", ".join(f"`{m}`" for m in svc.models) + "\n\n"
-        )
-
-    pricing = svc.pricing_note or "See Ace Data Cloud pricing for details."
-    documentation_line = (
-        f" See [{svc.docs_label}]({svc.docs_url})." if svc.docs_url else ""
-    )
-    pricing = pricing.rstrip(".") + "." if not svc.docs_url else pricing
-    documentation_link = (
-        f"- **{svc.docs_label}:** {svc.docs_url}\n" if svc.docs_url else ""
-    )
-    lifecycle_notice = (
-        "\n> **Retired:** This MCP integration is no longer actively offered.\n"
-        if svc.status == "retired"
-        else ""
-    )
-
-    credential_step = (
-        "**Get an account token** from [Account Tokens](https://platform.acedata.cloud/console/platform-tokens). This server requires a `platform-...` token."
-        if svc.token_env == "ACEDATACLOUD_PLATFORM_TOKEN"
-        else "**Get an application API key** using the detailed steps below. Check service access and your current balance before the first request."
-    )
-    guide = token_guide(svc.alias)
-    credential_label = (
-        "account token" if svc.token_env == "ACEDATACLOUD_PLATFORM_TOKEN" else "API key"
-    )
-    install_step = "**Install this extension.**"
-    if not svc.marketplace_listed:
-        install_step = (
-            "**Install the author candidate.** Run **Extensions: Install from VSIX...** "
-            "and select the local package."
-        )
-    brand_note = ""
-    if svc.alias in {"suno", "seedance", "happyhorse", "openai", "nanobanana"}:
-        brand_note = (
-            f"[简体中文]({svc.repo_url}/blob/main/vscode/README.zh-CN.md)\n\n"
-            "This integration is published and operated by **Ace Data Cloud**. "
-            "It is not an official extension from the model or service owner. "
-            "An Ace Data Cloud application API key is required; a key from another provider is not interchangeable.\n\n"
-            "**First, verify without generating:** use the read-only tool in the "
-            "first-use section below. Generation and your Chat model may be billed separately.\n"
-        )
-
-    content = f"""# {svc.display_name}
-
-{svc.tagline}
-{brand_note}{lifecycle_notice}
-
-{badge_line}
-
-{svc.description}
-
-This extension registers the **{svc.alias}** MCP server with VS Code so GitHub
-Copilot and any other agent that speaks the [Model Context Protocol](https://modelcontextprotocol.io/)
-can call it directly from chat.
-
----
-
-## Quick Start
-
-1. {install_step} VS Code registers the `{svc.alias}` MCP server automatically.
-2. {credential_step}
-3. **Select a model with tool calling in VS Code Chat.** You can use your existing model, or install [Ace Data Cloud Chat Models](https://marketplace.visualstudio.com/items?itemName=acedatacloud.chat-models). For the Ace model, first follow its [setup guide](https://github.com/AceDataCloud/VSCodeModelProvider#4-show-the-model-in-chat), open **Chat: Manage Language Models**, make the model visible, and select it in Chat. BYOK Chat does not require GitHub sign-in or a Copilot plan; organization policies still apply.
-4. **Enable this server's tools.** Open **Chat → Agent → Configure Tools** and select only the tools you need under **{svc.display_name}**. If the list is empty, choose **Update Tools**. The extension prompts for the {credential_label} on first use and saves it in VS Code's `SecretStorage`. Disable another copy of the same server from the Ace MCP bundle or manual `mcp.json` to avoid duplicate tools.
-5. **Verify one result.** Check the Tool Reference below and current pricing before running a request. If you already have a task ID, enable its task-query tool and query that same ID first. An accepted generation is not a completed result: poll the original task until it reaches a successful terminal state, open the returned media, and match the task ID in [Usage](https://platform.acedata.cloud/console/usage). Do not resubmit generation to poll. Model Chat and background utility calls can add separate charges to the service request.
-
-You can rotate or remove the {credential_label} any time from the command palette:
-
-- **{svc.display_name}: Set Ace Data Cloud {svc.credential_label}**
-- **{svc.display_name}: Clear Ace Data Cloud {svc.credential_label}**
-
-> The default config talks to the **hosted streamable-HTTP endpoint** at
-> `{svc.hosted_url}` — no Python, no `uvx`, no local install needed.
-
-### Get your credential
-
-<!-- BEGIN TOKEN ONBOARDING -->
-{guide}<!-- END TOKEN ONBOARDING -->
-
-### Example prompts
-
-{examples_md}
-
----
-
-## Tool Reference
-
-{tool_count_line}
-
-{tool_table_md}
-
-{models_section}## Pricing
-
-{pricing}{documentation_line}
-
----
-
-## Configuration
-
-This extension implements the `mcpServerDefinitionProviders` contribution point
-and registers a single hosted server with VS Code:
-
-```text
-Provider id : {svc.provider_id}
-Server label: {svc.display_name}
-Server URL  : {svc.hosted_url}
-Transport   : Streamable HTTP
-Auth        : Bearer {credential_label} from VS Code SecretStorage (or ${svc.token_env})
-```
-
-You don't need to edit `mcp.json` — the extension handles registration and
-token handling automatically. If you'd rather configure things by hand, the
-sections below show equivalent `mcp.json` snippets you can use **instead of**
-this extension.
-
-### Alternative: manual `mcp.json` (hosted)
-
-```jsonc
-{{
-  "servers": {{
-    "{svc.alias}": {{
-      "type": "http",
-      "url": "{svc.hosted_url}",
-      "headers": {{ "Authorization": "Bearer ${{input:acedatacloud_api_token}}" }}
-    }}
-  }},
-  "inputs": [
-    {{
-      "type": "promptString",
-      "id": "acedatacloud_api_token",
-            "description": "Ace Data Cloud API key",
-      "password": true
-    }}
-  ]
-}}
-```
-
-### Alternative: local stdio (no network roundtrip)
-
-For offline dev, air-gapped environments, or pinning to a specific PyPI
-version, install [`uv`](https://docs.astral.sh/uv/) and use:
-
-```jsonc
-{{
-  "servers": {{
-    "{svc.alias}": {{
-      "type": "stdio",
-      "command": "uvx",
-      "args": ["{svc.pypi_pkg}"],
-      "env": {{ "{svc.token_env}": "${{input:acedatacloud_api_token}}" }}
-    }}
-  }}
-}}
-```
-
-`uvx` will download and run the latest [`{svc.pypi_pkg}`]({svc.pypi_url}) on demand.
-
----
-
-## Links
-
-- **Hosted endpoint:** {svc.hosted_url}
-- **PyPI package:** [`{svc.pypi_pkg}`]({svc.pypi_url})
-- **Source repository:** {svc.repo_url}
-- **Ace Data Cloud platform:** {svc.signup_url}
-{documentation_link}
-## License
-
-MIT — see [LICENSE](LICENSE).
-"""
-
-    if svc.alias in BRAND_TOOLS:
-        content += first_use(svc)
-    return render_marketing_readme(content, svc.alias, "vscode_marketplace")
-
-
-BRAND_TOOLS = {
-    "suno": ("suno_list_models", "suno_get_task"),
-    "seedance": ("seedance_list_models", "seedance_get_task"),
-    "happyhorse": ("happyhorse_list_models", "happyhorse_get_task"),
-    "openai": ("gpt_image_list_models", "gpt_image_get_task"),
-    "nanobanana": ("nanobanana_list_models", "nanobanana_get_task"),
+LOCALIZED = {"suno", "seedance", "happyhorse", "openai", "nanobanana"}
+APPLICATION_IMAGE = "https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png"
+FIRST_TOOL = {
+    "acedatacloud": "acedatacloud_get_balance",
+    "face": "face_get_usage_guide",
+    "midjourney": "midjourney_list_actions",
+    "luma": "luma_list_aspect_ratios",
+    "serp": "serp_list_search_types",
+    "shorturl": "shorturl_get_usage_guide",
+    "openai": "gpt_image_list_models",
+    "qwen-image": "qwen_image_list_models",
+}
+GPT_IMAGE_REFERENCE = {
+    "gpt_image_generate": "Start an image generation task.",
+    "gpt_image_edit": "Edit a reference image.",
+    "gpt_image_get_task": "Check a task by ID or trace ID.",
+    "gpt_image_list_tasks": "List existing image tasks.",
+    "gpt_image_list_models": "List supported image models.",
 }
 
 
-def first_use(svc: Service) -> str:
-    reference, query = BRAND_TOOLS[svc.alias]
-    prompt = (
-        f"Call {reference} only. Show supported models/actions. Do not generate anything."
-        if reference
-        else f"Use {query} only for my existing task TASK_ID. Do not generate another image."
-    )
-    note = (
-        "The model-list tool returns reference information without generating media. It does not prove that your key has generation access."
-        if reference
-        else "Replace TASK_ID with a task already completed by your own application. If you have no task, stop after tool discovery; do not invent a task ID or generate just to test installation."
-    )
-    auth_check = ""
-    if svc.alias == "suno":
-        auth_check = (
-            "For an application-backed read-only authentication check, enable only "
-            "`suno_list_custom_models` and call it with `limit=1`. A successful `items` "
-            "response, including an empty list, confirms custom-model lookup access. "
-            "It does not create music or train a model; it does not prove generation "
-            "permission or balance. Check Allowed APIs for that lookup. Your Chat model "
-            "can still be billed separately.\n"
+def registered_tools(svc: Service) -> dict[str, str]:
+    if svc.alias == "openai":
+        return GPT_IMAGE_REFERENCE.copy()
+    account_examples = {
+        "acedatacloud_get_balance",
+        "acedatacloud_get_user_info",
+        "acedatacloud_list_models",
+    }
+    result = {}
+    for path in sorted((ROOT / svc.alias / "tools").rglob("*.py")):
+        for node in ast.parse(path.read_text()).body:
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if not any(
+                isinstance(d, ast.Call) and ast.unparse(d.func) == "mcp.tool"
+                for d in node.decorator_list
+            ):
+                continue
+            if svc.alias == "acedatacloud" and node.name not in account_examples:
+                continue
+            description = (ast.get_docstring(node) or "").split("\n", 1)[0].strip()
+            if not description:
+                raise ValueError(f"Missing tool description: {svc.alias}/{node.name}")
+            result[node.name] = description.replace("|", r"\|")
+    if svc.alias == "acedatacloud":
+        # The full account snapshot includes permission-scoped and dynamically registered tools.
+        if result.keys() != account_examples:
+            raise ValueError("Account setup tool is no longer registered")
+    if not result:
+        raise ValueError(f"No tool registrations for {svc.alias}")
+    return result
+
+
+def manual_config(svc: Service) -> str:
+    account = svc.token_env == "ACEDATACLOUD_PLATFORM_TOKEN"
+    input_id = "acedatacloud_platform_token" if account else "acedatacloud_api_token"
+    config = {
+        "servers": {
+            svc.alias: {
+                "type": "http",
+                "url": svc.hosted_url,
+                "headers": {"Authorization": "Bearer ${input:" + input_id + "}"},
+            }
+        },
+        "inputs": [
+            {
+                "type": "promptString",
+                "id": input_id,
+                "description": "Ace Data Cloud " + svc.credential_label,
+                "password": True,
+            }
+        ],
+    }
+    return json.dumps(config, indent=2)
+
+
+def render_readme(svc: Service, *, chinese: bool = False) -> str:
+    if svc.status == "retired":
+        return (
+            f"# {svc.display_name}\n\nThis service is retired. Disable the extension in VS Code and remove its "
+            "entry from any manual MCP configuration. For new video workflows, choose "
+            "[Veo MCP](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-veo) or "
+            "[Seedance MCP](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-seedance).\n"
         )
-
-    text = f"""
-## First use: discover, then read an existing result
-
-1. Install [{svc.display_name}](https://marketplace.visualstudio.com/items?itemName={svc.publisher}.{svc.ext_name}). This is an independent service extension; the Ace toolbox is optional. Do not enable two copies of the same server.
-2. Complete the application-key steps above. Run **{svc.display_name}: Set Ace Data Cloud API Key** and paste only the token. No workspace configuration file is needed.
-3. In **Chat: Manage Language Models**, show and select a tool-capable model. If you use the separate Ace Chat Models extension, follow its [model setup](https://github.com/AceDataCloud/VSCodeModelProvider#4-show-the-model-in-chat). Then open **Chat → Agent → Configure Tools** and enable only `{reference or query}` for this first check.
-4. Send the prompt below and inspect the confirmation's tool name and arguments. Your Chat model and background requests may be billed even when the service tool is read-only.
-
-```text
-{prompt}
-```
-
-{note}
-
-For an existing media task, enable only `{query}`, replace `TASK_ID` with your original task ID, and query that same ID until terminal success or failure. Open the returned media link and match the original generation task to its charge in [Usage](https://platform.acedata.cloud/console/usage). An accepted task or green Chat turn alone is not a completed artifact. Never resubmit generation just to check progress.
-
-### Real VS Code reference screenshots
-
-![Manage Models in the Ace Chat Models extension](https://raw.githubusercontent.com/AceDataCloud/VSCodeModelProvider/667593eb14bf15d434a1c41d47ef1f39199f7d68/assets/tutorial/02-manage-models.png)
-
-![Tool selection in the GPT Image MCP example](https://raw.githubusercontent.com/AceDataCloud/MCPs/537d5767aea410db930e4b01faf5dd14580c8ba7/vscode-bundle/assets/tutorial/04-tools.png)
-
-Historical real VS Code 1.141 screenshots, included in tutorials on 2026-10-09 (Asia/Shanghai). The tool-selection image uses the OpenAI server as a reference: choose this extension's server and the exact tool named above. These images do not show a newly published version or prove this independent service was called.
-
-### Troubleshooting your first call
-
-| Symptom | Check |
-| --- | --- |
-| Model missing / sign-in prompt | Complete Manage Language Models and the model extension's setup; respect organizational BYOK policy. |
-| Tools missing | Update Tools, check workspace/server trust, and disable duplicate bundle or manual registrations. |
-| 401 / 403 | Check application/service access, expiry, Allowed APIs, usage limit and balance. Use an application key rather than a platform management token. |
-| Pending task | Query the same original ID; do not submit generation again. |
-| 429 / 5xx | Preserve task/trace ID, inspect original task and Usage, and do not automatically retry a paid operation. |
-"""
-    if auth_check:
-        text = text.replace(
-            "For an existing media task,",
-            auth_check + "\nFor an existing media task,",
-            1,
-        )
-    return text
-
-
-def render_chinese_readme(svc: Service) -> str:
-    reference, query = BRAND_TOOLS[svc.alias]
-    prompt = (
-        f"只调用 {reference}，显示模型/动作说明，不要生成任何媒体。"
-        if reference
-        else f"只用 {query} 查询我已有的任务 TASK_ID，不要提交新的图片生成。"
+    account = svc.token_env == "ACEDATACLOUD_PLATFORM_TOKEN"
+    tools = registered_tools(svc)
+    first = FIRST_TOOL.get(svc.alias, svc.alias + "_list_models")
+    if first not in tools:
+        raise ValueError(f"First-use tool absent in {svc.alias}: {first}")
+    listing = f"https://marketplace.visualstudio.com/items?itemName={svc.publisher}.{svc.ext_name}"
+    label = svc.credential_label
+    screen = (
+        "https://raw.githubusercontent.com/AceDataCloud/MCPs/053b120bf8575a45ffd954fc71503dd8cbb4aeb7/acedatacloud/vscode/assets/platform-tokens.png"
+        if account
+        else APPLICATION_IMAGE
     )
-    auth_check = ""
-    if svc.alias == "suno":
-        auth_check = (
-            "若要做读取当前应用的认证检查，只启用 `suno_list_custom_models`，参数 "
-            "`limit=1`。成功的 `items` 响应（包括新应用的空列表）说明自定义模型查询可访问；"
-            "这是 retrieve_batch，不创建音乐或训练模型，也不证明生成权限或余额。"
-            "Allowed APIs 需允许该查询；聊天模型仍可能单独计费。\n"
+    install = f"Install [{svc.display_name}]({listing}) from publisher **{svc.publisher}** in VS Code 1.101 or later."
+    if not svc.marketplace_listed:
+        install = "In VS Code 1.101 or later, use **Extensions: Install from VSIX…** with the author package."
+    get_key = (
+        f"Sign in to [Account Tokens]({svc.credential_url}). Choose **Create**, then copy the account token."
+        if account
+        else f"Open [Applications]({svc.credential_url}) and sign in. On **General application**, "
+        "choose **Create API Key** if you have no key, then use **① Copy**. For a separate key, select **② Manage Keys → Create**."
+    )
+    first_use = (
+        f"In **Chat → Agent**, choose a tool-capable model. Open **Configure Tools**, enable **{svc.display_name}**, "
+        f"and ask: “Call `{first}`.” " + tools[first]
+    )
+    if chinese:
+        translations = json.loads(
+            (ROOT / "scripts/vscode_tool_descriptions.zh-CN.json").read_text()
         )
-
-    text = f"""# {svc.display_name} · VS Code 中文教程
-
-[English]({svc.repo_url}/blob/main/vscode/README.md) · [官方扩展市场安装](https://marketplace.visualstudio.com/items?itemName={svc.publisher}.{svc.ext_name})
-
-本扩展由 **Ace Data Cloud** 提供和运营，接入对应模型/服务；不是模型或服务品牌方的官方扩展。使用 Ace 的应用 API Token，不能用其他供应方的 Key 替代。安装本服务独立扩展即可注册工具，合集只作可选补充；仍需选择支持工具调用的聊天模型并配置凭据。
-
-## 1. 安装和找到入口
-
-在 VS Code 扩展市场搜索本服务名称，确认发布者为 `acedatacloud`，打开上述安装入口并点击 Install。要求 VS Code 1.101+。安装后不必手写 `mcp.json`。停用合集或手工配置中的同一服务副本，避免工具重复。
-
-## 2. 注册并复制应用 API Token
-
-1. 打开 [Ace Applications](https://platform.acedata.cloud/console/applications)，先注册或登录 Ace。
-2. 找到 **General application（通用应用）**。可复制卡片上的 API Key，或进入 **Keys / Manage Keys → Create** 创建本扩展专用 Key。
-3. 创建时检查有效期、使用限额、Allowed APIs。只开放需要的生成/查询接口，确认服务权限、[当前价格](https://platform.acedata.cloud/models)及余额。生成和任务查询是两个操作，允许查询不等于允许生成。
-4. 复制裸 token，不加引号或 `Bearer `。`platform-...` 是账号管理令牌，不能替代图片、视频或音乐服务的应用 Key。
-
-![通用应用的API Key复制入口，真实界面参考](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
-
-![创建独立Key和可选权限限制，真实界面参考](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-上图来自 Ace SunoDify 已有真实平台截图，固定到原始提交；界面标签为英文，仅说明取 Key，不证明本扩展已发布。不要把真实 Key 放到截图、提示词或Git提交。
-
-## 3. 粘贴到VS Code并选工具
-
-运行命令 **{svc.display_name}: Set Ace Data Cloud API Key**，粘贴应用 Token；保存于 VS Code SecretStorage。服务器地址为 `{svc.hosted_url}`。若要求信任服务器，先核对地址。
-
-打开 **Chat: Manage Language Models**，使所选模型可见，再在 Chat 选择它；可安装独立的 [Ace Chat Models](https://marketplace.visualstudio.com/items?itemName=acedatacloud.chat-models)。打开 **Agent → Configure Tools**，只勾选 `{reference or query}`，列表为空时先 Update Tools。组织禁用 BYOK 时遵守管理员政策。
-
-![真实VS Code模型管理界面参考](https://raw.githubusercontent.com/AceDataCloud/VSCodeModelProvider/667593eb14bf15d434a1c41d47ef1f39199f7d68/assets/tutorial/02-manage-models.png)
-
-![真实VS Code工具选择界面参考](https://raw.githubusercontent.com/AceDataCloud/MCPs/537d5767aea410db930e4b01faf5dd14580c8ba7/vscode-bundle/assets/tutorial/04-tools.png)
-
-VS Code 1.141历史真实截图于2026-10-09收入教程；工具图以OpenAI为例，实际选择本服务和上面指定的工具。不是当前新版本截图，也不能当作本独立卡片已经实测。完整模型设置见 [Ace模型教程](https://github.com/AceDataCloud/VSCodeModelProvider#4-show-the-model-in-chat)。
-
-## 4. 首次验证与同ID结果查询
-
-```text
-{prompt}
-```
-
-模型说明工具不生成媒体，也不证明生成权限；没有已完成任务时，图片服务停在工具发现，不要为验安装新发生成。聊天模型和辅助请求仍可能收费，先查模型价格。已有任务只用 `{query}` 查询同一个原ID（将 `TASK_ID` 替换为自己的原任务ID），直至成功或失败；打开结果媒体，并在 [Usage](https://platform.acedata.cloud/console/usage) 对应原生成任务及Credits账单。accepted、绿色聊天回合都不等于最终媒体成功，不要重新生成来轮询。
-
-## 5. 常见问题
-
-- 看不到模型：先完成 Manage Language Models 和模型扩展设置；不要绕过组织政策。
-- 看不到工具：Update Tools、确认工作区和服务器信任，停用重复的合集/手工副本。
-- 401/403：查Key完整性、应用/服务访问权限、有效期、限额、Allowed APIs与余额。
-- 任务未完成：保留原ID继续查；429或5xx先核原任务和Usage，不自动付费重试。
-
-更多服务说明见 [{svc.docs_label}]({svc.docs_url})。支持排查时提供task/trace ID，不提供Key。
-"""
-    if auth_check:
-        text = text.replace("## 5. 常见问题", auth_check + "\n## 5. 常见问题", 1)
-    return render_marketing_readme(text, svc.alias, "vscode_marketplace")
+        tools = {name: translations[name] for name in tools}
+        install = f"在 VS Code 1.101 或更高版本中，从发布者 **{svc.publisher}** 安装 [{svc.display_name}]({listing})。"
+        get_key = (
+            f"登录[我的应用]({svc.credential_url})，打开通用应用。没有密钥时先创建 API Key，再点图中 **① 复制**。"
+            "如需独立密钥，点 **② 管理密钥 → 创建**。"
+        )
+        first_use = f"在 **Chat → Agent** 中选择支持工具的模型，打开 **Configure Tools**，启用 **{svc.display_name}**，请它只调用 `{first}` 查看支持的模型。"
+    localized_intro = {
+        "suno": "在 VS Code Chat 中生成歌曲、处理音轨并查询已有任务。",
+        "seedance": "从文字或参考素材生成视频，并查询原任务的结果。",
+        "happyhorse": "在 VS Code 中生成、编辑视频并查询已有任务。",
+        "openai": "使用 GPT Image 生成和编辑图像，并查询原任务。",
+        "nanobanana": "在 VS Code Chat 中生成和编辑图像。",
+    }
+    lines = [
+        f"# {svc.display_name}",
+        "",
+        localized_intro[svc.alias] if chinese else svc.tagline,
+        "",
+    ]
+    if svc.alias in LOCALIZED:
+        other = ("English", "README.md") if chinese else ("简体中文", "README.zh-CN.md")
+        lines += [f"[{other[0]}]({svc.repo_url}/blob/main/vscode/{other[1]})", ""]
+    lines += [
+        "## 安装与使用" if chinese else "## Setup",
+        "",
+        "1. " + install,
+        "2. " + get_key,
+        "",
+        f"   ![{'Create and copy an account token' if account else 'Copy the masked application key or open Manage Keys'}]({screen})",
+        "",
+    ]
+    command = f"{svc.display_name}: Set Ace Data Cloud {label}"
+    lines += [
+        f"3. 从命令面板运行 **{command}**，粘贴裸 Key；VS Code 使用 SecretStorage 保存。"
+        if chinese
+        else f"3. In the Command Palette, run **{command}** and paste the raw {label.lower()}. VS Code stores it in SecretStorage.",
+        "4. " + first_use,
+        "",
+    ]
+    if svc.domain in {"image", "video", "music", "audio"}:
+        lines += [
+            "生成前核对价格。提交一次后保存原任务 ID，用它查询结果。"
+            if chinese
+            else "Check pricing before generating. If a request returns a task ID, keep it and query that same task for the result.",
+            "",
+        ]
+    if svc.docs_url:
+        lines += [
+            f"[{'服务指南与用量说明' if chinese else svc.docs_label}]({svc.docs_url})",
+            "",
+        ]
+    lines += ["## 工具" if chinese else "## Tools", ""]
+    if account:
+        lines += [
+            "The tools visible in Chat depend on your account permissions. "
+            f"[Full registered tool list]({svc.repo_url}/blob/main/tests/snapshots/tools_list.json).",
+            "",
+        ]
+    long = len(tools) > 18
+    if long:
+        lines += [
+            (f"先使用 `{first}`。" if chinese else f"Start with `{first}`."),
+            "",
+            "<details>",
+            (
+                f"<summary>全部 {len(tools)} 个工具</summary>"
+                if chinese
+                else f"<summary>All {len(tools)} tools</summary>"
+            ),
+            "",
+        ]
+    lines += ["| 工具 | 用途 |" if chinese else "| Tool | Purpose |", "|---|---|"]
+    lines += [f"| `{name}` | {tools[name]} |" for name in sorted(tools)]
+    if long:
+        lines += ["", "</details>"]
+    lines += [
+        "",
+        "### 手动配置 `mcp.json`" if chinese else "### Alternative: manual `mcp.json`",
+        "",
+        "使用 **MCP: Open User Configuration** 或工作区中的 `.vscode/mcp.json`。同一服务只注册一次。"
+        if chinese
+        else "Use **MCP: Open User Configuration** or a workspace's `.vscode/mcp.json` instead of enabling the same server twice.",
+        "",
+        "```json",
+        manual_config(svc),
+        "```",
+        "",
+    ]
+    return render_marketing_readme("\n".join(lines), svc.alias, "vscode")
 
 
 VSCODEIGNORE = """.vscode/**
@@ -760,10 +563,16 @@ def process(svc: Service, *, dry_run: bool) -> list[str]:
     vscode_dir = ROOT / svc.alias / "vscode"
     vscode_dir.mkdir(parents=True, exist_ok=True)
 
-    tools = extract_tools(ROOT / svc.alias / "README.md")
+    if svc.status == "retired":
+        readme = vscode_dir / "README.md"
+        return (
+            [str(readme.relative_to(ROOT))]
+            if write_if_changed(readme, render_readme(svc), dry_run=dry_run)
+            else []
+        )
     pkg_text = render_package_json(svc)
     ext_text = render_extension_js(svc)
-    readme_text = render_readme(svc, tools)
+    readme_text = render_readme(svc)
 
     if write_if_changed(vscode_dir / "package.json", pkg_text, dry_run=dry_run):
         changes.append(f"  {svc.alias}/vscode/package.json")
@@ -771,8 +580,10 @@ def process(svc: Service, *, dry_run: bool) -> list[str]:
         changes.append(f"  {svc.alias}/vscode/extension.js")
     if write_if_changed(vscode_dir / "README.md", readme_text, dry_run=dry_run):
         changes.append(f"  {svc.alias}/vscode/README.md")
-    if svc.alias in BRAND_TOOLS and write_if_changed(
-        vscode_dir / "README.zh-CN.md", render_chinese_readme(svc), dry_run=dry_run
+    if svc.alias in LOCALIZED and write_if_changed(
+        vscode_dir / "README.zh-CN.md",
+        render_readme(svc, chinese=True),
+        dry_run=dry_run,
     ):
         changes.append(f"  {svc.alias}/vscode/README.zh-CN.md")
     if write_if_changed(vscode_dir / ".vscodeignore", VSCODEIGNORE, dry_run=dry_run):
@@ -800,22 +611,15 @@ def main(argv: Iterable[str] | None = None) -> int:
 
     services = load_services()
     if args.check:
-        errors: list[str] = []
-        for svc in services:
-            if selected and svc.alias not in selected:
-                continue
-            readme = (ROOT / svc.alias / "vscode" / "README.md").read_text()
-            if svc.docs_url and svc.docs_url not in readme:
-                errors.append(f"{svc.alias}/vscode/README.md: missing {svc.docs_url}")
-            if not svc.docs_url and "https://docs.acedata.cloud" in readme:
-                errors.append(
-                    f"{svc.alias}/vscode/README.md: retired MCP still links legacy docs"
-                )
-        if errors:
-            print("\n".join(errors), file=sys.stderr)
-            return 1
-        print("VS Code README documentation links match the MCP catalog.")
-        return 0
+        stale = [
+            change
+            for svc in services
+            if not selected or svc.alias in selected
+            for change in process(svc, dry_run=True)
+        ]
+        if stale:
+            print("Stale VS Code files:\n" + "\n".join(stale), file=sys.stderr)
+        return int(bool(stale))
 
     total_changes = 0
     for svc in services:

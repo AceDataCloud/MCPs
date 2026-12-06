@@ -1,7 +1,7 @@
 {
   "name": "mcp-grok",
   "displayName": "Grok MCP",
-  "description": "Google Grok video generation — Grok 2, Grok 3, Grok 3.1 (incl. fast variants and upscale).",
+  "description": "Grok Imagine video generation — text-to-video and image-to-video.",
   "version": "0.3.0",
   "publisher": "acedatacloud",
   "icon": "icon.png",
@@ -20,9 +20,11 @@
     "copilot",
     "ace data cloud",
     "grok",
-    "google grok",
+    "grok imagine",
+    "xai",
     "video generation",
-    "text to video"
+    "text to video",
+    "image to video"
   ],
   "galleryBanner": {
     "color": "#0E1117",

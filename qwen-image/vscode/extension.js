@@ -14,7 +14,7 @@
 const vscode = require("vscode");
 
 const PROVIDER_ID = "acedatacloud.qwen-image";
-const SERVER_LABEL = "Qwen Image";
+const SERVER_LABEL = "Qwen Image MCP";
 const SERVER_URL = "https://qwen-image.mcp.acedata.cloud/mcp";
 const SET_TOKEN_CMD = "acedatacloud.qwen-image.setApiToken";
 const CLEAR_TOKEN_CMD = "acedatacloud.qwen-image.clearApiToken";

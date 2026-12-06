@@ -4,6 +4,7 @@ const { createHash } = require('node:crypto');
 const path = require('node:path');
 
 const SERVICES = Object.freeze({
+  acemusic: { directory: 'acemusic/vscode', extension: 'mcp-acemusic', mirror: 'AceDataCloud/AceMusicMCP' },
   suno: { directory: 'suno/vscode', extension: 'mcp-suno', mirror: 'AceDataCloud/SunoMCP' },
   seedance: { directory: 'seedance/vscode', extension: 'mcp-seedance', mirror: 'AceDataCloud/SeedanceMCP' },
   happyhorse: { directory: 'happyhorse/vscode', extension: 'mcp-happyhorse', mirror: 'AceDataCloud/HappyHorseMCP' },
