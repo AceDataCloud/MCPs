@@ -51,8 +51,10 @@ class BrandPackagesTest(unittest.TestCase):
                     self.assertIn(
                         f"{svc.display_name}: Set Ace Data Cloud {credential}", text
                     )
-                    self.assertIn("utm_source=vscode&", text)
-                    self.assertNotIn("utm_source=vscode_marketplace", text)
+                    platform_links = re.findall(r"https://platform\.acedata\.cloud/[^)\s]+", text)
+                    self.assertTrue(platform_links)
+                    for url in platform_links:
+                        self.assertEqual(parse_qs(urlsplit(url).query).get("utm_source"), ["vscode"])
                     self.assertIn("![", text)
                     config = json.loads(
                         re.search(r"```json\n(.*?)\n```", text, re.S)[1]
