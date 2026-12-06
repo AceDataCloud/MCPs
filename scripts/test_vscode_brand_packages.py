@@ -163,6 +163,12 @@ class BrandPackagesTest(unittest.TestCase):
             ).read_text()
         )
         events = config.get("on", config.get(True))
+        self.assertEqual(
+            config["jobs"]["select"]["if"],
+            "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_marketplace_requirements",
+        )
+        self.assertEqual(config["jobs"]["verify-publisher"]["if"], "github.event_name == 'push'")
+        self.assertEqual(config["jobs"]["publish"]["needs"], "select")
         self.assertIs(
             events["workflow_dispatch"]["inputs"]["confirm_marketplace_requirements"][
                 "default"

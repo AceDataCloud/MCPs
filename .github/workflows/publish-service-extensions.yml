@@ -1,6 +1,11 @@
 name: Publish independent Ace service extensions
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-service-extensions.yml'
+      - 'scripts/vscode-marketplace/**'
   workflow_dispatch:
     inputs:
       service:
@@ -22,8 +27,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify-publisher:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/vscode-marketplace/package-lock.json
+      - run: npm ci --prefix scripts/vscode-marketplace
+      - name: Verify Marketplace access for the existing publisher
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          test -n "$VSCE_PAT"
+          scripts/vscode-marketplace/node_modules/.bin/vsce verify-pat acedatacloud
+
   select:
-    if: github.ref == 'refs/heads/main' && inputs.confirm_marketplace_requirements
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_marketplace_requirements
     runs-on: ubuntu-latest
     outputs:
       services: ${{ steps.matrix.outputs.services }}
