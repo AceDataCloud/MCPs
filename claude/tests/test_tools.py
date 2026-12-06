@@ -25,6 +25,9 @@ def test_model_projection_matches_each_operation():
     assert "claude-fable-5-2" in get_args(MessagesModel)
     assert "claude-fable-5-2" not in get_args(CountTokensModel)
     assert "claude-fable-5-2" in get_args(ChatModel)
+    assert "claude-sonnet-5-5" in get_args(ChatModel)
+    assert "claude-sonnet-5-5" in get_args(MessagesModel)
+    assert "claude-sonnet-5-5" in get_args(CountTokensModel)
 
 
 @pytest.mark.parametrize(
@@ -65,6 +68,16 @@ def test_model_projection_matches_each_operation():
                 "choices": [{"message": {"role": "assistant", "content": "Hi"}}],
                 "usage": {"total_tokens": 5},
             },
+        ),
+        (
+            "claude_chat_completion",
+            {
+                "model": "claude-sonnet-5-5",
+                "messages": [{"role": "user", "content": "Hi"}],
+            },
+            "/v1/chat/completions",
+            {"stream": False},
+            {"choices": [{"message": {"role": "assistant", "content": "Hi"}}]},
         ),
     ],
 )
