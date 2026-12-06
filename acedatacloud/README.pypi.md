@@ -85,7 +85,7 @@ Admin tools require their exact permission grants, not just an admin label.
 | `acedatacloud_get_apis_usage` | Get apis usage. Backend account permissions and ownership checks apply. | public | public |
 | `acedatacloud_get_datasets_id` | Get datasets id. Backend account permissions and ownership checks apply. | public | public |
 | `acedatacloud_get_doc` | Fetch one documentation page by UUID. | public | public |
-| `acedatacloud_get_documents_openapi.json` | Get documents openapi.json. Backend account permissions and ownership checks apply. | public | public |
+| `acedatacloud_get_document_openapi_spec` | Get documents openapi.json. Backend account permissions and ownership checks apply. | public | public |
 | `acedatacloud_get_integrations_id` | Get integrations id. Backend account permissions and ownership checks apply. | public | public |
 | `acedatacloud_get_model` | Find models by ID or name. | public | public |
 | `acedatacloud_get_pricing` | Get one service's display pricing. | public | public |
@@ -130,6 +130,8 @@ Admin tools require their exact permission grants, not just an admin label.
 |------|-------------|----------|----------------------|
 | `acedatacloud_apply_invoice` | Apply for an invoice. | account | authenticated |
 | `acedatacloud_cancel_invoice` | Cancel an invoice. | account | authenticated |
+| `acedatacloud_claim_recharge_card_allocation` | Create recharge cards allocations claim. Backend account permissions and ownership checks apply. | account | applications:write |
+| `acedatacloud_close_recharge_card_allocation` | Create recharge cards allocations close. Backend account permissions and ownership checks apply. | account | applications:write |
 | `acedatacloud_confirm_auto_recharge_setup` | Confirm saved card setup. | account | auto-recharge:write |
 | `acedatacloud_create_auto_recharge` | Create auto recharge. | account | auto-recharge:write |
 | `acedatacloud_create_auto_recharge_configs_cancel_setup` | Create auto recharge configs cancel setup. Backend account permissions and ownership checks apply. | account | auto-recharge:write |
@@ -147,8 +149,6 @@ Admin tools require their exact permission grants, not just an admin label.
 | `acedatacloud_create_orders_update_price` | Create orders update price. Backend account permissions and ownership checks apply. | admin | orders:write:any |
 | `acedatacloud_create_recharge_cards_admin_issue` | Create recharge cards admin issue. Backend account permissions and ownership checks apply. | admin | recharge-cards:write:any |
 | `acedatacloud_create_recharge_cards_allocations` | Create recharge cards allocations. Backend account permissions and ownership checks apply. | account | applications:write |
-| `acedatacloud_create_recharge_cards_allocations_claim` | Create recharge cards allocations claim. Backend account permissions and ownership checks apply. | account | applications:write |
-| `acedatacloud_create_recharge_cards_allocations_close` | Create recharge cards allocations close. Backend account permissions and ownership checks apply. | account | applications:write |
 | `acedatacloud_create_recharge_cards_recipients_resolve` | Create recharge cards recipients resolve. Backend account permissions and ownership checks apply. | account | applications:write |
 | `acedatacloud_create_recharge_cards_redeem` | Create recharge cards redeem. Backend account permissions and ownership checks apply. | account | recharge-cards:redeem |
 | `acedatacloud_delete_auto_recharge` | Delete auto recharge. | account | auto-recharge:write |
@@ -251,8 +251,6 @@ Admin tools require their exact permission grants, not just an admin label.
 | `acedatacloud_create_coin_wallet_calculator` | Create coin wallet calculator. Backend account permissions and ownership checks apply. | account | authenticated |
 | `acedatacloud_create_coin_wallet_unbind` | Create coin wallet unbind. Backend account permissions and ownership checks apply. | account | authenticated |
 | `acedatacloud_create_distribution_redemptions_redeem` | Create distribution redemptions redeem. Backend account permissions and ownership checks apply. | account | authenticated |
-| `acedatacloud_create_distribution_statuses_update_level` | Create distribution statuses update level. Backend account permissions and ownership checks apply. | admin | distribution:write:any |
-| `acedatacloud_create_distribution_statuses_update_reward` | Create distribution statuses update reward. Backend account permissions and ownership checks apply. | admin | distribution:write:any |
 | `acedatacloud_create_surveys_admin_templates` | Create surveys admin templates. Backend account permissions and ownership checks apply. | admin | surveys:write |
 | `acedatacloud_create_wallet_challenge` | Coin Wallet Challenge | account | authenticated |
 | `acedatacloud_delete_surveys_admin_templates_id` | Delete surveys admin templates id. Backend account permissions and ownership checks apply. | admin | surveys:write |
@@ -289,6 +287,8 @@ Admin tools require their exact permission grants, not just an admin label.
 | `acedatacloud_submit_survey` | Surveys Submit | account | authenticated |
 | `acedatacloud_update_coin_wallet_visibility` | Update coin wallet visibility. Backend account permissions and ownership checks apply. | account | authenticated |
 | `acedatacloud_update_content_reports_admin_id` | Update content reports admin id. Backend account permissions and ownership checks apply. | admin | content-reports:write |
+| `acedatacloud_update_distribution_level` | Create distribution statuses update level. Backend account permissions and ownership checks apply. | admin | distribution:write:any |
+| `acedatacloud_update_distribution_reward` | Create distribution statuses update reward. Backend account permissions and ownership checks apply. | admin | distribution:write:any |
 | `acedatacloud_update_email_preference` | Preferences Update | account | authenticated |
 | `acedatacloud_update_surveys_admin_templates_id` | Update surveys admin templates id. Backend account permissions and ownership checks apply. | admin | surveys:write |
 
@@ -420,7 +420,6 @@ Admin tools require their exact permission grants, not just an admin label.
 |------|-------------|----------|----------------------|
 | `acedatacloud_confirm_x402_authorization` | X402 Confirm | account | authenticated |
 | `acedatacloud_confirm_x402_revocation` | X402 Revoke | account | authenticated |
-| `acedatacloud_create_x402_payment_authorization_revoke_setup` | Create x402 payment authorization revoke setup. Backend account permissions and ownership checks apply. | account | coin:write |
 | `acedatacloud_create_x402_transaction_prepare` | Create x402 transaction prepare. Backend account permissions and ownership checks apply. | account | coin:write |
 | `acedatacloud_create_x402_transaction_status` | Create x402 transaction status. Backend account permissions and ownership checks apply. | account | coin:write |
 | `acedatacloud_create_x402_transaction_submit` | Create x402 transaction submit. Backend account permissions and ownership checks apply. | account | coin:write |
@@ -428,6 +427,7 @@ Admin tools require their exact permission grants, not just an admin label.
 | `acedatacloud_enable_x402_authorization` | X402 Enable | account | authenticated |
 | `acedatacloud_get_x402_authorization` | X402 Current | account | authenticated |
 | `acedatacloud_setup_x402_authorization` | X402 Setup | account | authenticated |
+| `acedatacloud_x402_setup_authorization_revocation` | Create x402 payment authorization revoke setup. Backend account permissions and ownership checks apply. | account | coin:write |
 
 ### Administration & risk
 

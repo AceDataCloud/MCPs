@@ -63,6 +63,12 @@ def source_span(source: bytes, node: ast.AST) -> tuple[int, int]:
 
 def render_server(source: bytes, icon: dict[str, str]) -> bytes:
     tree = ast.parse(source)
+    server_types = {"FastMCP"} | {
+        node.name
+        for node in tree.body
+        if isinstance(node, ast.ClassDef)
+        and any(isinstance(base, ast.Name) and base.id == "FastMCP" for base in node.bases)
+    }
     calls = [
         node.value
         for node in tree.body
@@ -70,7 +76,7 @@ def render_server(source: bytes, icon: dict[str, str]) -> bytes:
         and any(isinstance(target, ast.Name) and target.id == "mcp" for target in node.targets)
         and isinstance(node.value, ast.Call)
         and isinstance(node.value.func, ast.Name)
-        and node.value.func.id == "FastMCP"
+        and node.value.func.id in server_types
     ]
     if len(calls) != 1:
         raise ValueError("expected exactly one existing mcp = FastMCP(...) initialization")

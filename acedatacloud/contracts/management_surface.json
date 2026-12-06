@@ -553,7 +553,7 @@
       "path": "/x402/payment-authorization/setup/",
       "handler": "X402PaymentAuthorizationSetupView",
       "coverage": "covered",
-      "tool": "acedatacloud_create_x402_payment_authorization_setup"
+      "tool": "acedatacloud_x402_setup_payment_authorization"
     },
     {
       "method": "POST",
@@ -581,35 +581,35 @@
       "path": "/x402/payment-authorization/confirm/",
       "handler": "X402PaymentAuthorizationConfirmView",
       "coverage": "covered",
-      "tool": "acedatacloud_create_x402_payment_authorization_confirm"
+      "tool": "acedatacloud_x402_confirm_payment_authorization"
     },
     {
       "method": "POST",
       "path": "/x402/payment-authorization/disable/",
       "handler": "X402PaymentAuthorizationDisableView",
       "coverage": "covered",
-      "tool": "acedatacloud_create_x402_payment_authorization_disable"
+      "tool": "acedatacloud_x402_disable_payment_authorization"
     },
     {
       "method": "POST",
       "path": "/x402/payment-authorization/enable/",
       "handler": "X402PaymentAuthorizationEnableView",
       "coverage": "covered",
-      "tool": "acedatacloud_create_x402_payment_authorization_enable"
+      "tool": "acedatacloud_x402_enable_payment_authorization"
     },
     {
       "method": "POST",
       "path": "/x402/payment-authorization/revoke-setup/",
       "handler": "X402PaymentAuthorizationRevokeSetupView",
       "coverage": "covered",
-      "tool": "acedatacloud_create_x402_payment_authorization_revoke_setup"
+      "tool": "acedatacloud_x402_setup_authorization_revocation"
     },
     {
       "method": "POST",
       "path": "/x402/payment-authorization/revoke-confirm/",
       "handler": "X402PaymentAuthorizationRevokeConfirmView",
       "coverage": "covered",
-      "tool": "acedatacloud_create_x402_payment_authorization_revoke_confirm"
+      "tool": "acedatacloud_x402_confirm_authorization_revocation"
     },
     {
       "method": "GET",
@@ -1393,7 +1393,7 @@
       "path": "/documents/{lookup_value}/openapi.json",
       "handler": "DocumentOpenAPIView",
       "coverage": "covered",
-      "tool": "acedatacloud_get_documents_openapi.json"
+      "tool": "acedatacloud_get_document_openapi_spec"
     },
     {
       "method": "GET",
@@ -1624,14 +1624,14 @@
       "path": "/recharge-cards/allocations/{id}/close/",
       "handler": "AllocationCloseView",
       "coverage": "covered",
-      "tool": "acedatacloud_create_recharge_cards_allocations_close"
+      "tool": "acedatacloud_close_recharge_card_allocation"
     },
     {
       "method": "POST",
       "path": "/recharge-cards/allocations/{id}/{token}/claim/",
       "handler": "AllocationClaimView",
       "coverage": "covered",
-      "tool": "acedatacloud_create_recharge_cards_allocations_claim"
+      "tool": "acedatacloud_claim_recharge_card_allocation"
     },
     {
       "method": "GET",
@@ -2163,14 +2163,14 @@
       "path": "/distribution-statuses/{id}/update-level/",
       "handler": "DistributionStatusViewSet",
       "coverage": "covered",
-      "tool": "acedatacloud_create_distribution_statuses_update_level"
+      "tool": "acedatacloud_update_distribution_level"
     },
     {
       "method": "POST",
       "path": "/distribution-statuses/{id}/update-reward/",
       "handler": "DistributionStatusViewSet",
       "coverage": "covered",
-      "tool": "acedatacloud_create_distribution_statuses_update_reward"
+      "tool": "acedatacloud_update_distribution_reward"
     },
     {
       "method": "GET",
@@ -5949,7 +5949,7 @@
     },
     {
       "operation_id": "surface.create_x402_payment_authorization_setup",
-      "name": "acedatacloud_create_x402_payment_authorization_setup",
+      "name": "acedatacloud_x402_setup_payment_authorization",
       "method": "POST",
       "path": "/x402/payment-authorization/setup/",
       "domain": "X402",
@@ -6077,7 +6077,7 @@
     },
     {
       "operation_id": "surface.create_x402_payment_authorization_confirm",
-      "name": "acedatacloud_create_x402_payment_authorization_confirm",
+      "name": "acedatacloud_x402_confirm_payment_authorization",
       "method": "POST",
       "path": "/x402/payment-authorization/confirm/",
       "domain": "X402",
@@ -6107,7 +6107,7 @@
     },
     {
       "operation_id": "surface.create_x402_payment_authorization_disable",
-      "name": "acedatacloud_create_x402_payment_authorization_disable",
+      "name": "acedatacloud_x402_disable_payment_authorization",
       "method": "POST",
       "path": "/x402/payment-authorization/disable/",
       "domain": "X402",
@@ -6131,7 +6131,7 @@
     },
     {
       "operation_id": "surface.create_x402_payment_authorization_enable",
-      "name": "acedatacloud_create_x402_payment_authorization_enable",
+      "name": "acedatacloud_x402_enable_payment_authorization",
       "method": "POST",
       "path": "/x402/payment-authorization/enable/",
       "domain": "X402",
@@ -6155,7 +6155,7 @@
     },
     {
       "operation_id": "surface.create_x402_payment_authorization_revoke_setup",
-      "name": "acedatacloud_create_x402_payment_authorization_revoke_setup",
+      "name": "acedatacloud_x402_setup_authorization_revocation",
       "method": "POST",
       "path": "/x402/payment-authorization/revoke-setup/",
       "domain": "X402",
@@ -6179,7 +6179,7 @@
     },
     {
       "operation_id": "surface.create_x402_payment_authorization_revoke_confirm",
-      "name": "acedatacloud_create_x402_payment_authorization_revoke_confirm",
+      "name": "acedatacloud_x402_confirm_authorization_revocation",
       "method": "POST",
       "path": "/x402/payment-authorization/revoke-confirm/",
       "domain": "X402",
@@ -10252,7 +10252,7 @@
     },
     {
       "operation_id": "surface.get_documents_openapi.json",
-      "name": "acedatacloud_get_documents_openapi.json",
+      "name": "acedatacloud_get_document_openapi_spec",
       "method": "GET",
       "path": "/documents/{lookup_value}/openapi.json",
       "domain": "Documents",
@@ -11250,7 +11250,7 @@
     },
     {
       "operation_id": "surface.create_recharge_cards_allocations_close",
-      "name": "acedatacloud_create_recharge_cards_allocations_close",
+      "name": "acedatacloud_close_recharge_card_allocation",
       "method": "POST",
       "path": "/recharge-cards/allocations/{id}/close/",
       "domain": "Recharge Cards",
@@ -11276,7 +11276,7 @@
     },
     {
       "operation_id": "surface.create_recharge_cards_allocations_claim",
-      "name": "acedatacloud_create_recharge_cards_allocations_claim",
+      "name": "acedatacloud_claim_recharge_card_allocation",
       "method": "POST",
       "path": "/recharge-cards/allocations/{id}/{token}/claim/",
       "domain": "Recharge Cards",
@@ -14007,7 +14007,7 @@
     },
     {
       "operation_id": "surface.create_distribution_statuses_update_level",
-      "name": "acedatacloud_create_distribution_statuses_update_level",
+      "name": "acedatacloud_update_distribution_level",
       "method": "POST",
       "path": "/distribution-statuses/{id}/update-level/",
       "domain": "Distribution Statuses",
@@ -14037,7 +14037,7 @@
     },
     {
       "operation_id": "surface.create_distribution_statuses_update_reward",
-      "name": "acedatacloud_create_distribution_statuses_update_reward",
+      "name": "acedatacloud_update_distribution_reward",
       "method": "POST",
       "path": "/distribution-statuses/{id}/update-reward/",
       "domain": "Distribution Statuses",

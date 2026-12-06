@@ -16,6 +16,7 @@ args = parser.parse_args()
 root = Path(__file__).resolve().parents[1] / "acedatacloud"
 sys.path.insert(0, str(root))
 from contracts.platform_operations import OPERATIONS
+from contracts.tool_names import LEGACY_TOOL_NAMES
 
 
 def norm(path):
@@ -177,8 +178,11 @@ for row in rows:
             .replace("configuration_providers_capabilities_", "configuration_capabilities_")
         )
         name = "acedatacloud_" + verb + "_" + static
+        operation_name = name
+        name = LEGACY_TOOL_NAMES.get(name, name)
         if name in names:
             name += "_detail" if method == "GET" else "_record"
+            operation_name = name
         if name in names:
             raise RuntimeError(name)
         names.add(name)
@@ -195,7 +199,7 @@ for row in rows:
         if actual.endswith(("/setup/", "/setup")):
             disclosure = ["/setup_token"]
         spec = {
-            "operation_id": "surface." + name.removeprefix("acedatacloud_"),
+            "operation_id": "surface." + operation_name.removeprefix("acedatacloud_"),
             "name": name,
             "method": method,
             "path": rec["path"],

@@ -277,6 +277,53 @@
     }
   },
   {
+    "name": "acedatacloud_claim_recharge_card_allocation",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "token": {
+          "title": "Token",
+          "type": "string"
+        },
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "token"
+      ],
+      "title": "acedatacloud_claim_recharge_card_allocationArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "acedatacloud_close_recharge_card_allocation",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "acedatacloud_close_recharge_card_allocationArguments",
+      "type": "object"
+    }
+  },
+  {
     "name": "acedatacloud_confirm_auto_recharge_setup",
     "inputSchema": {
       "properties": {
@@ -5414,72 +5461,6 @@
     }
   },
   {
-    "name": "acedatacloud_create_distribution_statuses_update_level",
-    "inputSchema": {
-      "properties": {
-        "id": {
-          "title": "Id",
-          "type": "string"
-        },
-        "level_id": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_distribution_statuses_update_level_level_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Level Id"
-        },
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "id"
-      ],
-      "title": "acedatacloud_create_distribution_statuses_update_levelArguments",
-      "type": "object"
-    }
-  },
-  {
-    "name": "acedatacloud_create_distribution_statuses_update_reward",
-    "inputSchema": {
-      "properties": {
-        "id": {
-          "title": "Id",
-          "type": "string"
-        },
-        "expected_reward": {
-          "description": "acedatacloud_create_distribution_statuses_update_reward_expected_reward",
-          "title": "Expected Reward",
-          "type": "string"
-        },
-        "reward": {
-          "description": "acedatacloud_create_distribution_statuses_update_reward_reward",
-          "title": "Reward",
-          "type": "string"
-        },
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "id",
-        "expected_reward",
-        "reward"
-      ],
-      "title": "acedatacloud_create_distribution_statuses_update_rewardArguments",
-      "type": "object"
-    }
-  },
-  {
     "name": "acedatacloud_create_email_audiences_candidates",
     "inputSchema": {
       "properties": {
@@ -7980,53 +7961,6 @@
     }
   },
   {
-    "name": "acedatacloud_create_recharge_cards_allocations_claim",
-    "inputSchema": {
-      "properties": {
-        "id": {
-          "title": "Id",
-          "type": "string"
-        },
-        "token": {
-          "title": "Token",
-          "type": "string"
-        },
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "id",
-        "token"
-      ],
-      "title": "acedatacloud_create_recharge_cards_allocations_claimArguments",
-      "type": "object"
-    }
-  },
-  {
-    "name": "acedatacloud_create_recharge_cards_allocations_close",
-    "inputSchema": {
-      "properties": {
-        "id": {
-          "title": "Id",
-          "type": "string"
-        },
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "id"
-      ],
-      "title": "acedatacloud_create_recharge_cards_allocations_closeArguments",
-      "type": "object"
-    }
-  },
-  {
     "name": "acedatacloud_create_recharge_cards_recipients_resolve",
     "inputSchema": {
       "properties": {
@@ -10515,198 +10449,6 @@
         "id"
       ],
       "title": "acedatacloud_create_webhooks_testArguments",
-      "type": "object"
-    }
-  },
-  {
-    "name": "acedatacloud_create_x402_payment_authorization_confirm",
-    "inputSchema": {
-      "properties": {
-        "user_id": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_x402_payment_authorization_confirm_user_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "User Id"
-        },
-        "setup_token": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_x402_payment_authorization_confirm_setup_token"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Setup Token"
-        },
-        "challenge_id": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_x402_payment_authorization_confirm_challenge_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Challenge Id"
-        },
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "title": "acedatacloud_create_x402_payment_authorization_confirmArguments",
-      "type": "object"
-    }
-  },
-  {
-    "name": "acedatacloud_create_x402_payment_authorization_disable",
-    "inputSchema": {
-      "properties": {
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "title": "acedatacloud_create_x402_payment_authorization_disableArguments",
-      "type": "object"
-    }
-  },
-  {
-    "name": "acedatacloud_create_x402_payment_authorization_enable",
-    "inputSchema": {
-      "properties": {
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "title": "acedatacloud_create_x402_payment_authorization_enableArguments",
-      "type": "object"
-    }
-  },
-  {
-    "name": "acedatacloud_create_x402_payment_authorization_revoke_confirm",
-    "inputSchema": {
-      "properties": {
-        "user_id": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_x402_payment_authorization_revoke_confirm_user_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "User Id"
-        },
-        "setup_token": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_x402_payment_authorization_revoke_confirm_setup_token"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Setup Token"
-        },
-        "challenge_id": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_x402_payment_authorization_revoke_confirm_challenge_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Challenge Id"
-        },
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "title": "acedatacloud_create_x402_payment_authorization_revoke_confirmArguments",
-      "type": "object"
-    }
-  },
-  {
-    "name": "acedatacloud_create_x402_payment_authorization_revoke_setup",
-    "inputSchema": {
-      "properties": {
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "title": "acedatacloud_create_x402_payment_authorization_revoke_setupArguments",
-      "type": "object"
-    }
-  },
-  {
-    "name": "acedatacloud_create_x402_payment_authorization_setup",
-    "inputSchema": {
-      "properties": {
-        "wallet": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_x402_payment_authorization_setup_wallet"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Wallet"
-        },
-        "daily_limit_atomic": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_x402_payment_authorization_setup_daily_limit_atomic"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Daily Limit Atomic"
-        },
-        "expiry_ts": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_create_x402_payment_authorization_setup_expiry_ts"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Expiry Ts"
-        },
-        "confirm": {
-          "default": false,
-          "title": "Confirm",
-          "type": "boolean"
-        }
-      },
-      "title": "acedatacloud_create_x402_payment_authorization_setupArguments",
       "type": "object"
     }
   },
@@ -15074,6 +14816,63 @@
     }
   },
   {
+    "name": "acedatacloud_get_document_openapi_spec",
+    "inputSchema": {
+      "properties": {
+        "lookup_value": {
+          "title": "Lookup Value",
+          "type": "string"
+        },
+        "lang": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_get_document_openapi_spec_lang"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lang"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_get_document_openapi_spec_limit",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit"
+        },
+        "offset": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_get_document_openapi_spec_offset",
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Offset"
+        }
+      },
+      "required": [
+        "lookup_value"
+      ],
+      "title": "acedatacloud_get_document_openapi_specArguments",
+      "type": "object"
+    }
+  },
+  {
     "name": "acedatacloud_get_documents_lookup_value",
     "inputSchema": {
       "properties": {
@@ -15127,63 +14926,6 @@
         "lookup_value"
       ],
       "title": "acedatacloud_get_documents_lookup_valueArguments",
-      "type": "object"
-    }
-  },
-  {
-    "name": "acedatacloud_get_documents_openapi.json",
-    "inputSchema": {
-      "properties": {
-        "lookup_value": {
-          "title": "Lookup Value",
-          "type": "string"
-        },
-        "lang": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_get_documents_openapi.json_lang"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Lang"
-        },
-        "limit": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_get_documents_openapi.json_limit",
-              "maximum": 100,
-              "minimum": 1,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Limit"
-        },
-        "offset": {
-          "anyOf": [
-            {
-              "description": "acedatacloud_get_documents_openapi.json_offset",
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Offset"
-        }
-      },
-      "required": [
-        "lookup_value"
-      ],
-      "title": "acedatacloud_get_documents_openapi.jsonArguments",
       "type": "object"
     }
   },
@@ -33128,6 +32870,72 @@
     }
   },
   {
+    "name": "acedatacloud_update_distribution_level",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "level_id": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_update_distribution_level_level_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level Id"
+        },
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "acedatacloud_update_distribution_levelArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "acedatacloud_update_distribution_reward",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "expected_reward": {
+          "description": "acedatacloud_update_distribution_reward_expected_reward",
+          "title": "Expected Reward",
+          "type": "string"
+        },
+        "reward": {
+          "description": "acedatacloud_update_distribution_reward_reward",
+          "title": "Reward",
+          "type": "string"
+        },
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "expected_reward",
+        "reward"
+      ],
+      "title": "acedatacloud_update_distribution_rewardArguments",
+      "type": "object"
+    }
+  },
+  {
     "name": "acedatacloud_update_email_campaigns_id",
     "inputSchema": {
       "properties": {
@@ -36662,6 +36470,198 @@
         "expected_version"
       ],
       "title": "acedatacloud_withdraw_blog_submissionArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "acedatacloud_x402_confirm_authorization_revocation",
+    "inputSchema": {
+      "properties": {
+        "user_id": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_x402_confirm_authorization_revocation_user_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Id"
+        },
+        "setup_token": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_x402_confirm_authorization_revocation_setup_token"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Setup Token"
+        },
+        "challenge_id": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_x402_confirm_authorization_revocation_challenge_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Challenge Id"
+        },
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "title": "acedatacloud_x402_confirm_authorization_revocationArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "acedatacloud_x402_confirm_payment_authorization",
+    "inputSchema": {
+      "properties": {
+        "user_id": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_x402_confirm_payment_authorization_user_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Id"
+        },
+        "setup_token": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_x402_confirm_payment_authorization_setup_token"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Setup Token"
+        },
+        "challenge_id": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_x402_confirm_payment_authorization_challenge_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Challenge Id"
+        },
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "title": "acedatacloud_x402_confirm_payment_authorizationArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "acedatacloud_x402_disable_payment_authorization",
+    "inputSchema": {
+      "properties": {
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "title": "acedatacloud_x402_disable_payment_authorizationArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "acedatacloud_x402_enable_payment_authorization",
+    "inputSchema": {
+      "properties": {
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "title": "acedatacloud_x402_enable_payment_authorizationArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "acedatacloud_x402_setup_authorization_revocation",
+    "inputSchema": {
+      "properties": {
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "title": "acedatacloud_x402_setup_authorization_revocationArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "acedatacloud_x402_setup_payment_authorization",
+    "inputSchema": {
+      "properties": {
+        "wallet": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_x402_setup_payment_authorization_wallet"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wallet"
+        },
+        "daily_limit_atomic": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_x402_setup_payment_authorization_daily_limit_atomic"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Daily Limit Atomic"
+        },
+        "expiry_ts": {
+          "anyOf": [
+            {
+              "description": "acedatacloud_x402_setup_payment_authorization_expiry_ts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expiry Ts"
+        },
+        "confirm": {
+          "default": false,
+          "title": "Confirm",
+          "type": "boolean"
+        }
+      },
+      "title": "acedatacloud_x402_setup_payment_authorizationArguments",
       "type": "object"
     }
   }
