@@ -1,0 +1,243 @@
+{
+  "acedatacloud": {
+    "en": "Check your Ace account balance, usage and applications in AI Assistant.",
+    "zh": "在 AI Assistant 中查看 Ace 账号余额、用量和应用。",
+    "discover": "acedatacloud_get_usage_guide",
+    "tool": "acedatacloud_get_balance",
+    "args": {},
+    "result": "Show the remaining Credits for my applications.",
+    "result_zh": "显示我的各应用剩余 Credits。",
+    "listing": "https://plugins.jetbrains.com/plugin/32618"
+  },
+  "aichat": {
+    "en": "Ask a model a question and work with saved conversations.",
+    "zh": "调用聊天模型回答问题，也可管理已保存的对话。",
+    "discover": "aichat_list_models",
+    "tool": "aichat_create_conversation",
+    "args": {
+      "question": "What is an API? Answer in one sentence."
+    },
+    "result": "Show the model’s reply.",
+    "result_zh": "显示模型返回的回答。"
+  },
+  "face": {
+    "en": "Find facial landmarks in a portrait and apply face transformations.",
+    "zh": "检测肖像的面部关键点，也可执行人脸变换。",
+    "discover": "face_get_usage_guide",
+    "tool": "face_detect_keypoints",
+    "args": {
+      "image_url": "<YOUR_HTTPS_PORTRAIT_URL>"
+    },
+    "result": "Use an authorized portrait URL and display the detected landmarks.",
+    "result_zh": "将占位符换成有权使用的肖像地址，显示返回的面部关键点。",
+    "listing": "https://plugins.jetbrains.com/plugin/32620"
+  },
+  "fish": {
+    "en": "Generate speech from text using Fish Audio voices.",
+    "zh": "用 Fish Audio 音色把文字转换成语音。",
+    "discover": "fish_get_usage_guide",
+    "tool": "fish_generate_audio",
+    "args": {
+      "text": "Welcome to the studio."
+    },
+    "result": "Play the returned audio.",
+    "result_zh": "播放返回的音频。",
+    "task": "fish_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/32619"
+  },
+  "flux": {
+    "en": "Generate or edit images with Flux and run supported video workflows.",
+    "zh": "用 Flux 生成或编辑图片，也可运行支持的视频任务。",
+    "discover": "flux_list_models",
+    "tool": "flux_generate_image",
+    "args": {
+      "prompt": "A blue ceramic mug on a white table",
+      "size": "1:1"
+    },
+    "result": "Open the finished image.",
+    "result_zh": "打开最终图片。",
+    "task": "flux_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/30788"
+  },
+  "grok": {
+    "en": "Generate a Grok video from a prompt or animate a reference image.",
+    "zh": "用 Grok 从描述生成视频，或让参考图动起来。",
+    "discover": "grok_list_actions",
+    "tool": "grok_text_to_video",
+    "args": {
+      "prompt": "A paper boat drifting across a pond"
+    },
+    "result": "Open the finished video.",
+    "result_zh": "打开最终视频。",
+    "task": "grok_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/32534"
+  },
+  "hailuo": {
+    "en": "Generate a Hailuo video from text or a starting image.",
+    "zh": "用海螺从文字或首帧图片生成视频。",
+    "discover": "hailuo_list_models",
+    "tool": "hailuo_generate_video",
+    "args": {
+      "prompt": "A slow pan across a mountain lake"
+    },
+    "result": "Open the finished video.",
+    "result_zh": "打开最终视频。",
+    "task": "hailuo_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/31101"
+  },
+  "kling": {
+    "en": "Create Kling videos and check submitted generation tasks.",
+    "zh": "用可灵生成视频并查询已提交的任务。",
+    "discover": "kling_list_models",
+    "tool": "kling_generate_video",
+    "args": {
+      "prompt": "A heron taking flight over a lake"
+    },
+    "result": "Open the finished video.",
+    "result_zh": "打开最终视频。",
+    "task": "kling_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/31100"
+  },
+  "luma": {
+    "en": "Generate or extend Luma video clips.",
+    "zh": "用 Luma 生成或延长视频片段。",
+    "discover": "luma_list_aspect_ratios",
+    "tool": "luma_generate_video",
+    "args": {
+      "prompt": "A camera travels slowly through a greenhouse"
+    },
+    "result": "Open the finished clip.",
+    "result_zh": "打开最终视频片段。",
+    "task": "luma_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/30785"
+  },
+  "midjourney": {
+    "en": "Generate and transform images using an Ace application with existing Midjourney access.",
+    "zh": "使用已有 Midjourney 权限的 Ace 应用生成或调整图片。",
+    "discover": "midjourney_list_actions",
+    "tool": "midjourney_imagine",
+    "args": {
+      "prompt": "A blue ceramic mug in soft window light"
+    },
+    "result": "Open the finished image.",
+    "result_zh": "打开最终图片。",
+    "task": "midjourney_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/30784"
+  },
+  "minimax": {
+    "en": "Generate MiniMax H3 videos from text, one to nine reference images, or audio with reference images.",
+    "zh": "用 MiniMax H3 从文字、1 至 9 张参考图或音频搭配参考图生成视频。",
+    "discover": "minimax_list_models",
+    "tool": "minimax_generate_video_from_text",
+    "args": {
+      "prompt": "A sailboat crossing calm water at sunrise"
+    },
+    "result": "Open the finished video.",
+    "result_zh": "打开最终视频。",
+    "task": "minimax_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/33394"
+  },
+  "openai": {
+    "en": "Use OpenAI chat, image, embedding and audio tools through Ace Data Cloud.",
+    "zh": "通过 Ace Data Cloud 调用 OpenAI 聊天、图片、向量和音频工具。",
+    "discover": "openai_list_chat_models",
+    "tool": "openai_chat_completion",
+    "args": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain an API in one sentence."
+        }
+      ]
+    },
+    "result": "Read the assistant’s reply.",
+    "result_zh": "查看助手返回的回答。"
+  },
+  "producer": {
+    "en": "Create music with Producer and work with lyrics or existing tracks.",
+    "zh": "用 Producer 创作音乐、处理歌词或已有音轨。",
+    "discover": "producer_list_models",
+    "tool": "producer_generate_music",
+    "args": {
+      "prompt": "A quiet acoustic guitar instrumental"
+    },
+    "result": "Play the finished track.",
+    "result_zh": "播放最终音轨。",
+    "task": "producer_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/31102"
+  },
+  "seedream": {
+    "en": "Generate and edit Seedream images from a prompt or reference image.",
+    "zh": "用 Seedream 从描述生成图片，或编辑参考图。",
+    "discover": "seedream_list_models",
+    "tool": "seedream_generate_image",
+    "args": {
+      "prompt": "A blue ceramic mug on a white table"
+    },
+    "result": "Open the finished image.",
+    "result_zh": "打开最终图片。",
+    "task": "seedream_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/30789"
+  },
+  "serp": {
+    "en": "Search Google for web pages, images, news, videos and places.",
+    "zh": "用 Google Search 查找网页、图片、新闻、视频和地点。",
+    "discover": "serp_list_countries",
+    "tool": "serp_google_search",
+    "args": {
+      "query": "site:jetbrains.com AI Assistant MCP"
+    },
+    "result": "Show the first result’s title and link.",
+    "result_zh": "显示第一条搜索结果的标题和链接。",
+    "listing": "https://plugins.jetbrains.com/plugin/30783"
+  },
+  "shorturl": {
+    "en": "Create short links for individual URLs or a batch.",
+    "zh": "为单个网址或一组网址创建短链接。",
+    "discover": "shorturl_get_usage_guide",
+    "tool": "shorturl_create",
+    "args": {
+      "url": "https://example.org/"
+    },
+    "result": "Open the returned short link and confirm its destination.",
+    "result_zh": "打开返回的短链接并核对目标网址。",
+    "listing": "https://plugins.jetbrains.com/plugin/30792"
+  },
+  "veo": {
+    "en": "Generate Veo videos from text or animate input images.",
+    "zh": "用 Veo 从文字生成视频，或让输入图片动起来。",
+    "discover": "veo_list_models",
+    "tool": "veo_text_to_video",
+    "args": {
+      "prompt": "A slow camera pan across a tea garden"
+    },
+    "result": "Open the finished video.",
+    "result_zh": "打开最终视频。",
+    "task": "veo_get_task",
+    "task_arg": "task_id"
+  },
+  "wan": {
+    "en": "Generate Wan videos from a prompt or animate a starting image.",
+    "zh": "用 Wan 从描述生成视频，或让首帧图片动起来。",
+    "discover": "wan_list_models",
+    "tool": "wan_generate_video",
+    "args": {
+      "prompt": "A kite rising into a clear sky"
+    },
+    "result": "Open the finished video.",
+    "result_zh": "打开最终视频。",
+    "task": "wan_get_task",
+    "task_arg": "task_id",
+    "listing": "https://plugins.jetbrains.com/plugin/31103"
+  }
+}

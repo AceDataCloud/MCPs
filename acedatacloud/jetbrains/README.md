@@ -1,24 +1,30 @@
-# Ace Data Cloud MCP — JetBrains Plugin
+# Ace Data Cloud MCP
 
-Manage your Ace Data Cloud account via [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) for JetBrains IDEs.
+[中文上手](README.zh-CN.md)
 
-<!-- Plugin description -->
-This plugin helps you set up the Ace Data Cloud platform MCP server with JetBrains AI Assistant.
-Once configured, AI Assistant can check your balance, look up usage and spend, manage API keys
-and orders, and list services and models — all powered by [Ace Data Cloud](https://platform.acedata.cloud?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen).
+Check your Ace account balance, usage and applications in AI Assistant. Published by Ace Data Cloud.
 
-**Account management tools** — Balance, usage, API keys, orders, tokens, services, and models.
-<!-- Plugin description end -->
+## Install
 
-## Quick Start
+Search for **Ace Data Cloud MCP** under **Settings → Plugins → Marketplace** and check the publisher, Ace Data Cloud. [Marketplace lookup](https://plugins.jetbrains.com/plugin/32618). If your IDE offers no compatible release, use the gear menu’s **Install Plugin from Disk** with a trusted ZIP for this plugin.
 
-1. Install this plugin from the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/com.acedatacloud.mcp.acedatacloud)
-2. Open **Settings → Tools → Ace Data Cloud MCP**
-3. Enter your [Ace Data Cloud](https://platform.acedata.cloud?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) platform token
-4. Click **Copy Config** (STDIO or HTTP)
-5. Paste into **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**
+## Connect AI Assistant over HTTP
 
-### Get the account-management token
+1. Open **Settings → Tools → Ace Data Cloud MCP**. Create or copy a `platform-` management token with the required read permissions in [Account Tokens](https://platform.acedata.cloud/console/platform-tokens?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen).
+2. Paste the raw value in **API Token**, click **Apply** to save it, then click **Copy HTTP Config**. The copied configuration contains your credential. Keep it in your personal IDE settings.
+3. Open **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, click **Add**, select **HTTP**, paste the configuration and save. Check that the server connects, then call the tool below in AI Assistant chat.
+
+## First use in chat
+
+First ask AI Assistant to call `acedatacloud_get_usage_guide` to confirm the server responds without starting a billable operation.
+
+Read your own account balance. Ask AI Assistant to call `acedatacloud_get_balance` with `{}`. Show the remaining Credits for my applications.
+
+### Local STDIO connection
+
+For a local server, install [uv](https://docs.astral.sh/uv/) and make `uvx` available to the IDE. After saving the credential, click **Copy STDIO Config**. In AI Assistant’s **Add** dialog select **STDIO** and paste the configuration to launch `mcp-acedatacloud`. Choose one transport per server.
+
+## Credentials and troubleshooting
 
 <!-- BEGIN TOKEN ONBOARDING -->
 1. Sign in or register at [Ace Data Cloud → Account Tokens](https://platform.acedata.cloud/console/platform-tokens?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen).
@@ -27,48 +33,10 @@ and orders, and list services and models — all powered by [Ace Data Cloud](htt
 4. Keep it private and remove it from **Account Tokens** to revoke access when no longer needed. For a client that supports hosted OAuth, you can instead use the browser sign-in flow described in this guide.
 <!-- END TOKEN ONBOARDING -->
 
-### STDIO Mode (Local)
+If tools are missing, check the server status in AI Assistant and refresh its tools. For a 401, check the credential and its expiry. For a 403, check service permissions. Keep configurations containing credentials out of shared projects and screenshots.
 
-Runs the MCP server locally. Requires [uv](https://github.com/astral-sh/uv) installed.
+[Plugin source](https://github.com/AceDataCloud/AceDataCloudMCP) · [PyPI](https://pypi.org/project/mcp-acedatacloud/)
 
-```json
-{
-  "mcpServers": {
-    "acedatacloud": {
-      "command": "uvx",
-      "args": ["mcp-acedatacloud"],
-      "env": {
-        "ACEDATACLOUD_PLATFORM_TOKEN": "your-token"
-      }
-    }
-  }
-}
-```
-
-### HTTP Mode (Remote)
-
-Connects to the hosted MCP server at `mcp.acedata.cloud`. No local install needed.
-
-```json
-{
-  "mcpServers": {
-    "acedatacloud": {
-      "url": "https://mcp.acedata.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer your-token"
-      }
-    }
-  }
-}
-```
-
-## Links
-
-- [Ace Data Cloud Platform](https://platform.acedata.cloud?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen)
-- [Documentation](https://platform.acedata.cloud/documents/acedatacloud-mcp?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen)
-- [PyPI Package](https://pypi.org/project/mcp-acedatacloud/)
-- [Source Code](https://github.com/AceDataCloud/AceDataCloudMCP)
-
-## License
+[Service documentation](https://platform.acedata.cloud/documents/acedatacloud-mcp?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) · [Server tools and configuration](../README.md) · [JetBrains MCP](https://www.jetbrains.com/help/ai-assistant/mcp.html#connect-to-an-mcp-server)
 
 MIT

@@ -15,6 +15,89 @@ SERVICES = json.loads((ROOT / "scripts/jetbrains_services.json").read_text())[
 
 
 class JetBrainsServiceTest(unittest.TestCase):
+    def test_all_settings_guides_and_plugin_descriptions_match_the_ui(self):
+        assistant = json.loads(
+            (ROOT / "scripts/jetbrains_templates/assistant_services.json").read_text()
+        )
+        expected_dirs = {s["directory"] for s in SERVICES}
+        expected_dirs.update(f"{alias}/jetbrains" for alias in assistant)
+        expected_dirs.add("sora/jetbrains")
+        descriptors = list(
+            ROOT.glob("*/jetbrains*/src/main/resources/META-INF/plugin.xml")
+        )
+        self.assertEqual(
+            {str(p.parents[4].relative_to(ROOT)) for p in descriptors}, expected_dirs
+        )
+        for descriptor in descriptors:
+            directory = descriptor.parents[4]
+            xml = ET.parse(descriptor).getroot()
+            description = xml.findtext("description")
+            docs = [
+                (directory / name).read_text()
+                for name in ("README.md", "README.zh-CN.md")
+            ]
+            with self.subTest(plugin=xml.findtext("id")):
+                if directory.parent.name == "sora":
+                    self.assertIn("retired", description)
+                    self.assertIn("已退役", docs[1])
+                    for text in (*docs, description):
+                        self.assertNotIn("Copy HTTP Config", text)
+                    continue
+                configurable = next(
+                    (directory / "src/main/kotlin").rglob("*SettingsConfigurable.kt")
+                ).read_text()
+                self.assertIn("myPanel?.isModified()", configurable)
+                apply_body = configurable.split("override fun apply()", 1)[1].split(
+                    "override fun reset()", 1
+                )[0]
+                self.assertLess(
+                    apply_body.index("myPanel?.apply()"),
+                    apply_body.index("settings.state.apiToken ="),
+                )
+                for text in (*docs, description):
+                    self.assertIn(
+                        xml.find(".//applicationConfigurable").get("displayName"), text
+                    )
+                    self.assertLess(text.index("Apply"), text.index("Copy HTTP Config"))
+                    self.assertNotIn("applications.?", text)
+                for text in docs:
+                    self.assertIn("Copy STDIO Config", text)
+                if directory.parent.name == "acedatacloud":
+                    for text in (*docs, description):
+                        self.assertIn("/console/platform-tokens?", text)
+                        self.assertNotIn("/console/applications", text)
+
+    def test_assistant_first_use_matches_registered_tool_parameters(self):
+        examples = json.loads(
+            (ROOT / "scripts/jetbrains_templates/assistant_services.json").read_text()
+        )
+        for alias, example in examples.items():
+            source = ROOT / alias
+            tools = {
+                node.name: node.args
+                for path in (source / "tools").glob("*.py")
+                for node in ast.walk(ast.parse(path.read_text()))
+                if isinstance(node, ast.AsyncFunctionDef)
+                and any(
+                    ast.unparse(d).startswith("mcp.tool(") for d in node.decorator_list
+                )
+            }
+            calls = [(example["discover"], {}), (example["tool"], example["args"])]
+            if "task" in example:
+                calls.append(
+                    (example["task"], {example["task_arg"]: "EXISTING_TASK_ID"})
+                )
+            for name, params in calls:
+                with self.subTest(alias=alias, tool=name):
+                    signature = tools[name]
+                    args = [arg.arg for arg in signature.args]
+                    self.assertTrue(set(params) <= set(args))
+                    self.assertTrue(
+                        set(args[: len(args) - len(signature.defaults)]) <= set(params)
+                    )
+                    for file in ("README.md", "README.zh-CN.md"):
+                        self.assertIn(name, (source / "jetbrains" / file).read_text())
+
     def test_generated_service_artifacts_are_current(self):
         subprocess.run(
             ["python3", "scripts/build_jetbrains_services.py", "--check"],
@@ -48,11 +131,20 @@ class JetBrainsServiceTest(unittest.TestCase):
             identities.add(root.findtext("id"))
             if provider := service.get("model_provider"):
                 self.assertNotIn(service["brand"], root.findtext("name"))
-                self.assertIn(f'{provider} develops the {service["brand"]} models.', root.findtext("description"))
-                self.assertIn("Ace Data Cloud publishes and supports this plugin.", root.findtext("description"))
+                self.assertIn(
+                    f"{provider} develops the {service['brand']} models.",
+                    root.findtext("description"),
+                )
+                self.assertIn(
+                    "Ace Data Cloud publishes and supports this plugin.",
+                    root.findtext("description"),
+                )
             else:
                 self.assertEqual(service["title"], service["brand"])
-                self.assertIn("not an official", root.findtext("description"))
+                self.assertIn(
+                    "Published by Ace Data Cloud as an independent integration",
+                    root.findtext("description"),
+                )
 
     def test_native_buttons_call_existing_service_tools_and_task_argument(self):
         for service in SERVICES:
@@ -104,7 +196,7 @@ class JetBrainsServiceTest(unittest.TestCase):
                 "current pricing",
                 "Existing task ID",
                 "中文上手",
-                "not a screenshot of Ace connected",
+                "JetBrains installation and MCP dialog examples",
                 "utm_source=jetbrains_marketplace",
             ]:
                 self.assertIn(text, guide, (service["alias"], text))
@@ -114,8 +206,8 @@ class JetBrainsServiceTest(unittest.TestCase):
                     .read_bytes()
                     .startswith(b"\x89PNG\r\n\x1a\n")
                 )
-            if not service["listing"]:
-                self.assertIn("not publicly approved yet", guide)
+            self.assertIn("If your IDE offers no compatible release", guide)
+            self.assertIn("Install Plugin from Disk", guide)
             self.assertNotIn("Free trial credit", guide)
 
     def test_missing_top_five_entries_have_release_jobs_with_approval_readback(self):

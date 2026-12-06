@@ -1,23 +1,30 @@
-# OpenAI MCP — JetBrains Plugin
+# OpenAI MCP
 
-OpenAI models via Ace Data Cloud via [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) for JetBrains IDEs.
+[中文上手](README.zh-CN.md)
 
-<!-- Plugin description -->
-This plugin helps you set up the OpenAI MCP server with JetBrains AI Assistant.
-Once configured, AI Assistant can run OpenAI chat completions, generate embeddings, create or edit images, and orchestrate the Responses API — all routed through Ace Data Cloud.
+Use OpenAI chat, image, embedding and audio tools through Ace Data Cloud. Published by Ace Data Cloud.
 
-**11 AI Tools** — OpenAI models via Ace Data Cloud.
-<!-- Plugin description end -->
+## Install
 
-## Quick Start
+Search for **OpenAI MCP** under **Settings → Plugins → Marketplace** and check the publisher, Ace Data Cloud. [Marketplace lookup](https://plugins.jetbrains.com/search?search=OpenAI%20MCP). If your IDE offers no compatible release, use the gear menu’s **Install Plugin from Disk** with a trusted ZIP for this plugin.
 
-1. Install this plugin from the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/com.acedatacloud.mcp.openai)
-2. Open **Settings → Tools → OpenAI MCP**
-3. Enter your [Ace Data Cloud](https://platform.acedata.cloud?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) API token
-4. Click **Copy Config** (STDIO or HTTP)
-5. Paste into **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**
+## Connect AI Assistant over HTTP
 
-### Get your API key
+1. Open **Settings → Tools → OpenAI MCP**. Sign in to [Applications](https://platform.acedata.cloud/console/applications?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) and copy an application key with access to this service from **General application**. Create a key if the card has none.
+2. Paste the raw value in **API Token**, click **Apply** to save it, then click **Copy HTTP Config**. The copied configuration contains your credential. Keep it in your personal IDE settings.
+3. Open **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**, click **Add**, select **HTTP**, paste the configuration and save. Check that the server connects, then call the tool below in AI Assistant chat.
+
+## First use in chat
+
+First ask AI Assistant to call `openai_list_chat_models` to confirm the server responds without starting a billable operation.
+
+After checking service access and current pricing, submit once. Ask AI Assistant to call `openai_chat_completion` with `{"messages": [{"role": "user", "content": "Explain an API in one sentence."}]}`. Read the assistant’s reply.
+
+### Local STDIO connection
+
+For a local server, install [uv](https://docs.astral.sh/uv/) and make `uvx` available to the IDE. After saving the credential, click **Copy STDIO Config**. In AI Assistant’s **Add** dialog select **STDIO** and paste the configuration to launch `mcp-openai-pro`. Choose one transport per server.
+
+## Credentials and troubleshooting
 
 <!-- BEGIN TOKEN ONBOARDING -->
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
@@ -31,64 +38,10 @@ Confirm the application's balance can cover your first request; any trial allowa
 **Optional — separate integration key:** After setup, use **Keys / Manage Keys → Create** if you need an independently revocable key. Review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**, then copy the new token from the key list. See the [detailed credential guide](https://platform.acedata.cloud/documents/platform-credential-create?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen).
 <!-- END TOKEN ONBOARDING -->
 
-### HTTP Mode (Remote, recommended)
+If tools are missing, check the server status in AI Assistant and refresh its tools. For a 401, check the credential and its expiry. For a 403, check service permissions. Keep configurations containing credentials out of shared projects and screenshots.
 
-Connects to the hosted MCP server at `openai.mcp.acedata.cloud`. No local install needed.
+[Plugin source](https://github.com/AceDataCloud/OpenAIMCP) · [PyPI](https://pypi.org/project/mcp-openai-pro/)
 
-```json
-{
-  "mcpServers": {
-    "openai": {
-      "url": "https://openai.mcp.acedata.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer your-token"
-      }
-    }
-  }
-}
-```
-
-### STDIO Mode (Local)
-
-Runs the MCP server locally. Requires [uv](https://github.com/astral-sh/uv) installed.
-
-```json
-{
-  "mcpServers": {
-    "openai": {
-      "command": "uvx",
-      "args": ["mcp-openai-pro"],
-      "env": {
-        "ACEDATACLOUD_API_TOKEN": "your-token"
-      }
-    }
-  }
-}
-```
-
-## Tool Reference
-
-| Tool | Description |
-| --- | --- |
-| `openai_chat_completion` | Create a chat completion using OpenAI models via AceDataCloud. |
-| `openai_create_embedding` | Create text embeddings using OpenAI embedding models via AceDataCloud. |
-| `openai_generate_image` | Generate images using OpenAI image models via AceDataCloud. |
-| `openai_edit_image` | Edit or modify existing images using OpenAI image models via AceDataCloud. |
-| `openai_create_response` | Create a response using the OpenAI Responses API via AceDataCloud. |
-| `openai_get_task` | Retrieve a single async image task by its task ID or custom trace ID. |
-| `openai_list_tasks` | List async image tasks using batch query filters. |
-| `openai_list_chat_models` | List all available chat completion models. |
-| `openai_list_image_models` | List all available image generation and editing models. |
-| `openai_list_embedding_models` | List all available text embedding models. |
-| `openai_get_usage_guide` | Get a comprehensive guide for using the OpenAI tools. |
-
-## Links
-
-- [Ace Data Cloud Platform](https://platform.acedata.cloud?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen)
-- [Documentation](https://platform.acedata.cloud/documents/openai-mcp?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen)
-- [PyPI Package](https://pypi.org/project/mcp-openai-pro/)
-- [Source Code](https://github.com/AceDataCloud/OpenAIMCP)
-
-## License
+[Service documentation](https://platform.acedata.cloud/documents/openai-mcp?utm_source=jetbrains_marketplace&utm_medium=referral&utm_campaign=evergreen) · [Server tools and configuration](../README.md) · [JetBrains MCP](https://www.jetbrains.com/help/ai-assistant/mcp.html#connect-to-an-mcp-server)
 
 MIT
