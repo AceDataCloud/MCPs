@@ -1,6 +1,6 @@
 {
   "name": "mcp-acedatacloud",
-  "displayName": "AceDataCloud MCP",
+  "displayName": "Ace Data Cloud Platform MCP",
   "description": "Manage your Ace Data Cloud account, applications and orders from VS Code.",
   "version": "0.3.0",
   "publisher": "acedatacloud",
@@ -44,18 +44,18 @@
     "mcpServerDefinitionProviders": [
       {
         "id": "acedatacloud.acedatacloud",
-        "label": "AceDataCloud MCP"
+        "label": "Ace Data Cloud Platform MCP"
       }
     ],
     "commands": [
       {
         "command": "acedatacloud.acedatacloud.setApiToken",
-        "title": "AceDataCloud MCP: Set Ace Data Cloud Platform Token",
+        "title": "Ace Data Cloud Platform MCP: Set Ace Data Cloud Platform Token",
         "category": "MCP"
       },
       {
         "command": "acedatacloud.acedatacloud.clearApiToken",
-        "title": "AceDataCloud MCP: Clear Ace Data Cloud Platform Token",
+        "title": "Ace Data Cloud Platform MCP: Clear Ace Data Cloud Platform Token",
         "category": "MCP"
       }
     ]
