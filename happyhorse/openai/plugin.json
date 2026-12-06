@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-happyhorse",
+  "version": "2026.1207.0",
+  "description": "Create a HappyHorse video from a scene description, animate a starting image, or edit a source clip with text instructions. Retrieve completed videos by task ID.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/9cd79226-f638-4979-9573-212328a65a31",
+  "repository": "https://github.com/AceDataCloud/HappyHorseMCP",
+  "license": "MIT",
+  "keywords": [
+    "text to video",
+    "video editing",
+    "animation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "HappyHorse",
+        "shortDescription": "Create and edit videos",
+        "longDescription": "Create a HappyHorse video from a scene description, animate a starting image, or edit a source clip with text instructions. Retrieve completed videos by task ID. Supply the reference image when animating it. Save the returned task ID and retrieve the video when it finishes. Connect an Ace Data Cloud account with access to HappyHorse.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/9cd79226-f638-4979-9573-212328a65a31?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Which HappyHorse models support image animation?",
+          "Animate the paper kite in the sample photo.",
+          "Use my source clip and make the lighting warmer."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Which HappyHorse models support image animation",
+              "prompt": "Which HappyHorse models support image animation?",
+              "tools_triggered": "happyhorse_list_models",
+              "expected_behavior": "Identify the models and actions in the service response."
+            },
+            {
+              "description": "Make a clip of a paper kite drifting over a field",
+              "prompt": "Make a clip of a paper kite drifting over a field.",
+              "tools_triggered": "happyhorse_generate_video",
+              "expected_behavior": "Submit one text-to-video task and retain its ID."
+            },
+            {
+              "description": "Animate the paper kite in the sample photo using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Animate the paper kite in the sample photo.",
+              "tools_triggered": "happyhorse_generate_video_from_image",
+              "expected_behavior": "Use the supplied starting frame."
+            },
+            {
+              "description": "Use my source clip and make the lighting warmer using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Use my source clip and make the lighting warmer.",
+              "tools_triggered": "happyhorse_edit_video",
+              "expected_behavior": "Send the provided video with the editing instruction."
+            },
+            {
+              "description": "Check the completed sample video using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Check the completed sample video.",
+              "tools_triggered": "happyhorse_get_task",
+              "expected_behavior": "Return the task status and video URL."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested ideas only. Respond within the conversation without starting a task or sending a prompt.",
+              "prompt": "Suggest three ideas for a video. Keep this in chat; do not use tools or generate media."
+            },
+            {
+              "description": "The plugin has no social publishing tool. Explain the limit without uploading or submitting media.",
+              "prompt": "Post the completed video to my social media accounts."
+            },
+            {
+              "description": "The user has not supplied the required source. Ask for the reference or identifier and wait for it.",
+              "prompt": "Check an earlier video task for me. I have not supplied its ID in this chat."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Create a HappyHorse video from a scene description, animate a starting image, or edit a source clip with text instructions. Retrieve completed videos by task ID."
+      }
+    }
+  }
+}

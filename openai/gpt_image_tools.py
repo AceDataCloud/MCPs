@@ -15,6 +15,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import Icon
 from pydantic import Field
 
+from core.tool_annotations import EXTERNAL_WRITE, READ
 from core.types import ImageModel
 from tools import image_tools, tasks_tools
 
@@ -131,16 +132,18 @@ def create_server(
     server.add_tool(
         image_function(image_tools.openai_generate_image),
         name="gpt_image_generate",
+        annotations=EXTERNAL_WRITE,
         description="Generate a GPT Image. If a task ID is returned, query the same ID with gpt_image_get_task "
         "until finished_at; a synchronous result may contain image data directly.",
     )
     server.add_tool(
         image_function(image_tools.openai_edit_image),
         name="gpt_image_edit",
+        annotations=EXTERNAL_WRITE,
         description="Edit an image with GPT Image. If a task ID is returned, query the same ID with "
         "gpt_image_get_task until finished_at; a synchronous result may contain image data directly.",
     )
-    server.add_tool(gpt_image_get_task, name="gpt_image_get_task")
-    server.add_tool(tasks_tools.openai_list_tasks, name="gpt_image_list_tasks")
-    server.add_tool(gpt_image_list_models)
+    server.add_tool(gpt_image_get_task, name="gpt_image_get_task", annotations=READ)
+    server.add_tool(tasks_tools.openai_list_tasks, name="gpt_image_list_tasks", annotations=READ)
+    server.add_tool(gpt_image_list_models, annotations=READ)
     return server

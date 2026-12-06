@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-kling",
+  "version": "2026.1207.0",
+  "description": "Generate Kling video from a written scene or an image. Extend an existing clip, create a storyboard or guide a camera move, then check the original task for its video.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/3369e077-2500-4263-86c7-cae0f0e7e843",
+  "repository": "https://github.com/AceDataCloud/KlingMCP",
+  "license": "MIT",
+  "keywords": [
+    "video generation",
+    "storyboards",
+    "camera motion"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Kling",
+        "shortDescription": "Create and extend video",
+        "longDescription": "Generate Kling video from a written scene or an image. Extend an existing clip, create a storyboard or guide a camera move, then check the original task for its video. For image-to-video, supply the reference image and describe how the camera should move. Save the task ID for follow-up. Connect an Ace Data Cloud account with access to Kling.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/3369e077-2500-4263-86c7-cae0f0e7e843?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Which Kling models accept a starting frame?",
+          "Generate a video of a bicycle crossing a stone bridge.",
+          "Animate my bridge photo with a slow camera pan."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Which Kling models accept a starting frame",
+              "prompt": "Which Kling models accept a starting frame?",
+              "tools_triggered": "kling_list_models",
+              "expected_behavior": "Show supported models for image-to-video."
+            },
+            {
+              "description": "Which Kling workflows let me extend a clip or make a storyboard",
+              "prompt": "Which Kling workflows let me extend a clip or make a storyboard?",
+              "tools_triggered": "kling_list_actions",
+              "expected_behavior": "Identify the supported actions."
+            },
+            {
+              "description": "Generate a video of a bicycle crossing a stone bridge",
+              "prompt": "Generate a video of a bicycle crossing a stone bridge.",
+              "tools_triggered": "kling_generate_video",
+              "expected_behavior": "Submit one text-to-video task and retain its ID."
+            },
+            {
+              "description": "Animate my bridge photo with a slow camera pan using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Animate my bridge photo with a slow camera pan.",
+              "tools_triggered": "kling_generate_video_from_image",
+              "expected_behavior": "Use the supplied starting image and motion direction."
+            },
+            {
+              "description": "Retrieve my completed Kling clip using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Retrieve my completed Kling clip.",
+              "tools_triggered": "kling_get_task",
+              "expected_behavior": "Return the result for the original video task."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested ideas only. Respond within the conversation without starting a task or sending a prompt.",
+              "prompt": "Suggest three ideas for a video. Keep this in chat; do not use tools or generate media."
+            },
+            {
+              "description": "The plugin has no social publishing tool. Explain the limit without uploading or submitting media.",
+              "prompt": "Post the completed video to my social media accounts."
+            },
+            {
+              "description": "The user has not supplied the required source. Ask for the reference or identifier and wait for it.",
+              "prompt": "Check an earlier video task for me. I have not supplied its ID in this chat."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Generate Kling video from a written scene or an image. Extend an existing clip, create a storyboard or guide a camera move, then check the original task for its video."
+      }
+    }
+  }
+}

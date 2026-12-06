@@ -7,10 +7,11 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import READ, REMOVE
 from core.utils import format_batch_task_result, format_task_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def minimax_list_tasks(
     limit: Annotated[int | None, Field(description="Maximum number of tasks to return.")] = None,
     offset: Annotated[
@@ -37,7 +38,7 @@ async def minimax_list_tasks(
     return format_batch_task_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def minimax_get_task(
     task_id: Annotated[
         str,
@@ -74,7 +75,7 @@ async def minimax_get_task(
     return format_task_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def minimax_get_tasks_batch(
     task_ids: Annotated[
         list[str],
@@ -101,7 +102,7 @@ async def minimax_get_tasks_batch(
     return format_batch_task_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=REMOVE)
 async def minimax_delete_task(
     task_id: Annotated[str, Field(description="The task ID to delete.")],
 ) -> str:

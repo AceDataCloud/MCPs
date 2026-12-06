@@ -6,6 +6,7 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import (
     CharacterOrientation,
     KeepOriginalSound,
@@ -16,7 +17,7 @@ from core.types import (
 from core.utils import format_motion_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_generate_motion(
     image_url: Annotated[
         str,

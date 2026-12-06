@@ -6,6 +6,7 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import (
     DEFAULT_DURATION,
     DEFAULT_MODEL,
@@ -42,7 +43,7 @@ def _common_payload(
     return payload
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def minimax_generate_video_from_text(
     prompt: Annotated[
         str,
@@ -84,7 +85,7 @@ async def minimax_generate_video_from_text(
     return format_video_result(await client.generate_video(**payload))
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def minimax_generate_video_from_images(
     image_urls: Annotated[list[str], Field(min_length=1, description="Public image URLs.")],
     prompt: Annotated[
@@ -138,7 +139,7 @@ async def minimax_generate_video_from_images(
     return format_video_result(await client.generate_video(**payload))
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def minimax_generate_video_from_audio(
     audio_urls: Annotated[list[str], Field(min_length=1, description="Public audio URLs.")],
     image_urls: Annotated[
@@ -202,7 +203,7 @@ async def minimax_generate_video_from_audio(
     return format_video_result(await client.generate_video(**payload))
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def minimax_generate_video(
     content: Annotated[
         list[MinimaxContent],

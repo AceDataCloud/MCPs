@@ -9,6 +9,7 @@ from pydantic import Field
 from core.client import client
 from core.exceptions import FaceAPIError, FaceAuthError
 from core.server import mcp
+from core.tool_annotations import CREATE_EXTERNAL, EXTERNAL_WRITE, READ, READ_EXTERNAL
 from core.types import (
     DEFAULT_ANALYZE_MODE,
     DEFAULT_MODEL_VERSION,
@@ -40,7 +41,7 @@ async def _call(
         return _json_error("Request Failed", str(e))
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_EXTERNAL)
 async def face_detect_keypoints(
     image_url: Annotated[
         str,
@@ -77,7 +78,7 @@ async def face_detect_keypoints(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=CREATE_EXTERNAL)
 async def face_beautify(
     image_url: Annotated[
         str,
@@ -117,7 +118,7 @@ async def face_beautify(
     return await _call(client.beautify, **payload)
 
 
-@mcp.tool()
+@mcp.tool(annotations=CREATE_EXTERNAL)
 async def face_change_age(
     image_url: Annotated[
         str,
@@ -136,7 +137,7 @@ async def face_change_age(
     return await _call(client.change_age, image_url=image_url, age_infos=age_infos)
 
 
-@mcp.tool()
+@mcp.tool(annotations=CREATE_EXTERNAL)
 async def face_change_gender(
     image_url: Annotated[
         str,
@@ -160,7 +161,7 @@ async def face_change_gender(
     return await _call(client.change_gender, image_url=image_url, gender_infos=gender_infos)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def face_swap(
     source_image_url: Annotated[
         str,
@@ -197,7 +198,7 @@ async def face_swap(
     return await _call(client.swap, **payload)
 
 
-@mcp.tool()
+@mcp.tool(annotations=CREATE_EXTERNAL)
 async def face_cartoonize(
     image_url: Annotated[
         str,
@@ -210,7 +211,7 @@ async def face_cartoonize(
     return await _call(client.cartoon, image_url=image_url)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_EXTERNAL)
 async def face_detect_liveness(
     image_url: Annotated[
         str,
@@ -223,7 +224,7 @@ async def face_detect_liveness(
     return await _call(client.detect_live, image_url=image_url)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def face_get_usage_guide() -> str:
     """Return a concise usage guide for the Face Transform tools.
 

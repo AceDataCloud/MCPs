@@ -3,15 +3,16 @@
 import json
 
 from core.server import mcp
+from core.tool_annotations import READ
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def acemusic_list_models() -> str:
     """List supported public ACE Music model IDs and the default."""
     return json.dumps({"models": ["acemusic-v1.1", "acemusic-v1"], "default": "acemusic-v1.1"})
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 def acemusic_get_capabilities() -> str:
     """Describe supported workflows, fees and task recovery boundaries."""
     return json.dumps(

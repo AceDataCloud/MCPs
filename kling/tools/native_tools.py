@@ -12,9 +12,10 @@ from core.native_types import (
     TurboRequest,
 )
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_generate_turbo_video(request: TurboRequest) -> str:
     """Generate V3 Turbo 720p/1080p, 3–15 seconds. Native audio is included with no off switch. Poll kling_get_task."""
     return json.dumps(
@@ -26,7 +27,7 @@ async def kling_generate_turbo_video(request: TurboRequest) -> str:
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_generate_storyboard(request: StoryboardRequest) -> str:
     """Generate V3/V3 Omni multishot video with optional elements and Omni references. Poll kling_get_task."""
     return json.dumps(
@@ -50,7 +51,7 @@ async def kling_apparel_video(request: ApparelRequest) -> str:
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_goods_studio(request: GoodsRequest) -> str:
     """Generate product studio video from ref_image and goods_title contents. Poll kling_get_task."""
     return json.dumps(
@@ -62,7 +63,7 @@ async def kling_goods_studio(request: GoodsRequest) -> str:
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_video_commerce(request: CommerceRequest) -> str:
     """Generate creator/product voiceover from an avatar and speech_script. Poll kling_get_task."""
     return json.dumps(

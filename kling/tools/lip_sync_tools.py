@@ -6,6 +6,7 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import (
     DEFAULT_TALKING_PHOTO_DURATION,
     DEFAULT_TALKING_PHOTO_MODE,
@@ -20,7 +21,7 @@ from core.types import (
 from core.utils import format_video_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_lip_sync(
     mode: Annotated[
         LipSyncMode,
@@ -136,7 +137,7 @@ async def kling_lip_sync(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def kling_talking_photo(
     image_url: Annotated[
         str,

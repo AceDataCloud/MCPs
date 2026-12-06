@@ -7,6 +7,7 @@ from pydantic import BeforeValidator, Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import (
     DEFAULT_RESOLUTION,
     Duration,
@@ -34,7 +35,7 @@ ReferenceVideoURLs = Annotated[
 ]
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def wan_generate_video(
     prompt: Annotated[
         str,
@@ -152,7 +153,7 @@ async def wan_generate_video(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def wan_generate_video_from_image(
     prompt: Annotated[
         str,
@@ -288,7 +289,7 @@ async def wan_generate_video_from_image(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def wan_generate_video_all_in_one(
     prompt: Annotated[
         str,

@@ -6,10 +6,11 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import READ
 from core.utils import format_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def acemusic_get_task(
     task_id: Annotated[str, Field(min_length=1, description="The original platform task_id.")],
 ) -> str:
@@ -22,7 +23,7 @@ async def acemusic_get_task(
     return format_result(await client.query_task(action="retrieve", id=task_id))
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def acemusic_get_tasks_batch(
     task_ids: Annotated[list[str], Field(min_length=1, max_length=50)],
 ) -> str:
@@ -30,7 +31,7 @@ async def acemusic_get_tasks_batch(
     return format_result(await client.query_task(action="retrieve_batch", ids=task_ids))
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def acemusic_list_tasks(
     page: Annotated[int, Field(ge=1)] = 1,
     page_size: Annotated[int, Field(ge=1, le=50)] = 20,

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-wan",
+  "version": "2026.1207.0",
+  "description": "Create Wan videos from text or animate a supplied starting image. Choose a compatible model, resolution and aspect ratio, then use the original task to retrieve the finished clip.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/f35a16da-726b-425f-96ba-bec7436cfc23",
+  "repository": "https://github.com/AceDataCloud/WanMCP",
+  "license": "MIT",
+  "keywords": [
+    "video generation",
+    "starting frames",
+    "animation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Wan",
+        "shortDescription": "Generate videos from frames",
+        "longDescription": "Create Wan videos from text or animate a supplied starting image. Choose a compatible model, resolution and aspect ratio, then use the original task to retrieve the finished clip. For image-to-video, provide the starting image and describe the motion. Retrieve the same task until it completes. Connect an Ace Data Cloud account with access to Wan.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/f35a16da-726b-425f-96ba-bec7436cfc23?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Which Wan models support starting images?",
+          "Create a short clip of a paper boat drifting across a pond.",
+          "Animate the paper boat in the sample photo."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Which Wan models support starting images",
+              "prompt": "Which Wan models support starting images?",
+              "tools_triggered": "wan_list_models",
+              "expected_behavior": "Identify suitable video models."
+            },
+            {
+              "description": "What aspect ratios and resolutions can I use",
+              "prompt": "What aspect ratios and resolutions can I use?",
+              "tools_triggered": "wan_list_resolutions",
+              "expected_behavior": "Show supported output formats."
+            },
+            {
+              "description": "Create a short clip of a paper boat drifting across a pond",
+              "prompt": "Create a short clip of a paper boat drifting across a pond.",
+              "tools_triggered": "wan_generate_video",
+              "expected_behavior": "Submit one video generation from the prompt."
+            },
+            {
+              "description": "Animate the paper boat in the sample photo using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Animate the paper boat in the sample photo.",
+              "tools_triggered": "wan_generate_video_from_image",
+              "expected_behavior": "Use the supplied starting frame."
+            },
+            {
+              "description": "Retrieve my completed paper boat video using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Retrieve my completed paper boat video.",
+              "tools_triggered": "wan_get_task",
+              "expected_behavior": "Return the status and output clip for that original ID."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested ideas only. Respond within the conversation without starting a task or sending a prompt.",
+              "prompt": "Suggest three ideas for a video. Keep this in chat; do not use tools or generate media."
+            },
+            {
+              "description": "The plugin has no social publishing tool. Explain the limit without uploading or submitting media.",
+              "prompt": "Post the completed video to my social media accounts."
+            },
+            {
+              "description": "The user has not supplied the required source. Ask for the reference or identifier and wait for it.",
+              "prompt": "Check an earlier video task for me. I have not supplied its ID in this chat."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Create Wan videos from text or animate a supplied starting image. Choose a compatible model, resolution and aspect ratio, then use the original task to retrieve the finished clip."
+      }
+    }
+  }
+}

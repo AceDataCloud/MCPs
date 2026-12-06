@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-nano-banana",
+  "version": "2026.1207.0",
+  "description": "Create a Nano Banana image from a description or edit one or more references with text instructions. Choose an image model and follow the original task to its result.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1",
+  "repository": "https://github.com/AceDataCloud/NanoBananaMCP",
+  "license": "MIT",
+  "keywords": [
+    "image generation",
+    "reference images",
+    "photo editing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Nano Banana",
+        "shortDescription": "Create and edit images",
+        "longDescription": "Create a Nano Banana image from a description or edit one or more references with text instructions. Choose an image model and follow the original task to its result. Attach or supply your reference image for edits. Use the returned task ID to check progress. Connect an Ace Data Cloud account with access to Nano Banana.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "Which Nano Banana image models can I choose?",
+          "Change the color of my sample teapot to green. Keep its shape.",
+          "Check my completed teapot task."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Which Nano Banana image models can I choose",
+              "prompt": "Which Nano Banana image models can I choose?",
+              "tools_triggered": "nanobanana_list_models",
+              "expected_behavior": "Return the supported model identifiers."
+            },
+            {
+              "description": "Generate a studio photo of a handmade clay teapot",
+              "prompt": "Generate a studio photo of a handmade clay teapot.",
+              "tools_triggered": "nanobanana_generate_image",
+              "expected_behavior": "Submit one image generation."
+            },
+            {
+              "description": "Change the color of my sample teapot to green. Keep its shape using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Change the color of my sample teapot to green. Keep its shape.",
+              "tools_triggered": "nanobanana_edit_image",
+              "expected_behavior": "Edit the referenced image in accordance with the request."
+            },
+            {
+              "description": "Check my completed teapot task using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Check my completed teapot task.",
+              "tools_triggered": "nanobanana_get_task",
+              "expected_behavior": "Return the original result and image link."
+            },
+            {
+              "description": "Compare the statuses of the two sample image task IDs using reviewer-owned inputs or completed task IDs supplied in the private review details",
+              "prompt": "Compare the statuses of the two sample image task IDs.",
+              "tools_triggered": "nanobanana_get_tasks_batch",
+              "expected_behavior": "Retrieve both IDs together without creating new images."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested ideas only. Respond within the conversation without starting a task or sending a prompt.",
+              "prompt": "Suggest three ideas for a image. Keep this in chat; do not use tools or generate media."
+            },
+            {
+              "description": "The plugin has no social publishing tool. Explain the limit without uploading or submitting media.",
+              "prompt": "Post the completed image to my social media accounts."
+            },
+            {
+              "description": "The user has not supplied the required source. Ask for the reference or identifier and wait for it.",
+              "prompt": "Check an earlier image task for me. I have not supplied its ID in this chat."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Create a Nano Banana image from a description or edit one or more references with text instructions. Choose an image model and follow the original task to its result."
+      }
+    }
+  }
+}

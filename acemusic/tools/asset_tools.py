@@ -7,11 +7,12 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE, READ
 from core.types import AssetType
 from core.utils import format_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def acemusic_upload_asset(
     type: AssetType,
     url: str,
@@ -47,13 +48,13 @@ async def acemusic_upload_asset(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def acemusic_get_asset(id: Annotated[str, Field(min_length=1)]) -> str:
     """Read one owned asset by its asset ID. This authenticated lookup is free."""
     return format_result(await client.request("/acemusic/assets", {"action": "retrieve", "id": id}))
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def acemusic_list_assets(
     page: Annotated[int, Field(ge=1)] = 1,
     page_size: Annotated[int, Field(ge=1, le=100)] = 20,

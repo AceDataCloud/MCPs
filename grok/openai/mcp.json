@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "grok": {
+      "type": "streamable-http",
+      "url": "https://grok.mcp.acedata.cloud/video/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
+            "baseScopes": [
+              "mcp:access"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

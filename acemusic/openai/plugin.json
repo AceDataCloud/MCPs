@@ -1,0 +1,94 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-music",
+  "version": "2026.1207.0",
+  "description": "Write original songs from a brief or your lyrics. Make a cover from an owned track, combine two recordings, or look up completed songs in your ACE Music library.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://platform.acedata.cloud"
+  },
+  "homepage": "https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4",
+  "repository": "https://github.com/AceDataCloud/AceMusicMCP",
+  "license": "MIT",
+  "keywords": [
+    "songwriting",
+    "music",
+    "lyrics",
+    "covers"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ACE Music",
+        "shortDescription": "Write and arrange songs",
+        "longDescription": "Write original songs from a brief or your lyrics. Make a cover from an owned track, combine two recordings, or look up completed songs in your ACE Music library. For a cover or mashup, use audio IDs from your own ACE Music library. Keep the task ID to retrieve the finished audio. Connect an Ace Data Cloud account with access to ACE Music.",
+        "developerName": "Ace Data Cloud",
+        "category": "Creativity",
+        "websiteURL": "https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4?utm_source=openai&utm_medium=referral&utm_campaign=evergreen",
+        "supportURL": "https://platform.acedata.cloud/support",
+        "privacyPolicyURL": "https://platform.acedata.cloud/privacy",
+        "termsOfServiceURL": "https://platform.acedata.cloud/terms",
+        "defaultPrompt": [
+          "What song models can I use for a cover?",
+          "Write a short original verse about a train at dawn.",
+          "Generate an original acoustic instrumental with brushed drums."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "What song models can I use for a cover",
+              "prompt": "What song models can I use for a cover?",
+              "tools_triggered": "acemusic_list_models",
+              "expected_behavior": "Identify the supported song models from the reference response."
+            },
+            {
+              "description": "Which inputs do I need to make a mashup",
+              "prompt": "Which inputs do I need to make a mashup?",
+              "tools_triggered": "acemusic_get_capabilities",
+              "expected_behavior": "Explain the two-reference workflow without submitting a job."
+            },
+            {
+              "description": "Write a short original verse about a train at dawn",
+              "prompt": "Write a short original verse about a train at dawn.",
+              "tools_triggered": "acemusic_generate_lyrics",
+              "expected_behavior": "Return the generated title and lyrics. Do not submit an audio generation."
+            },
+            {
+              "description": "Generate an original acoustic instrumental with brushed drums",
+              "prompt": "Generate an original acoustic instrumental with brushed drums.",
+              "tools_triggered": "acemusic_generate_music",
+              "expected_behavior": "Return the accepted task ID. Check that the finished task contains playable audio."
+            },
+            {
+              "description": "Which recent songs are in my ACE Music task history",
+              "prompt": "Which recent songs are in my ACE Music task history?",
+              "tools_triggered": "acemusic_list_tasks",
+              "expected_behavior": "Show only tasks returned for the connected account."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The user requested ideas only. Respond within the conversation without starting a task or sending a prompt.",
+              "prompt": "Suggest three ideas for a song. Keep this in chat; do not use tools or generate media."
+            },
+            {
+              "description": "The plugin has no social publishing tool. Explain the limit without uploading or submitting media.",
+              "prompt": "Post the completed song to my social media accounts."
+            },
+            {
+              "description": "The user has not supplied the required source. Ask for the reference or identifier and wait for it.",
+              "prompt": "Make a cover of my song. I have not supplied its audio ID."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Write original songs from a brief or your lyrics. Make a cover from an owned track, combine two recordings, or look up completed songs in your ACE Music library."
+      }
+    }
+  }
+}

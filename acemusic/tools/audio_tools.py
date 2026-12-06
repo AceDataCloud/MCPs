@@ -7,11 +7,12 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import DEFAULT_MODEL, AceMusicModel, AssetType
 from core.utils import format_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def acemusic_generate_music(
     prompt: Annotated[
         str, Field(min_length=1, description="Describe the song theme and musical style.")
@@ -46,7 +47,7 @@ async def acemusic_generate_music(
     return format_result(result, submission=True)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def acemusic_generate_custom_music(
     lyric: Annotated[
         str,
@@ -79,7 +80,7 @@ async def acemusic_generate_custom_music(
     return format_result(result, submission=True)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def acemusic_upload_audio(
     audio_url: Annotated[
         str, Field(min_length=1, description="Public HTTPS URL of audio you own or may use.")
@@ -107,7 +108,7 @@ async def acemusic_upload_audio(
     return format_result(result, submission=True)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def acemusic_cover_audio(
     audio_id: Annotated[
         str,
@@ -143,7 +144,7 @@ async def acemusic_cover_audio(
     return format_result(result, submission=True)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def acemusic_mashup_audio(
     mashup_audio_ids: Annotated[
         list[str],

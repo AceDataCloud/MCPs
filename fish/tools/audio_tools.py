@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, HttpUrl
 from core.client import client
 from core.exceptions import FishAPIError, FishAuthError
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import (
     DEFAULT_MODEL,
     DEFAULT_VOICE_ID,
@@ -27,7 +28,7 @@ class FishReference(BaseModel):
     text: str = Field(min_length=1, max_length=10_000)
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def fish_generate_audio(
     text: Annotated[
         str | None,

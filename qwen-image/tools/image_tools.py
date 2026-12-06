@@ -6,6 +6,7 @@ from pydantic import Field
 
 from core.client import client
 from core.server import mcp
+from core.tool_annotations import EXTERNAL_WRITE
 from core.types import DEFAULT_MODEL, PromptExtendMode, QwenImageModel
 from core.utils import format_image_result
 
@@ -63,7 +64,7 @@ async def _run(
     return format_image_result(await client.generate_image(**payload))
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def qwen_image_generate(
     prompt: Prompt,
     model: Annotated[QwenImageModel, Field(description="Qwen Image 3 model.")] = DEFAULT_MODEL,
@@ -94,7 +95,7 @@ async def qwen_image_generate(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=EXTERNAL_WRITE)
 async def qwen_image_edit(
     prompt: Prompt,
     image_urls: Annotated[

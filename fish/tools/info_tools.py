@@ -8,9 +8,10 @@ from pydantic import Field
 from core.client import client
 from core.exceptions import FishAPIError, FishAuthError
 from core.server import mcp
+from core.tool_annotations import READ, READ_EXTERNAL
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ)
 async def fish_get_usage_guide() -> str:
     """Get a comprehensive guide for using the Fish TTS tools.
 
@@ -105,7 +106,7 @@ Poll fish_get_task until finished_at is set:
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_EXTERNAL)
 async def fish_list_models(
     page_size: Annotated[
         int | None,
@@ -191,7 +192,7 @@ async def fish_list_models(
         return json.dumps({"error": "Error listing models", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_EXTERNAL)
 async def fish_get_model(
     model_id: Annotated[
         str,
