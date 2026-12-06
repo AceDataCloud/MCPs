@@ -1,0 +1,16 @@
+{
+  "name": "acedatacloud-serp",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "metadata": {
+    "description": "Ace Data Cloud's Google Search integration for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "ace-google-serp",
+      "source": "./claude",
+      "description": "Google Search through the Ace Data Cloud remote MCP server."
+    }
+  ]
+}

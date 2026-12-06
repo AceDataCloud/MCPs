@@ -44,6 +44,42 @@ jobs:
       - run: python3 scripts/check_oauth_contract.py
       - run: python3 scripts/check_mcp_tool_parameter_aliases.py
 
+  claude-plugins:
+    name: Claude service plugins
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Validate and install the service plugins together
+        env:
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude-service-plugins
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npm install --global @anthropic-ai/claude-code@2.1.329
+          for manifest in */claude/.claude-plugin/plugin.json; do
+            service=${manifest%%/*}
+            name=$(jq -er .name "$manifest")
+            version=$(jq -er '.version | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' "$manifest")
+            claude plugin validate --strict --profile directory "$service/claude"
+            claude plugin validate --strict "$service/.claude-plugin/marketplace.json"
+            claude plugin install "$name" --marketplace "$PWD/$service" --scope user
+
+            if [[ -n "$BASE" ]] && git cat-file -e "$BASE:$manifest" 2>/dev/null && ! git diff --quiet "$BASE" HEAD -- "$service/claude"; then
+              before=$(git show "$BASE:$manifest" | jq -er .version)
+              if ! dpkg --compare-versions "$version" gt "$before"; then
+                echo "::error::Bump the $service Claude plugin version above $before when changing shipped files."
+                exit 1
+              fi
+            fi
+          done
+
   shared-oauth:
     name: Shared OAuth behavior
     runs-on: ubuntu-latest

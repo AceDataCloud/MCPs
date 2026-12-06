@@ -24,12 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Detect changed subdirectories
         id: changes
         env:
           SELECTED_DIRS: ${{ inputs.directories }}
+          BEFORE: ${{ github.event.before }}
         run: |
           SYNC_ALL="${{ github.event.inputs.sync_all }}"
 
@@ -66,7 +67,13 @@ jobs:
             done
           else
             # Push trigger: only sync changed directories
-            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || git diff --name-only HEAD)
+            # A single push can include several commits or move files between services.
+            # If the old tree is unavailable, reconcile every tracked directory.
+            if git rev-parse --verify --quiet "${BEFORE}^{commit}" >/dev/null; then
+              CHANGED=$(git diff --no-renames --name-only "$BEFORE" "$GITHUB_SHA")
+            else
+              CHANGED=$(git ls-files)
+            fi
             for dir in $DIRS; do
               if echo "$CHANGED" | grep -q "^${dir}/"; then
                 REPO=$(awk "/^  ${dir}:/{found=1} found && /repo:/{print \$2; exit}" sync.yaml)
