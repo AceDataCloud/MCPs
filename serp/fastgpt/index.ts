@@ -48,6 +48,10 @@ const inputSchema = z.object({
     title: 'Time range',
     description: 'Only for web search and news: h, d, w, m, y, or qdr:h/d/w/m/y. Leave blank otherwise.'
   } satisfies InputSchemaMetaType),
+  resolveLinks: z.boolean().default(false).meta({
+    title: 'Resolve links',
+    description: 'Resolve Google redirects in result links to destination URLs. Default off. The API waits at most 2 seconds per page; unresolved links are kept.'
+  } satisfies InputSchemaMetaType),
   imageSize: z.string().trim().max(8).optional().meta({
     title: 'Image size',
     description: 'Only for image search: large, medium, icon, or 2mp through 70mp. Leave blank otherwise.'
@@ -94,13 +98,13 @@ const handler = createToolHandler({
 export default defineTool({
   manifest: {
     pluginId: 'acedataGoogleSearch',
-    version: '0.1.6',
+    version: '0.1.7',
     name: { en: 'Ace Data Cloud Google Search', 'zh-CN': 'Ace Data Cloud 谷歌搜索' },
     description: {
       en: 'Search Google web, images, news, maps, places, and videos through Ace Data Cloud.',
       'zh-CN': '通过 Ace Data Cloud 搜索谷歌网页、图片、新闻、地图、地点和视频。'
     },
-    versionDescription: { en: 'Illustrated installation, API key setup and first workflow in English and Chinese', 'zh-CN': '中英文图文指南：安装、配置应用密钥及运行第一个工作流' },
+    versionDescription: { en: 'Optional destination link resolution with bounded waiting and original-link fallback', 'zh-CN': '可选解析目标链接，每页限时等待并保留未解析链接' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/serp/fastgpt',
     tutorialUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/serp/fastgpt#quick-start',

@@ -47,6 +47,6 @@ SERVICES: dict[str, Service] = {
             Field("country", "Country"),
             Field("language", "Language"),
         ),
-        advanced=("range", "image_size"),
+        advanced=("range", "image_size", "resolve_links"),
     ),
 }

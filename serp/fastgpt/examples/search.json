@@ -2,5 +2,6 @@
   "query": "site:fastgpt.io plugin development",
   "searchType": "search",
   "number": 3,
-  "page": 1
+  "page": 1,
+  "resolveLinks": false
 }

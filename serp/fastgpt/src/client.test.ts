@@ -18,6 +18,28 @@ test('web search maps real organic fields and Credits', async () => {
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ query: 'FastGPT', type: 'search', number: 3, page: 1 });
 });
 
+test.each(['search', 'images', 'news', 'maps', 'places', 'videos'] as const)(
+  'link resolution is opt-in for %s and keeps destination and unresolved links', async (searchType) => {
+    const links = [
+      'https://docs.python.org/3/library/tomllib.html',
+      'https://www.google.com/url?q=https://example.org/unresolved'
+    ];
+    const responseKey = searchType === 'search' ? 'organic' : searchType;
+    const fetch = vi.fn().mockImplementation(async () => Response.json({
+      [responseKey]: links.map((link) => ({ title: 'Fixture', link }))
+    }));
+    vi.stubGlobal('fetch', fetch);
+    for (const resolveLinks of [undefined, false, true]) {
+      const result = await googleSearch({ ...input, searchType, resolveLinks }, 'fixture-key');
+      const body = JSON.parse(fetch.mock.calls.at(-1)![1].body);
+      expect(body).toEqual({ query: 'FastGPT', type: searchType, number: 3, page: 1,
+        ...(resolveLinks ? { resolve_links: true } : {}) });
+      expect(result.items.map((item) => item.url)).toEqual(links);
+    }
+    expect(fetch).toHaveBeenCalledTimes(3);
+  }
+);
+
 test('image and place responses keep usable result fields', () => {
   const image = normalizeSearch({ images: [{ title: 'Photo', image_url: 'https://example.com/full.jpg', thumbnail_url: 'https://example.com/thumb.jpg' }] }, { ...input, searchType: 'images' });
   expect(image.items[0]?.imageUrl).toBe('https://example.com/full.jpg');

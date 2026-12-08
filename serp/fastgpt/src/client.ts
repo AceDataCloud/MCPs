@@ -9,6 +9,7 @@ export type SearchInput = {
   language?: string | undefined;
   timeRange?: string | undefined;
   imageSize?: string | undefined;
+  resolveLinks?: boolean | undefined;
 };
 
 export type SearchItem = {
@@ -164,6 +165,7 @@ export async function googleSearch(input: SearchInput, apiKey: string): Promise<
   if (input.language) body.language = input.language;
   if (input.timeRange) body.range = input.timeRange;
   if (input.imageSize) body.image_size = input.imageSize;
+  if (input.resolveLinks) body.resolve_links = true;
   let response: Response;
   try {
     response = await fetch('https://api.acedata.cloud/serp/google', {

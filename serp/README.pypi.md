@@ -122,6 +122,12 @@ Claude: I'll search for aurora borealis images.
 
 ## Search Parameters
 
+### Destination links
+
+All six search tools accept `resolve_links` (boolean, default `false`). Set it to `true` when you need destination webpage URLs instead of Google redirects in result `link` fields, for example `serp_google_search(query="site:docs.python.org tomllib", number=3, resolve_links=True)`. The API resolves links in parallel and waits at most **2 seconds per page**; timed-out or unresolvable entries retain their original links. This does not fetch page contents or verify a source's claims. Open the returned source before citing it.
+
+See the [Google SERP API guide](https://platform.acedata.cloud/documents/serp-google?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and [current pricing](https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?tab=pricing&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+
 ### Search Types
 
 | Type     | Description                  |

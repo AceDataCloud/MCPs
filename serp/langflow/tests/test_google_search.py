@@ -35,6 +35,12 @@ def test_legacy_defaults_and_valid_boundaries() -> None:
         ("maps", "maps", {}),
         ("places", "places", {}),
         ("videos", "videos", {}),
+        ("search", "organic", {"resolve_links": True}),
+        ("news", "news", {"resolve_links": False}),
+        ("images", "images", {"resolve_links": True}),
+        ("maps", "maps", {"resolve_links": True}),
+        ("places", "places", {"resolve_links": True}),
+        ("videos", "videos", {"resolve_links": True}),
     ],
 )
 def test_all_search_types_make_one_request_and_preserve_results(
@@ -87,6 +93,8 @@ def test_all_search_types_make_one_request_and_preserve_results(
         ({"query": "x", "country": "x" * 33}, "32 characters"),
         ({"query": "x", "language": "x" * 33}, "32 characters"),
         ({"query": "x", "extra_parameters": {"range": "invalid"}}, "time range"),
+        ({"query": "x", "extra_parameters": {"resolve_links": "true"}}, "boolean"),
+        ({"query": "x", "extra_parameters": {"resolve_links": 1}}, "boolean"),
         (
             {
                 "query": "x",
