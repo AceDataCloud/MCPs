@@ -1,6 +1,6 @@
 {
-  "name": "qwen-image-by-ace-data-cloud",
-  "description": "Use Qwen Image media tools and retrieve original tasks through Ace Data Cloud.",
+  "name": "qwen-image",
+  "description": "Generate and edit images with Qwen Image and retrieve the original task.",
   "mcpServers": {
     "qwen-image": {
       "httpUrl": "https://qwen-image.mcp.acedata.cloud/mcp",
@@ -13,5 +13,5 @@
       ]
     }
   },
-  "version": "2026.12.8.3"
+  "version": "2026.12.8.4"
 }

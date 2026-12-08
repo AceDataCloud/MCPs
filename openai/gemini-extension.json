@@ -1,10 +1,10 @@
 {
-  "name": "gpt-image-by-ace-data-cloud",
-  "version": "2026.12.8.3",
-  "description": "GPT Image image generation and editing via Ace Data Cloud, with native Token setup and same-task results. Independent integration, not an official service product.",
+  "name": "gpt-image",
+  "version": "2026.12.8.4",
+  "description": "Generate and edit images with GPT Image and retrieve the original task.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
-    "gpt-image-by-ace-data-cloud": {
+    "gpt-image": {
       "httpUrl": "https://openai.mcp.acedata.cloud/mcp",
       "includeTools": [
         "openai_list_image_models",

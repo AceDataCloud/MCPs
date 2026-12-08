@@ -1,10 +1,10 @@
 {
-  "name": "happyhorse-by-ace-data-cloud",
-  "version": "2026.12.8.3",
-  "description": "HappyHorse video generation and editing via Ace Data Cloud, with native Token setup and same-task results. Independent integration, not an official service product.",
+  "name": "happyhorse",
+  "version": "2026.12.8.4",
+  "description": "Generate and edit HappyHorse videos and retrieve the original task.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
-    "happyhorse-by-ace-data-cloud": {
+    "happyhorse": {
       "httpUrl": "https://happyhorse.mcp.acedata.cloud/mcp",
       "includeTools": [
         "happyhorse_list_models",

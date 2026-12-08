@@ -1,7 +1,7 @@
 {
-  "name": "wan-by-ace-data-cloud",
-  "version": "2026.12.8.3",
-  "description": "Create a Wan video from text, frames, or references and retrieve its original task. Independent integration by Ace Data Cloud.",
+  "name": "wan",
+  "version": "2026.12.8.4",
+  "description": "Create a Wan video from text, frames or references and retrieve the original task.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "wan": {

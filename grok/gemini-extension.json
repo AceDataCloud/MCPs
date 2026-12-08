@@ -1,6 +1,6 @@
 {
-  "name": "grok-video-by-ace-data-cloud",
-  "description": "Use Grok Video media tools and retrieve original tasks through Ace Data Cloud.",
+  "name": "grok-video",
+  "description": "Generate Grok videos from text or images and retrieve the original video task.",
   "mcpServers": {
     "grok": {
       "httpUrl": "https://grok.mcp.acedata.cloud/mcp",
@@ -14,5 +14,5 @@
       ]
     }
   },
-  "version": "2026.12.8.3"
+  "version": "2026.12.8.4"
 }

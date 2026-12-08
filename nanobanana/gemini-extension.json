@@ -1,10 +1,10 @@
 {
-  "name": "nano-banana-by-ace-data-cloud",
-  "version": "2026.12.8.3",
-  "description": "Nano Banana image generation and editing via Ace Data Cloud, with native Token setup and same-task results. Independent integration, not an official service product.",
+  "name": "nano-banana",
+  "version": "2026.12.8.4",
+  "description": "Generate and edit Nano Banana images and retrieve the original task.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
-    "nano-banana-by-ace-data-cloud": {
+    "nano-banana": {
       "httpUrl": "https://nanobanana.mcp.acedata.cloud/mcp",
       "includeTools": [
         "nanobanana_generate_image",
