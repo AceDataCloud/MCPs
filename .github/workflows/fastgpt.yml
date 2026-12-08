@@ -1,0 +1,72 @@
+name: FastGPT packages
+
+on:
+  pull_request:
+    paths: ['*/fastgpt/**', '.github/workflows/fastgpt.yml', 'scripts/release_fastgpt.py']
+  push:
+    branches: [main]
+    paths: ['*/fastgpt/**', '.github/workflows/fastgpt.yml', 'scripts/release_fastgpt.py']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.select.outputs.services }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          services=$(python3 scripts/release_fastgpt.py select "$BASE")
+          echo "services=$services" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: select
+    if: needs.select.outputs.services != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.select.outputs.services) }}
+    concurrency:
+      group: fastgpt-${{ github.ref }}-${{ matrix.service }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: ${{ matrix.service }}/fastgpt
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile --ignore-workspace
+      - run: pnpm test
+      - run: pnpm run type-check
+      - run: pnpm run build
+      - run: pnpm run check
+      - run: pnpm exec fastgpt-plugin pack --entry . --dist ./dist --output ./out
+      - run: python3 ../../scripts/release_fastgpt.py prepare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fastgpt-${{ matrix.service }}
+          path: ${{ matrix.service }}/fastgpt/out/
+          if-no-files-found: error
+      - name: Publish author release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ../../scripts/release_fastgpt.py publish

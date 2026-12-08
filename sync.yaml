@@ -10,10 +10,12 @@ mappings:
   suno:
     repo: AceDataCloud/SunoMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   midjourney:
     repo: AceDataCloud/MidjourneyMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   maestro:
     repo: AceDataCloud/MaestroMCP
@@ -22,6 +24,7 @@ mappings:
   flux:
     repo: AceDataCloud/FluxMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   sora:
     repo: AceDataCloud/SoraMCP
@@ -30,26 +33,32 @@ mappings:
   veo:
     repo: AceDataCloud/VeoMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   grok:
     repo: AceDataCloud/GrokMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   serp:
     repo: AceDataCloud/SerpMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   nanobanana:
     repo: AceDataCloud/NanoBananaMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   seedance:
     repo: AceDataCloud/SeedanceMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   seedream:
     repo: AceDataCloud/SeedreamMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   shorturl:
     repo: AceDataCloud/ShortURLMCP
@@ -62,6 +71,7 @@ mappings:
   kling:
     repo: AceDataCloud/KlingMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   hailuo:
     repo: AceDataCloud/HailuoMCP
@@ -70,18 +80,22 @@ mappings:
   minimax:
     repo: AceDataCloud/MinimaxMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   happyhorse:
     repo: AceDataCloud/HappyHorseMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   wan:
     repo: AceDataCloud/WanMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   qwen-image:
     repo: AceDataCloud/QwenImageMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   producer:
     repo: AceDataCloud/ProducerMCP
@@ -90,6 +104,7 @@ mappings:
   openai:
     repo: AceDataCloud/OpenAIMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   aichat:
     repo: AceDataCloud/AiChatMCP
@@ -106,6 +121,7 @@ mappings:
   fish:
     repo: AceDataCloud/FishMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   face:
     repo: AceDataCloud/FaceTransformMCP
@@ -142,6 +158,7 @@ mappings:
   acemusic:
     repo: AceDataCloud/AceMusicMCP
     exclude:
+      - /fastgpt/
       - .gitbooks
   tripo:
     repo: AceDataCloud/TripoMCP
