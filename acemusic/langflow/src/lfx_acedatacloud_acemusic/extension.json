@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.langflow.org/extension/v1.json",
+  "id": "lfx-acedatacloud-acemusic",
+  "version": "0.1.10",
+  "name": "ACE Music by Ace Data Cloud",
+  "description": "ACE Music generation, task retrieval and asset management for Langflow",
+  "lfx": {
+    "compat": [
+      "1"
+    ]
+  },
+  "bundles": [
+    {
+      "name": "ace_acemusic",
+      "path": "components/acedatacloud",
+      "display_name": "ACE Music by Ace Data Cloud",
+      "icon": "Music"
+    }
+  ],
+  "capabilities": {
+    "requiresCredentials": true
+  }
+}

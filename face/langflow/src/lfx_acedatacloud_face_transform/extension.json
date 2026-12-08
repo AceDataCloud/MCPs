@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.langflow.org/extension/v1.json",
+  "id": "lfx-acedatacloud-face-transform",
+  "version": "0.1.0",
+  "name": "Face Transform by Ace Data Cloud",
+  "description": "Face Transform image actions for Langflow",
+  "lfx": {
+    "compat": [
+      "1"
+    ]
+  },
+  "bundles": [
+    {
+      "name": "ace_face_transform",
+      "path": "components/acedatacloud",
+      "display_name": "Face Transform by Ace Data Cloud",
+      "icon": "Image"
+    }
+  ],
+  "capabilities": {
+    "requiresCredentials": true
+  }
+}

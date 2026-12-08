@@ -2,6 +2,9 @@ name: Langflow service wheels
 on:
   pull_request:
     paths:
+      - acemusic/langflow/**
+      - face/langflow/**
+      - seedance/langflow/**
       - suno/langflow/**
       - serp/langflow/**
       - scripts/check_langflow_service.py
@@ -15,8 +18,8 @@ on:
       service:
         description: Service mirror to publish
         type: choice
-        options: [both, suno, serp]
-        default: both
+        options: [all, suno, serp, acemusic, face, seedance, both]
+        default: all
 
 permissions:
   contents: read
@@ -30,6 +33,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - service: acemusic
+            package: lfx-acedatacloud-acemusic
+            mirror: AceDataCloud/AceMusicMCP
+            legacy: 0.1.9
+          - service: face
+            package: lfx-acedatacloud-face-transform
+            mirror: AceDataCloud/FaceTransformMCP
+          - service: seedance
+            package: lfx-acedatacloud-seedance
+            mirror: AceDataCloud/SeedanceMCP
+            legacy: 0.1.11
           - service: suno
             package: lfx-acedatacloud-suno
             mirror: AceDataCloud/SunoMCP
@@ -61,8 +75,8 @@ jobs:
           selected=true
           if [[ "$EVENT" == workflow_run ]]; then
             if git diff --quiet HEAD^ HEAD -- "$SERVICE/langflow"; then selected=false; fi
-          elif [[ "$EVENT" == workflow_dispatch && "$REQUESTED" != both && "$REQUESTED" != "$SERVICE" ]]; then
-            selected=false
+          elif [[ "$EVENT" == workflow_dispatch && "$REQUESTED" != all && "$REQUESTED" != "$SERVICE" ]]; then
+            if [[ "$REQUESTED" != both || ( "$SERVICE" != suno && "$SERVICE" != serp ) ]]; then selected=false; fi
           fi
           echo "selected=$selected" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
@@ -99,9 +113,13 @@ jobs:
           source "$RUNNER_TEMP/langflow-host/bin/activate"
           python -m pip install pytest 'lfx==1.13.5' dist/*.whl
           python -m pytest --import-mode=importlib -q "$PROJECT/tests"
-          python -m pip download --no-deps --only-binary=:all: "$PACKAGE==$LEGACY" -d legacy
-          python -m zipfile -e "$(ls legacy/*.whl)" previous
-          python scripts/check_langflow_service.py "$PACKAGE" previous
+          previous=()
+          if [[ -n "$LEGACY" ]]; then
+            python -m pip download --no-deps --only-binary=:all: "$PACKAGE==$LEGACY" -d legacy
+            python -m zipfile -e "$(ls legacy/*.whl)" previous
+            previous=(previous)
+          fi
+          python scripts/check_langflow_service.py "$PACKAGE" "${previous[@]}"
           deactivate
           python -m twine check dist/*
       - name: Publish the verified wheel and sdist
