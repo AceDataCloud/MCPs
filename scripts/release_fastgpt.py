@@ -4,18 +4,46 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 import zipfile
+
+
+# Public native service packages in this monorepo. Face Transform is published from
+# FaceTransformFastGPT. Chat models use the unified FastGPT model provider.
+SERVICE_PLUGIN_IDS = {
+    "acemusic": "acedataAceMusic",
+    "fish": "acedataFishAudio",
+    "flux": "acedataFlux",
+    "grok": "acedataGrok",
+    "happyhorse": "acedataHappyHorse",
+    "kling": "acedataKling",
+    "midjourney": "acedataMidjourney",
+    "minimax": "acedataMiniMax",
+    "nanobanana": "acedataNanoBanana",
+    "openai": "acedataGptImage",
+    "qwen-image": "acedataQwenImage",
+    "seedance": "acedataSeedance",
+    "seedream": "acedataSeedream",
+    "serp": "acedataGoogleSearch",
+    "suno": "acedataSuno",
+    "veo": "acedataVeo",
+    "wan": "acedataWan",
+}
 
 
 def cmd(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
+def check_plugin_id(manifest):
+    service = Path.cwd().parent.name
+    if service not in SERVICE_PLUGIN_IDS or manifest["pluginId"] != SERVICE_PLUGIN_IDS[service]:
+        raise ValueError(f"Unexpected FastGPT plugin ID for {service}")
+
+
 def select(base):
-    packages = sorted(p.parent.parent.name for p in Path(".").glob("*/fastgpt/package.json"))
+    packages = sorted(SERVICE_PLUGIN_IDS)
     if base and base.strip("0"):
         paths = cmd("git", "diff", "--name-only", "--no-renames", base, "HEAD").splitlines()
         if not {".github/workflows/fastgpt.yml", "scripts/release_fastgpt.py"}.intersection(paths):
@@ -29,8 +57,7 @@ def prepare():
     with zipfile.ZipFile(archive) as packed:
         raw = packed.read("manifest.json")
     manifest = json.loads(raw)
-    if not re.fullmatch(r"acedata[A-Za-z0-9]+", manifest["pluginId"]):
-        raise ValueError("unexpected FastGPT plugin ID")
+    check_plugin_id(manifest)
     if manifest["version"] != json.loads(Path("package.json").read_text())["version"]:
         raise ValueError("packed manifest and package versions differ")
     archive = archive.replace(out / (manifest["pluginId"] + ".pkg"))
@@ -44,6 +71,7 @@ def prepare():
 def publish():
     out = Path("out")
     manifest = json.loads((out / "manifest.json").read_bytes())
+    check_plugin_id(manifest)
     directory = Path.cwd().parent.name
     tag = f"fastgpt-{directory}-v{manifest['version']}"
     repo = os.environ["GITHUB_REPOSITORY"]
