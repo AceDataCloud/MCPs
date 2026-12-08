@@ -83,12 +83,14 @@ has fetched or rendered the image.
 
 ## GitHub Copilot plugins
 
-| Service | Install in Copilot CLI | Developer workflow |
-| --- | --- | --- |
-| [Google Search](serp/github-copilot/README.md) | `copilot plugin marketplace add AceDataCloud/SerpMCP`<br>`copilot plugin install google-search-by-ace-data-cloud@acedatacloud-serp-copilot` | Review npm upgrades with lockfile changes and migration evidence |
-| [Suno](suno/github-copilot/README.md) | `copilot plugin marketplace add AceDataCloud/SunoMCP`<br>`copilot plugin install suno-by-ace-data-cloud@acedatacloud-suno-copilot` | Verify audio fixture format, duration and data integrity |
+Register the Ace Data Cloud marketplace once with `copilot plugin marketplace add AceDataCloud/MCPs`, then install the services you use.
 
-Edit each service’s `github-copilot/` directory in this repository. The synchronized service repository publishes its own versioned plugin ZIP.
+| Service | Install | Developer workflow |
+| --- | --- | --- |
+| [Google Search](serp/github-copilot/README.md) | `copilot plugin install google-search@acedatacloud` | Review npm upgrades with lockfile changes and public migration evidence |
+| [Suno](suno/github-copilot/README.md) | `copilot plugin install suno@acedatacloud` | Generate music, retrieve original tasks, and verify local WAV playback fixtures |
+
+Copilot reads [.github/plugin/marketplace.json](.github/plugin/marketplace.json) to find each plugin's `source`. In that directory, `plugin.json` identifies the plugin, `mcp.json` declares its MCP connection and `skills/<name>/SKILL.md` defines a workflow. Each synchronized service repository also publishes an independent versioned ZIP.
 
 ## Claude plugins
 

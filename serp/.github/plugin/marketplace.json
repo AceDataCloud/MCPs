@@ -5,10 +5,25 @@
   },
   "plugins": [
     {
-      "name": "google-search-by-ace-data-cloud",
-      "source": "./github-copilot",
-      "version": "2026.1208.0",
-      "description": "Review npm dependency upgrades using lockfile changes, official migration guides and targeted regression tests."
+      "name": "google-search",
+      "version": "2026.1208.1",
+      "description": "Search public documentation with Google Search. Review npm upgrades using lockfile changes, upstream migration guides and affected tests.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/SerpMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/SerpMCP",
+      "license": "MIT",
+      "keywords": [
+        "search",
+        "serp",
+        "npm",
+        "dependency-management",
+        "code-review"
+      ],
+      "source": "./github-copilot"
     }
   ]
 }
