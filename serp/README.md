@@ -14,6 +14,10 @@ A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for Goo
 
 Perform Google searches and get structured results directly from Claude, VS Code, or any MCP-compatible client.
 
+## Langflow
+
+Install the [native Langflow components](langflow/README.md) for saved canvas workflows. Agent flows can also connect this MCP server through Langflow’s MCP Tools component.
+
 ## Use Google Search in Gemini CLI
 
 Install the extension with `gemini extensions install https://github.com/AceDataCloud/SerpMCP`. In an interactive Gemini CLI session, run `/mcp auth serp`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
