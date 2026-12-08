@@ -16,9 +16,9 @@ Generate and edit AI images directly from Claude, VS Code, or any MCP-compatible
 
 ## Use Nano Banana in Gemini CLI
 
-Install the extension with `gemini extensions install https://github.com/AceDataCloud/NanoBananaMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with Nano Banana access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config nano-banana-by-ace-data-cloud "Ace Data Cloud Nano Banana API Token"`.
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/NanoBananaMCP`. In an interactive Gemini CLI session, run `/mcp auth nano-banana-by-ace-data-cloud`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
 
-Run `gemini mcp list` to check the hosted connection. Inside Gemini CLI, run `/nano-banana-check` for a read-only reference check. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+Inside Gemini CLI, run `/nano-banana-check` for a read-only reference check. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
 
 ## Use in Kiro
 

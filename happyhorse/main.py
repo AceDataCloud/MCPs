@@ -8,6 +8,7 @@ import sys
 from importlib import metadata
 
 from dotenv import load_dotenv
+from pydantic import AnyHttpUrl
 
 load_dotenv()
 
@@ -105,6 +106,12 @@ def main() -> None:
     if oauth_provider:
         routes.append(Route("/oauth/callback", oauth_provider.handle_callback))
     routes.extend(mcp.sse_app().routes)
+    # Keep the legacy SSE metadata at the issuer root. Advertise the
+    # exact resource URI used by Streamable HTTP clients (RFC 9728).
+    if mcp.settings.auth:
+        mcp.settings.auth.resource_server_url = AnyHttpUrl(
+            f"{str(mcp.settings.auth.issuer_url).rstrip('/')}{mcp.settings.streamable_http_path}"
+        )
     routes.append(Mount("/", app=mcp.streamable_http_app()))
 
     uvicorn.run(Starlette(routes=routes, lifespan=lifespan), host="0.0.0.0", port=args.port)

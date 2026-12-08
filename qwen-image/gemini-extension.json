@@ -4,9 +4,6 @@
   "mcpServers": {
     "qwen-image": {
       "httpUrl": "https://qwen-image.mcp.acedata.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer ${ACEDATACLOUD_QWEN_IMAGE_TOKEN}"
-      },
       "includeTools": [
         "qwen_image_list_models",
         "qwen_image_generate",
@@ -16,13 +13,5 @@
       ]
     }
   },
-  "settings": [
-    {
-      "name": "Ace Data Cloud Qwen Image API Token",
-      "description": "Create or copy an application API key with Qwen Image access at https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen . Paste the raw key.",
-      "envVar": "ACEDATACLOUD_QWEN_IMAGE_TOKEN",
-      "sensitive": true
-    }
-  ],
-  "version": "2026.12.8"
+  "version": "2026.12.8.3"
 }

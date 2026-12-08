@@ -4,9 +4,6 @@
   "mcpServers": {
     "minimax": {
       "httpUrl": "https://minimax.mcp.acedata.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer ${ACEDATACLOUD_MINIMAX_TOKEN}"
-      },
       "includeTools": [
         "minimax_list_models",
         "minimax_list_actions",
@@ -17,13 +14,5 @@
       ]
     }
   },
-  "settings": [
-    {
-      "name": "Ace Data Cloud MiniMax API Token",
-      "description": "Create or copy an application API key with MiniMax access at https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen . Paste the raw key.",
-      "envVar": "ACEDATACLOUD_MINIMAX_TOKEN",
-      "sensitive": true
-    }
-  ],
-  "version": "2026.12.8"
+  "version": "2026.12.8.3"
 }

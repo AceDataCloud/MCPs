@@ -1,13 +1,10 @@
 {
   "name": "google-search-by-ace-data-cloud",
-  "version": "2026.12.8.2",
+  "version": "2026.12.8.3",
   "description": "Search Google web, images, or news through Ace Data Cloud with locale controls and source links. Independent integration by Ace Data Cloud.",
   "mcpServers": {
     "serp": {
       "httpUrl": "https://serp.mcp.acedata.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer ${ACEDATACLOUD_SERP_TOKEN}"
-      },
       "includeTools": [
         "serp_list_search_types",
         "serp_list_countries",
@@ -17,13 +14,5 @@
         "serp_google_news"
       ]
     }
-  },
-  "settings": [
-    {
-      "name": "Ace Data Cloud Google Search API Token",
-      "description": "Paste a raw API Key with access to Google Search, without Bearer. Open https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen&utm_content=serp-gemini to create or copy a Key and review its permissions.",
-      "envVar": "ACEDATACLOUD_SERP_TOKEN",
-      "sensitive": true
-    }
-  ]
+  }
 }

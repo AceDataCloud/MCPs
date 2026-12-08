@@ -17,9 +17,9 @@ Chat with Grok models, or generate short AI videos from a text prompt or a still
 
 ## Use Grok Video in Gemini CLI
 
-Install the extension with `gemini extensions install https://github.com/AceDataCloud/GrokMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with Grok Video access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config grok-video-by-ace-data-cloud "Ace Data Cloud Grok Video API Token"`.
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/GrokMCP`. In an interactive Gemini CLI session, run `/mcp auth grok`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
 
-Run `gemini mcp list` to check the hosted connection. Ask Gemini to call the reference tool `grok_get_prompt_guide`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+Ask Gemini to call the reference tool `grok_get_prompt_guide`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
 
 ## Features
 
