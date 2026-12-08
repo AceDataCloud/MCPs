@@ -11,6 +11,10 @@ Create songs from an idea or custom lyrics, import reference audio, cover a trac
 <!-- canonical-documentation -->
 [Documentation](https://platform.acedata.cloud/documents/mcp-acemusic?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
+## Langflow
+
+Install the [native Langflow components](langflow/README.md) for saved canvas workflows. Agent flows can also connect this MCP server through Langflow’s MCP Tools component.
+
 ## Use ACE Music in Gemini CLI
 
 Install the extension with `gemini extensions install https://github.com/AceDataCloud/AceMusicMCP`. In an interactive Gemini CLI session, run `/mcp auth acemusic`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.

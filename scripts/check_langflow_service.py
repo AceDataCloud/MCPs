@@ -19,6 +19,22 @@ def check(name, previous_dir):
     manifest = json.loads((root / "extension.json").read_text())
     assert manifest["version"] == dist.version and not manifest.get("providers")
     bundle, classes = {
+        "lfx-acedatacloud-acemusic": (
+            "ace_acemusic",
+            [
+                "AceMusicGenerateComponent",
+                "AceMusicRetrieveTaskComponent",
+                "AceMusicAssetsComponent",
+            ],
+        ),
+        "lfx-acedatacloud-seedance": (
+            "ace_seedance",
+            ["SeedanceGenerateComponent", "SeedanceRetrieveTaskComponent"],
+        ),
+        "lfx-acedatacloud-face-transform": (
+            "ace_face_transform",
+            ["FaceTransformComponent"],
+        ),
         "lfx-acedatacloud-suno": (
             "ace_suno",
             ["SunoGenerateComponent", "SunoRetrieveTaskComponent"],
@@ -36,7 +52,10 @@ def check(name, previous_dir):
         )[0]
         for component in result.components
     }
-    for examples in [root / "examples", previous_dir / module / "examples"]:
+    example_dirs = [root / "examples"]
+    if previous_dir is not None:
+        example_dirs.append(previous_dir / module / "examples")
+    for examples in example_dirs:
         paths = sorted(examples.rglob("*.json"))
         assert paths, examples
         for path in paths:
@@ -58,4 +77,4 @@ def check(name, previous_dir):
 
 
 if __name__ == "__main__":
-    check(sys.argv[1], Path(sys.argv[2]))
+    check(sys.argv[1], Path(sys.argv[2]) if len(sys.argv) > 2 else None)

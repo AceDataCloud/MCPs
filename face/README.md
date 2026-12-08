@@ -13,6 +13,10 @@ detection.
 
 > **Status:** All Face APIs are currently in **Alpha**. Interfaces may evolve.
 
+## Langflow
+
+Install the [native Langflow components](langflow/README.md) for saved canvas workflows. Agent flows can also connect this MCP server through Langflow’s MCP Tools component.
+
 ## Features
 
 - **Keypoint detection** — 90+ landmarks per face, multi-face supported
