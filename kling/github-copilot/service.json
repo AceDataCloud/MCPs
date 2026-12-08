@@ -1,0 +1,14 @@
+{
+  "id": "kling",
+  "package": "mcp-kling",
+  "version": "2026.12.6.3",
+  "tools": [
+    "kling_list_models",
+    "kling_list_actions",
+    "kling_generate_video",
+    "kling_generate_video_from_image",
+    "kling_extend_video",
+    "kling_generate_storyboard",
+    "kling_get_task"
+  ]
+}

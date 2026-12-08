@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "minimax",
+  "version": "2026.1208.0",
+  "description": "Generate MiniMax video from text, reference images or audio and retrieve the original task result.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://github.com/AceDataCloud",
+    "email": "dev@acedata.cloud"
+  },
+  "repository": "https://github.com/AceDataCloud/MinimaxMCP",
+  "homepage": "https://github.com/AceDataCloud/MinimaxMCP/tree/main/github-copilot",
+  "license": "MIT",
+  "keywords": [
+    "minimax",
+    "videos",
+    "copilot"
+  ],
+  "extensions": {
+    "com.github.copilot": {
+      "logo": "assets/icon.png"
+    }
+  }
+}

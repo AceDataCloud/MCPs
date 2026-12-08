@@ -1,0 +1,12 @@
+{
+  "id": "fish-audio",
+  "package": "mcp-fish",
+  "version": "2026.12.6.4",
+  "tools": [
+    "fish_get_usage_guide",
+    "fish_list_models",
+    "fish_get_model",
+    "fish_generate_audio",
+    "fish_get_task"
+  ]
+}

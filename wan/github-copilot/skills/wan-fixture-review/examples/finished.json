@@ -1,0 +1,7 @@
+{
+  "id": "example-task",
+  "response": {
+    "video_url": "https://example.org/fixture",
+    "status": "succeeded"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ace-music",
+  "version": "2026.1208.0",
+  "description": "Generate ACE Music songs and lyrics, create covers or mashups, manage reference assets and retrieve original tasks.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://github.com/AceDataCloud",
+    "email": "dev@acedata.cloud"
+  },
+  "repository": "https://github.com/AceDataCloud/AceMusicMCP",
+  "homepage": "https://github.com/AceDataCloud/AceMusicMCP/tree/main/github-copilot",
+  "license": "MIT",
+  "keywords": [
+    "ace-music",
+    "entertainment",
+    "audio",
+    "music",
+    "copilot"
+  ],
+  "extensions": {
+    "com.github.copilot": {
+      "logo": "assets/icon.png"
+    }
+  }
+}

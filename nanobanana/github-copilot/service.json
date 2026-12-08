@@ -1,0 +1,11 @@
+{
+  "id": "nano-banana",
+  "package": "mcp-nanobanana-pro",
+  "version": "2026.12.6.4",
+  "tools": [
+    "nanobanana_list_models",
+    "nanobanana_generate_image",
+    "nanobanana_edit_image",
+    "nanobanana_get_task"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "minimax",
+  "package": "mcp-minimax",
+  "version": "2026.12.6.3",
+  "tools": [
+    "minimax_list_models",
+    "minimax_list_actions",
+    "minimax_generate_video_from_text",
+    "minimax_generate_video_from_images",
+    "minimax_generate_video_from_audio",
+    "minimax_get_task"
+  ]
+}

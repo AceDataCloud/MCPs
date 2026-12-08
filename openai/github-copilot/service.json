@@ -1,0 +1,11 @@
+{
+  "id": "gpt-image",
+  "package": "mcp-openai-pro",
+  "version": "2026.12.6.6",
+  "tools": [
+    "openai_list_image_models",
+    "openai_generate_image",
+    "openai_edit_image",
+    "openai_get_task"
+  ]
+}

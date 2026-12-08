@@ -1,0 +1,11 @@
+{
+  "id": "happyhorse",
+  "package": "mcp-happyhorse",
+  "version": "2026.12.6.5",
+  "tools": [
+    "happyhorse_list_models",
+    "happyhorse_generate_video",
+    "happyhorse_generate_video_from_image",
+    "happyhorse_get_task"
+  ]
+}

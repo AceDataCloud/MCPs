@@ -1,0 +1,27 @@
+{
+  "name": "acedatacloud-wan-copilot",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "plugins": [
+    {
+      "name": "wan",
+      "version": "2026.1208.0",
+      "description": "Create Wan video and check original task results for media-pipeline fixtures.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/WanMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/WanMCP",
+      "license": "MIT",
+      "keywords": [
+        "wan",
+        "videos",
+        "copilot"
+      ],
+      "source": "./github-copilot"
+    }
+  ]
+}

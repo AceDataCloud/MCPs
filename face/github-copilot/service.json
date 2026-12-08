@@ -1,0 +1,15 @@
+{
+  "id": "face-transform",
+  "package": "mcp-face-transform",
+  "version": "2026.12.6.3",
+  "tools": [
+    "face_get_usage_guide",
+    "face_detect_keypoints",
+    "face_beautify",
+    "face_change_age",
+    "face_change_gender",
+    "face_swap",
+    "face_cartoonize",
+    "face_detect_liveness"
+  ]
+}

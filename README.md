@@ -96,12 +96,28 @@ The plugin manifest and MCP connection settings are maintained in those submissi
 
 Register the Ace Data Cloud marketplace once with `copilot plugin marketplace add AceDataCloud/MCPs`, then install the services you use.
 
-| Service | Install | Developer workflow |
-| --- | --- | --- |
-| [Google Search](serp/github-copilot/README.md) | `copilot plugin install google-search@acedatacloud` | Review npm upgrades with lockfile changes and public migration evidence |
-| [Suno](suno/github-copilot/README.md) | `copilot plugin install suno@acedatacloud` | Generate music, retrieve original tasks, and verify local WAV playback fixtures |
+| Service | Install in Copilot CLI |
+| --- | --- |
+| [ACE Music](acemusic/github-copilot/README.md) | `copilot plugin install ace-music@acedatacloud` |
+| [Face Transform](face/github-copilot/README.md) | `copilot plugin install face-transform@acedatacloud` |
+| [Fish Audio](fish/github-copilot/README.md) | `copilot plugin install fish-audio@acedatacloud` |
+| [Flux](flux/github-copilot/README.md) | `copilot plugin install flux@acedatacloud` |
+| [Google Search](serp/github-copilot/README.md) | `copilot plugin install google-search@acedatacloud` |
+| [GPT Image](openai/github-copilot/README.md) | `copilot plugin install gpt-image@acedatacloud` |
+| [Grok Video](grok/github-copilot/README.md) | `copilot plugin install grok-video@acedatacloud` |
+| [HappyHorse](happyhorse/github-copilot/README.md) | `copilot plugin install happyhorse@acedatacloud` |
+| [Kling](kling/github-copilot/README.md) | `copilot plugin install kling@acedatacloud` |
+| [Midjourney](midjourney/github-copilot/README.md) | `copilot plugin install midjourney@acedatacloud` |
+| [MiniMax](minimax/github-copilot/README.md) | `copilot plugin install minimax@acedatacloud` |
+| [Nano Banana](nanobanana/github-copilot/README.md) | `copilot plugin install nano-banana@acedatacloud` |
+| [Qwen Image](qwen-image/github-copilot/README.md) | `copilot plugin install qwen-image@acedatacloud` |
+| [Seedance](seedance/github-copilot/README.md) | `copilot plugin install seedance@acedatacloud` |
+| [Seedream](seedream/github-copilot/README.md) | `copilot plugin install seedream@acedatacloud` |
+| [Suno](suno/github-copilot/README.md) | `copilot plugin install suno@acedatacloud` |
+| [Veo](veo/github-copilot/README.md) | `copilot plugin install veo@acedatacloud` |
+| [Wan](wan/github-copilot/README.md) | `copilot plugin install wan@acedatacloud` |
 
-Copilot reads [.github/plugin/marketplace.json](.github/plugin/marketplace.json) to find each plugin's `source`. In that directory, `plugin.json` identifies the plugin, `mcp.json` declares its MCP connection and `skills/<name>/SKILL.md` defines a workflow. Each synchronized service repository also publishes an independent versioned ZIP.
+Each service owns its `github-copilot/plugin.json`, `service.json` and `skills/`. Run `python3 scripts/sync_copilot_plugins.py` after editing a manifest to regenerate the shared and service marketplace entries and stdio bridges. Each synchronized service repository publishes a versioned ZIP on GitHub Releases.
 
 ## Claude plugins
 

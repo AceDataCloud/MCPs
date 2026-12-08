@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fish-audio",
+  "version": "2026.1208.0",
+  "description": "Synthesize narration with Fish Audio and retrieve the result of an existing speech task.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://github.com/AceDataCloud",
+    "email": "dev@acedata.cloud"
+  },
+  "repository": "https://github.com/AceDataCloud/FishMCP",
+  "homepage": "https://github.com/AceDataCloud/FishMCP/tree/main/github-copilot",
+  "license": "MIT",
+  "keywords": [
+    "fish-audio",
+    "entertainment",
+    "audio",
+    "music",
+    "copilot"
+  ],
+  "extensions": {
+    "com.github.copilot": {
+      "logo": "assets/icon.png"
+    }
+  }
+}

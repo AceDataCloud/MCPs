@@ -6,6 +6,86 @@
   },
   "plugins": [
     {
+      "name": "ace-music",
+      "version": "2026.1208.0",
+      "description": "Generate ACE Music songs and lyrics, create covers or mashups, manage reference assets and retrieve original tasks.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/AceMusicMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/AceMusicMCP",
+      "license": "MIT",
+      "keywords": [
+        "ace-music",
+        "entertainment",
+        "audio",
+        "music",
+        "copilot"
+      ],
+      "source": "./acemusic/github-copilot"
+    },
+    {
+      "name": "face-transform",
+      "version": "2026.1208.0",
+      "description": "Analyze or transform a supplied face image with landmark detection, portrait effects, face swap and cartoon rendering.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/FaceTransformMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/FaceTransformMCP",
+      "license": "MIT",
+      "keywords": [
+        "face-transform",
+        "image",
+        "copilot"
+      ],
+      "source": "./face/github-copilot"
+    },
+    {
+      "name": "fish-audio",
+      "version": "2026.1208.0",
+      "description": "Synthesize narration with Fish Audio and retrieve the result of an existing speech task.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/FishMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/FishMCP",
+      "license": "MIT",
+      "keywords": [
+        "fish-audio",
+        "entertainment",
+        "audio",
+        "music",
+        "copilot"
+      ],
+      "source": "./fish/github-copilot"
+    },
+    {
+      "name": "flux",
+      "version": "2026.1208.0",
+      "description": "Generate or edit Flux images and create video from supported prompts or reference images.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/FluxMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/FluxMCP",
+      "license": "MIT",
+      "keywords": [
+        "flux",
+        "image",
+        "copilot"
+      ],
+      "source": "./flux/github-copilot"
+    },
+    {
       "name": "google-search",
       "version": "2026.1208.1",
       "description": "Search public documentation with Google Search. Review npm upgrades using lockfile changes, upstream migration guides and affected tests.",
@@ -27,6 +107,196 @@
       "source": "./serp/github-copilot"
     },
     {
+      "name": "gpt-image",
+      "version": "2026.1208.0",
+      "description": "Generate or edit images with GPT Image and retrieve results by the original task ID.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/OpenAIMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/OpenAIMCP",
+      "license": "MIT",
+      "keywords": [
+        "gpt-image",
+        "image",
+        "copilot"
+      ],
+      "source": "./openai/github-copilot"
+    },
+    {
+      "name": "grok-video",
+      "version": "2026.1208.0",
+      "description": "Create Grok Video clips from text or a reference image and look up an existing video task.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/GrokMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/GrokMCP",
+      "license": "MIT",
+      "keywords": [
+        "grok-video",
+        "videos",
+        "copilot"
+      ],
+      "source": "./grok/github-copilot"
+    },
+    {
+      "name": "happyhorse",
+      "version": "2026.1208.0",
+      "description": "Create HappyHorse video from a prompt or source image and retrieve the original clip.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/HappyHorseMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/HappyHorseMCP",
+      "license": "MIT",
+      "keywords": [
+        "happyhorse",
+        "videos",
+        "copilot"
+      ],
+      "source": "./happyhorse/github-copilot"
+    },
+    {
+      "name": "kling",
+      "version": "2026.1208.0",
+      "description": "Generate Kling video from text, images or storyboards, extend an existing clip and check its task.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/KlingMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/KlingMCP",
+      "license": "MIT",
+      "keywords": [
+        "kling",
+        "videos",
+        "copilot"
+      ],
+      "source": "./kling/github-copilot"
+    },
+    {
+      "name": "midjourney",
+      "version": "2026.1208.0",
+      "description": "Generate Midjourney images, blend references, describe images and transform a selected result.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/MidjourneyMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/MidjourneyMCP",
+      "license": "MIT",
+      "keywords": [
+        "midjourney",
+        "image",
+        "copilot"
+      ],
+      "source": "./midjourney/github-copilot"
+    },
+    {
+      "name": "minimax",
+      "version": "2026.1208.0",
+      "description": "Generate MiniMax video from text, reference images or audio and retrieve the original task result.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/MinimaxMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/MinimaxMCP",
+      "license": "MIT",
+      "keywords": [
+        "minimax",
+        "videos",
+        "copilot"
+      ],
+      "source": "./minimax/github-copilot"
+    },
+    {
+      "name": "nano-banana",
+      "version": "2026.1208.0",
+      "description": "Create Nano Banana images and edit them using reference images and text instructions.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/NanoBananaMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/NanoBananaMCP",
+      "license": "MIT",
+      "keywords": [
+        "nano-banana",
+        "image",
+        "copilot"
+      ],
+      "source": "./nanobanana/github-copilot"
+    },
+    {
+      "name": "qwen-image",
+      "version": "2026.1208.0",
+      "description": "Generate and edit Qwen Image assets from text or image references.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/QwenImageMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/QwenImageMCP",
+      "license": "MIT",
+      "keywords": [
+        "qwen-image",
+        "image",
+        "copilot"
+      ],
+      "source": "./qwen-image/github-copilot"
+    },
+    {
+      "name": "seedance",
+      "version": "2026.1208.0",
+      "description": "Create Seedance video from text or a source image and retrieve the resulting video task.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/SeedanceMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/SeedanceMCP",
+      "license": "MIT",
+      "keywords": [
+        "seedance",
+        "videos",
+        "copilot"
+      ],
+      "source": "./seedance/github-copilot"
+    },
+    {
+      "name": "seedream",
+      "version": "2026.1208.0",
+      "description": "Generate or edit Seedream images and check existing image outputs for visual regression fixtures.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/SeedreamMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/SeedreamMCP",
+      "license": "MIT",
+      "keywords": [
+        "seedream",
+        "image",
+        "copilot"
+      ],
+      "source": "./seedream/github-copilot"
+    },
+    {
       "name": "suno",
       "version": "2026.1208.1",
       "description": "Generate music with Suno, look up existing audio tasks, and validate local PCM WAV playback fixtures for sample rate, channels, duration and truncation.",
@@ -46,6 +316,44 @@
         "testing"
       ],
       "source": "./suno/github-copilot"
+    },
+    {
+      "name": "veo",
+      "version": "2026.1208.0",
+      "description": "Create Veo clips from text or images and check existing clips for video playback fixtures.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/VeoMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/VeoMCP",
+      "license": "MIT",
+      "keywords": [
+        "veo",
+        "videos",
+        "copilot"
+      ],
+      "source": "./veo/github-copilot"
+    },
+    {
+      "name": "wan",
+      "version": "2026.1208.0",
+      "description": "Create Wan video and check original task results for media-pipeline fixtures.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/WanMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/WanMCP",
+      "license": "MIT",
+      "keywords": [
+        "wan",
+        "videos",
+        "copilot"
+      ],
+      "source": "./wan/github-copilot"
     }
   ]
 }
