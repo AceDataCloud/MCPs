@@ -1,6 +1,8 @@
 # AceDataCloud MCPs
 
-Monorepo for all AceDataCloud MCP (Model Context Protocol) servers.
+Use these Model Context Protocol (MCP) servers to connect a compatible client to Ace Data Cloud services. Choose a server below for its tools, connection details and examples.
+
+[Service directory](#servers) · [Connect to a server](#connect-to-a-server) · [Client integrations](#client-integrations)
 
 ## Servers
 
@@ -45,7 +47,7 @@ Monorepo for all AceDataCloud MCP (Model Context Protocol) servers.
 
 ## Connect to a server
 
-Each active package README now starts with its actual connection choices. For the verified hosted servers, add the HTTPS MCP URL and use your client's OAuth flow, or use an API credential only when an explicit Bearer header is needed. Local stdio packages need an API credential even though the server process runs on your machine. [Suno](suno/README.md) shows the full music-generation flow; other READMEs use their own endpoint and tool names.
+Each service README describes its supported connection methods. For the verified hosted servers, add the HTTPS MCP URL and use your client's OAuth flow, or use an API credential only when an explicit Bearer header is needed. Local stdio packages need an API credential even though the server process runs on your machine. [Suno](suno/README.md) shows the full music-generation flow; other READMEs use their own endpoint and tool names.
 
 Two exceptions matter: [AceDataCloudMCP](acedatacloud/README.md) manages the account and uses a **platform token**, while [DiscordBotMCP](discord-bot/README.md) connects to a user's deployed Discord Agent Proxy and uses that proxy's URL and token. Dreamina provides a local stdio package. Digital Human is withdrawn from public discovery because its backend service and guide are private. hCaptcha, Image2Text, reCAPTCHA and Turnstile document local setup. Sora remains retired.
 
@@ -81,74 +83,11 @@ This changes neither server names/tools nor Registry manifests, Smithery server
 cards or listing metadata. Valid protocol metadata does not prove that a client
 has fetched or rendered the image.
 
-## FastGPT workflow tools
+## Client integrations
 
-Install a service in **Workspace → System Tools → Install tools → Install from Marketplace**. Search for its name and choose the plugin published by **Ace Data Cloud**. Each guide shows where to get an Ace application key, which tools to connect and how to read the result. [Open FastGPT Marketplace](https://cloud.fastgpt.io/config/tool/marketplace)
+[Claude plugins](#claude-plugins) · [FastGPT workflow tools](#fastgpt-workflow-tools) · [Gemini CLI](#gemini-cli) · [GitHub Copilot plugins](#github-copilot-plugins) · [Goose](#goose) · [Grok Build](#grok-build) · [LangBot Space](#langbot-space) · [Zed](#zed)
 
-| Workflow | Illustrated guides (English and 简体中文) |
-| --- | --- |
-| Audio | [Suno](suno/fastgpt/README.md) ([中文](suno/fastgpt/README_zh_CN.md)) · [ACE Music](acemusic/fastgpt/README.md) ([中文](acemusic/fastgpt/README_zh_CN.md)) · [Fish Audio](fish/fastgpt/README.md) ([中文](fish/fastgpt/README_zh_CN.md)) |
-| Images | [GPT Image](openai/fastgpt/README.md) ([中文](openai/fastgpt/README_zh_CN.md)) · [Nano Banana](nanobanana/fastgpt/README.md) ([中文](nanobanana/fastgpt/README_zh_CN.md)) · [Midjourney](midjourney/fastgpt/README.md) ([中文](midjourney/fastgpt/README_zh_CN.md)) · [Seedream](seedream/fastgpt/README.md) ([中文](seedream/fastgpt/README_zh_CN.md)) · [Qwen Image](qwen-image/fastgpt/README.md) ([中文](qwen-image/fastgpt/README_zh_CN.md)) · [Flux](flux/fastgpt/README.md) ([中文](flux/fastgpt/README_zh_CN.md)) |
-| Video | [HappyHorse](happyhorse/fastgpt/README.md) ([中文](happyhorse/fastgpt/README_zh_CN.md)) · [Seedance](seedance/fastgpt/README.md) ([中文](seedance/fastgpt/README_zh_CN.md)) · [Wan](wan/fastgpt/README.md) ([中文](wan/fastgpt/README_zh_CN.md)) · [Kling](kling/fastgpt/README.md) ([中文](kling/fastgpt/README_zh_CN.md)) · [MiniMax](minimax/fastgpt/README.md) ([中文](minimax/fastgpt/README_zh_CN.md)) · [Veo](veo/fastgpt/README.md) ([中文](veo/fastgpt/README_zh_CN.md)) · [Grok Video](grok/fastgpt/README.md) ([中文](grok/fastgpt/README_zh_CN.md)) |
-| Search | [Google Search](serp/fastgpt/README.md) ([中文](serp/fastgpt/README_zh_CN.md)) |
-
-Edit the native plugin and its guides under `<service>/fastgpt/`. The service MCP repositories link here. For example, [SunoMCP](https://github.com/AceDataCloud/SunoMCP) distributes the MCP server, while [suno/fastgpt](suno/fastgpt) contains the FastGPT nodes. The [package workflow](.github/workflows/fastgpt.yml) publishes versioned GitHub Releases from this monorepo. Submit each updated version and source revision to the [FastGPT community registry](https://github.com/labring/fastgpt-community-plugins#add-a-community-plugin) for marketplace review.
-
-## Grok Build
-
-These 18 service plugins follow the Dify product names. Dify also has a unified model provider (Ace Data Cloud) and a combined tool collection (Ace Media and Tools). Edit each Grok Build guide in the MCP service directory that implements its tools. When a guide changes, copy it to the skill path in its existing marketplace submission.
-
-| Service | Marketplace submission | Skill path inside the submitted plugin |
-|---|---|---|
-| [ACE Music](acemusic/grok-build/SKILL.md) | [cursor/plugins#1377](https://github.com/cursor/plugins/pull/1377) | `skills/ace-music/SKILL.md` |
-| [Face Transform](face/grok-build/SKILL.md) | [cursor/plugins#556](https://github.com/cursor/plugins/pull/556) | `skills/face-transform/SKILL.md` |
-| [Fish Audio](fish/grok-build/SKILL.md) | [cursor/plugins#550](https://github.com/cursor/plugins/pull/550) | `skills/fish-audio/SKILL.md` |
-| [Flux](flux/grok-build/SKILL.md) | [cursor/plugins#558](https://github.com/cursor/plugins/pull/558) | `skills/flux/SKILL.md` |
-| [Google Search](serp/grok-build/SKILL.md) | [cursor/plugins#554](https://github.com/cursor/plugins/pull/554) | `skills/google-search/SKILL.md` |
-| [GPT Image](openai/grok-build/SKILL.md) | [cursor/plugins#548](https://github.com/cursor/plugins/pull/548) | `skills/gpt-image/SKILL.md` |
-| [Grok Video](grok/grok-build/SKILL.md) | [cursor/plugins#555](https://github.com/cursor/plugins/pull/555) | `skills/grok-video/SKILL.md` |
-| [HappyHorse](happyhorse/grok-build/SKILL.md) | [cursor/plugins#552](https://github.com/cursor/plugins/pull/552) | `skills/happy-horse/SKILL.md` |
-| [Kling](kling/grok-build/SKILL.md) | [cursor/plugins#561](https://github.com/cursor/plugins/pull/561) | `skills/kling/SKILL.md` |
-| [Midjourney](midjourney/grok-build/SKILL.md) | [cursor/plugins#557](https://github.com/cursor/plugins/pull/557) | `skills/midjourney/SKILL.md` |
-| [MiniMax](minimax/grok-build/SKILL.md) | [cursor/plugins#559](https://github.com/cursor/plugins/pull/559) | `skills/minimax-h3/SKILL.md` |
-| [Nano Banana](nanobanana/grok-build/SKILL.md) | [cursor/plugins#562](https://github.com/cursor/plugins/pull/562) | `skills/nano-banana/SKILL.md` |
-| [Qwen Image](qwen-image/grok-build/SKILL.md) | [cursor/plugins#564](https://github.com/cursor/plugins/pull/564) | `skills/qwen-image/SKILL.md` |
-| [Seedance](seedance/grok-build/SKILL.md) | [cursor/plugins#549](https://github.com/cursor/plugins/pull/549) | `skills/seedance/SKILL.md` |
-| [Seedream](seedream/grok-build/SKILL.md) | [cursor/plugins#551](https://github.com/cursor/plugins/pull/551) | `skills/seedream/SKILL.md` |
-| [Suno](suno/grok-build/SKILL.md) | [cursor/plugins#547](https://github.com/cursor/plugins/pull/547) | `skills/suno-music/SKILL.md` |
-| [Veo](veo/grok-build/SKILL.md) | [cursor/plugins#553](https://github.com/cursor/plugins/pull/553) | `skills/veo/SKILL.md` |
-| [Wan](wan/grok-build/SKILL.md) | [cursor/plugins#560](https://github.com/cursor/plugins/pull/560) | `skills/wan/SKILL.md` |
-
-The plugin manifest and MCP connection settings are maintained in those submissions. The [Grok Build index](https://github.com/AceDataCloud/Skills/blob/main/platforms/grok-build/index.json) tracks marketplace review.
-
-## GitHub Copilot plugins
-
-Register the Ace Data Cloud marketplace once with `copilot plugin marketplace add AceDataCloud/MCPs`, then install the services you use.
-
-| Service | Install in Copilot CLI |
-| --- | --- |
-| [ACE Music](acemusic/github-copilot/README.md) | `copilot plugin install ace-music@acedatacloud` |
-| [Face Transform](face/github-copilot/README.md) | `copilot plugin install face-transform@acedatacloud` |
-| [Fish Audio](fish/github-copilot/README.md) | `copilot plugin install fish-audio@acedatacloud` |
-| [Flux](flux/github-copilot/README.md) | `copilot plugin install flux@acedatacloud` |
-| [Google Search](serp/github-copilot/README.md) | `copilot plugin install google-search@acedatacloud` |
-| [GPT Image](openai/github-copilot/README.md) | `copilot plugin install gpt-image@acedatacloud` |
-| [Grok Video](grok/github-copilot/README.md) | `copilot plugin install grok-video@acedatacloud` |
-| [HappyHorse](happyhorse/github-copilot/README.md) | `copilot plugin install happyhorse@acedatacloud` |
-| [Kling](kling/github-copilot/README.md) | `copilot plugin install kling@acedatacloud` |
-| [Midjourney](midjourney/github-copilot/README.md) | `copilot plugin install midjourney@acedatacloud` |
-| [MiniMax](minimax/github-copilot/README.md) | `copilot plugin install minimax@acedatacloud` |
-| [Nano Banana](nanobanana/github-copilot/README.md) | `copilot plugin install nano-banana@acedatacloud` |
-| [Qwen Image](qwen-image/github-copilot/README.md) | `copilot plugin install qwen-image@acedatacloud` |
-| [Seedance](seedance/github-copilot/README.md) | `copilot plugin install seedance@acedatacloud` |
-| [Seedream](seedream/github-copilot/README.md) | `copilot plugin install seedream@acedatacloud` |
-| [Suno](suno/github-copilot/README.md) | `copilot plugin install suno@acedatacloud` |
-| [Veo](veo/github-copilot/README.md) | `copilot plugin install veo@acedatacloud` |
-| [Wan](wan/github-copilot/README.md) | `copilot plugin install wan@acedatacloud` |
-
-Each service owns its `github-copilot/plugin.json`, `service.json` and `skills/`. Run `python3 scripts/sync_copilot_plugins.py` after editing a manifest to regenerate the shared and service marketplace entries and stdio bridges. Each synchronized service repository publishes a versioned ZIP on GitHub Releases.
-
-## Claude plugins
+### Claude plugins
 
 Once a plugin is available in the Claude directory, users select it under **Customize → Plugins**, choose **Add**, then authorize Ace under **Connectors**. The plugin supplies the hosted URL. Users can also add that URL directly as a custom connector. [Claude's bundled connector guide](https://claude.com/docs/plugins/overview#bundled-connectors)
 
@@ -185,19 +124,90 @@ For Google Search, the [submission fields and production test evidence](.github/
 
 For eligible services, check existing submissions in the Ace publishing organization, then submit or reuse the MCP connector. Submit the plugin bundle from the service mirror, branch `main`, folder `claude`, using the same MCP URL. Pair the listings in the developer portal and configure its GitHub push webhook for updates. The first version requires review. Later versions follow the listing's publishing settings. [Developer portal](https://claude.ai/directory/manage) · [Plugin submission](https://claude.com/docs/plugins/submit) · [Connector submission](https://claude.com/docs/connectors/building/submission)
 
-## Goose
+### FastGPT workflow tools
+
+Install a service in **Workspace → System Tools → Install tools → Install from Marketplace**. Search for its name and choose the plugin published by **Ace Data Cloud**. Each guide shows where to get an Ace application key, which tools to connect and how to read the result. [Open FastGPT Marketplace](https://cloud.fastgpt.io/config/tool/marketplace)
+
+| Workflow | Illustrated guides (English and 简体中文) |
+| --- | --- |
+| Audio | [Suno](suno/fastgpt/README.md) ([中文](suno/fastgpt/README_zh_CN.md)) · [ACE Music](acemusic/fastgpt/README.md) ([中文](acemusic/fastgpt/README_zh_CN.md)) · [Fish Audio](fish/fastgpt/README.md) ([中文](fish/fastgpt/README_zh_CN.md)) |
+| Images | [GPT Image](openai/fastgpt/README.md) ([中文](openai/fastgpt/README_zh_CN.md)) · [Nano Banana](nanobanana/fastgpt/README.md) ([中文](nanobanana/fastgpt/README_zh_CN.md)) · [Midjourney](midjourney/fastgpt/README.md) ([中文](midjourney/fastgpt/README_zh_CN.md)) · [Seedream](seedream/fastgpt/README.md) ([中文](seedream/fastgpt/README_zh_CN.md)) · [Qwen Image](qwen-image/fastgpt/README.md) ([中文](qwen-image/fastgpt/README_zh_CN.md)) · [Flux](flux/fastgpt/README.md) ([中文](flux/fastgpt/README_zh_CN.md)) |
+| Video | [HappyHorse](happyhorse/fastgpt/README.md) ([中文](happyhorse/fastgpt/README_zh_CN.md)) · [Seedance](seedance/fastgpt/README.md) ([中文](seedance/fastgpt/README_zh_CN.md)) · [Wan](wan/fastgpt/README.md) ([中文](wan/fastgpt/README_zh_CN.md)) · [Kling](kling/fastgpt/README.md) ([中文](kling/fastgpt/README_zh_CN.md)) · [MiniMax](minimax/fastgpt/README.md) ([中文](minimax/fastgpt/README_zh_CN.md)) · [Veo](veo/fastgpt/README.md) ([中文](veo/fastgpt/README_zh_CN.md)) · [Grok Video](grok/fastgpt/README.md) ([中文](grok/fastgpt/README_zh_CN.md)) |
+| Search | [Google Search](serp/fastgpt/README.md) ([中文](serp/fastgpt/README_zh_CN.md)) |
+
+Edit the native plugin and its guides under `<service>/fastgpt/`. The service MCP repositories link here. For example, [SunoMCP](https://github.com/AceDataCloud/SunoMCP) distributes the MCP server, while [suno/fastgpt](suno/fastgpt) contains the FastGPT nodes. The [package workflow](.github/workflows/fastgpt.yml) publishes versioned GitHub Releases from this monorepo. Submit each updated version and source revision to the [FastGPT community registry](https://github.com/labring/fastgpt-community-plugins#add-a-community-plugin) for marketplace review.
+
+### Gemini CLI
+
+Install the extension from the public MCP repository for your service. For example, run `gemini extensions install https://github.com/AceDataCloud/SunoMCP`. In a Gemini CLI session, run `/mcp auth suno` to sign in and `/mcp list` to see its tools. Each extension has its own server name and first-use instructions. [Suno](suno/README.md#use-suno-in-gemini-cli) · [Google Search](serp/README.md#use-google-search-in-gemini-cli)
+
+### GitHub Copilot plugins
+
+Register the Ace Data Cloud marketplace once with `copilot plugin marketplace add AceDataCloud/MCPs`, then install the services you use.
+
+| Service | Install in Copilot CLI |
+| --- | --- |
+| [ACE Music](acemusic/github-copilot/README.md) | `copilot plugin install ace-music@acedatacloud` |
+| [Face Transform](face/github-copilot/README.md) | `copilot plugin install face-transform@acedatacloud` |
+| [Fish Audio](fish/github-copilot/README.md) | `copilot plugin install fish-audio@acedatacloud` |
+| [Flux](flux/github-copilot/README.md) | `copilot plugin install flux@acedatacloud` |
+| [Google Search](serp/github-copilot/README.md) | `copilot plugin install google-search@acedatacloud` |
+| [GPT Image](openai/github-copilot/README.md) | `copilot plugin install gpt-image@acedatacloud` |
+| [Grok Video](grok/github-copilot/README.md) | `copilot plugin install grok-video@acedatacloud` |
+| [HappyHorse](happyhorse/github-copilot/README.md) | `copilot plugin install happyhorse@acedatacloud` |
+| [Kling](kling/github-copilot/README.md) | `copilot plugin install kling@acedatacloud` |
+| [Midjourney](midjourney/github-copilot/README.md) | `copilot plugin install midjourney@acedatacloud` |
+| [MiniMax](minimax/github-copilot/README.md) | `copilot plugin install minimax@acedatacloud` |
+| [Nano Banana](nanobanana/github-copilot/README.md) | `copilot plugin install nano-banana@acedatacloud` |
+| [Qwen Image](qwen-image/github-copilot/README.md) | `copilot plugin install qwen-image@acedatacloud` |
+| [Seedance](seedance/github-copilot/README.md) | `copilot plugin install seedance@acedatacloud` |
+| [Seedream](seedream/github-copilot/README.md) | `copilot plugin install seedream@acedatacloud` |
+| [Suno](suno/github-copilot/README.md) | `copilot plugin install suno@acedatacloud` |
+| [Veo](veo/github-copilot/README.md) | `copilot plugin install veo@acedatacloud` |
+| [Wan](wan/github-copilot/README.md) | `copilot plugin install wan@acedatacloud` |
+
+Each service owns its `github-copilot/plugin.json`, `service.json` and `skills/`. Run `python3 scripts/sync_copilot_plugins.py` after editing a manifest to regenerate the shared and service marketplace entries and stdio bridges. Each synchronized service repository publishes a versioned ZIP on GitHub Releases.
+
+### Goose
 
 Use the official MCP Registry to install [Veo](veo/goose/README.md), [Google Search](serp/goose/README.md), [Seedream](seedream/goose/README.md), or [Wan](wan/goose/README.md) in Goose. The guides cover the local package and the hosted OAuth extension.
 
-## Zed
+### Grok Build
 
-[Connect media, search, chat, speech and utility tools in Zed](zed/README.md). Choose from 26 local service configurations and 25 hosted connections. The local GPT Image profile exposes five image tools.
+These 18 service plugins follow the Dify product names. Dify also has a unified model provider (Ace Data Cloud) and a combined tool collection (Ace Media and Tools). Edit each Grok Build guide in the MCP service directory that implements its tools. When a guide changes, copy it to the skill path in its existing marketplace submission.
 
-## LangBot Space
+| Service | Marketplace submission | Skill path inside the submitted plugin |
+|---|---|---|
+| [ACE Music](acemusic/grok-build/SKILL.md) | [cursor/plugins#1377](https://github.com/cursor/plugins/pull/1377) | `skills/ace-music/SKILL.md` |
+| [Face Transform](face/grok-build/SKILL.md) | [cursor/plugins#556](https://github.com/cursor/plugins/pull/556) | `skills/face-transform/SKILL.md` |
+| [Fish Audio](fish/grok-build/SKILL.md) | [cursor/plugins#550](https://github.com/cursor/plugins/pull/550) | `skills/fish-audio/SKILL.md` |
+| [Flux](flux/grok-build/SKILL.md) | [cursor/plugins#558](https://github.com/cursor/plugins/pull/558) | `skills/flux/SKILL.md` |
+| [Google Search](serp/grok-build/SKILL.md) | [cursor/plugins#554](https://github.com/cursor/plugins/pull/554) | `skills/google-search/SKILL.md` |
+| [GPT Image](openai/grok-build/SKILL.md) | [cursor/plugins#548](https://github.com/cursor/plugins/pull/548) | `skills/gpt-image/SKILL.md` |
+| [Grok Video](grok/grok-build/SKILL.md) | [cursor/plugins#555](https://github.com/cursor/plugins/pull/555) | `skills/grok-video/SKILL.md` |
+| [HappyHorse](happyhorse/grok-build/SKILL.md) | [cursor/plugins#552](https://github.com/cursor/plugins/pull/552) | `skills/happy-horse/SKILL.md` |
+| [Kling](kling/grok-build/SKILL.md) | [cursor/plugins#561](https://github.com/cursor/plugins/pull/561) | `skills/kling/SKILL.md` |
+| [Midjourney](midjourney/grok-build/SKILL.md) | [cursor/plugins#557](https://github.com/cursor/plugins/pull/557) | `skills/midjourney/SKILL.md` |
+| [MiniMax](minimax/grok-build/SKILL.md) | [cursor/plugins#559](https://github.com/cursor/plugins/pull/559) | `skills/minimax-h3/SKILL.md` |
+| [Nano Banana](nanobanana/grok-build/SKILL.md) | [cursor/plugins#562](https://github.com/cursor/plugins/pull/562) | `skills/nano-banana/SKILL.md` |
+| [Qwen Image](qwen-image/grok-build/SKILL.md) | [cursor/plugins#564](https://github.com/cursor/plugins/pull/564) | `skills/qwen-image/SKILL.md` |
+| [Seedance](seedance/grok-build/SKILL.md) | [cursor/plugins#549](https://github.com/cursor/plugins/pull/549) | `skills/seedance/SKILL.md` |
+| [Seedream](seedream/grok-build/SKILL.md) | [cursor/plugins#551](https://github.com/cursor/plugins/pull/551) | `skills/seedream/SKILL.md` |
+| [Suno](suno/grok-build/SKILL.md) | [cursor/plugins#547](https://github.com/cursor/plugins/pull/547) | `skills/suno-music/SKILL.md` |
+| [Veo](veo/grok-build/SKILL.md) | [cursor/plugins#553](https://github.com/cursor/plugins/pull/553) | `skills/veo/SKILL.md` |
+| [Wan](wan/grok-build/SKILL.md) | [cursor/plugins#560](https://github.com/cursor/plugins/pull/560) | `skills/wan/SKILL.md` |
+
+The plugin manifest and MCP connection settings are maintained in those submissions. The [Grok Build index](https://github.com/AceDataCloud/Skills/blob/main/platforms/grok-build/index.json) tracks marketplace review.
+
+### LangBot Space
 
 Each [LangBot Space listing](langbot/) has a Markdown file named after its existing Space slug. This text is the service’s README in the marketplace. To update a live listing from the connected server, choose **Update existing** in Share to Space, select the existing item, and use that file as its README. Preview the configuration and required inputs before sending it for review. [LangBot sharing guide](https://github.com/langbot-app/LangBot/blob/master/docs/en/usage/mcp/readme.mdx#share-to-langbot-space)
 
 [LangBot MCP candidates](langbot/candidates/README.md) provides native remote setup and draft Space metadata for HappyHorse, Midjourney, Seedream, Wan and GPT Image.
+
+### Zed
+
+[Connect media, search, chat, speech and utility tools in Zed](zed/README.md). Choose from 26 local service configurations and 25 hosted connections. The local GPT Image profile exposes five image tools.
 
 ## Publishing
 
@@ -295,7 +305,7 @@ Each MCP package keeps its existing `pytest` test-discovery configuration.
 ## Marketing links
 
 The shared key-creation steps live in `scripts/token_onboarding.py`; marked sections are refreshed for each distribution channel, including the VS Code bundle. The same guide is rendered into each JetBrains `plugin.xml` description because Marketplace displays that descriptor rather than the repository README. Edit the surrounding package tutorial in `README.md`, then run `python3 scripts/marketing_readmes.py`.
-The same source generates `README.pypi.md`; the package metadata selects that file.
+Keep the service overview, MCP connection instructions and first tool check at the top of a service README. Add client-specific installation steps or links under **Client setup**. The same source generates `README.pypi.md`; the package metadata selects that file.
 All active entries in `scripts/mcp_catalog.json` participate, including available
 VS Code and JetBrains READMEs. Sora remains retired. Code examples and MCP/API
 protocol URLs are not marketing links and remain unchanged.

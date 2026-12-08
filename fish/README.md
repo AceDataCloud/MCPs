@@ -1,21 +1,29 @@
 # MCP Fish Server
 
-Using FastGPT? [Install Fish Audio and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/fish/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/fish/fastgpt/README_zh_CN.md)
-
-[![MCP Fish Server remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-fish/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-fish)
-
-<!-- mcp-name: io.github.AceDataCloud/mcp-fish -->
-
 A Model Context Protocol (MCP) server for Fish Audio TTS (Text-to-Speech) via the AceDataCloud platform.
 Generate natural-sounding speech and explore the Fish voice model library.
 
-## Use Fish Audio in Gemini CLI
+<!-- mcp-name: io.github.AceDataCloud/mcp-fish -->
 
-Install the extension with `gemini extensions install https://github.com/AceDataCloud/FishMCP`. In an interactive Gemini CLI session, run `/mcp auth fish`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
+[Connect](#connect-hosted-oauth-api-token-or-local-stdio) · [Tools](#tool-reference) · [Client setup](#client-setup)
 
-Ask Gemini to call the reference tool `fish_get_usage_guide`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+## Connect: hosted OAuth, API token, or local stdio
 
-To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
+The hosted endpoint is `https://fish.mcp.acedata.cloud/mcp`. Choose one route for the MCP client:
+
+| Route | When to use it | Credential setup |
+|---|---|---|
+| [Hosted OAuth](#hosted-oauth-examples) | The client supports remote MCP OAuth | Add only the URL, then sign in to AceDataCloud and approve access. No token needs to be pasted into client configuration. |
+| [Hosted API token](#hosted-api-token) | The client cannot finish OAuth, or you need an explicit integration credential | Send an AceDataCloud API token in the `Authorization: Bearer …` header. Keep it in a local secret store or environment variable. |
+| [Local stdio](#local-stdio) | The client runs a local MCP process | Install `mcp-fish` and pass `ACEDATACLOUD_API_TOKEN` to that process. It still calls the AceDataCloud API. |
+
+### Check before using the service
+
+1. `https://fish.mcp.acedata.cloud/health` returning `{"status":"ok"}` checks endpoint reachability only.
+2. Confirm that the MCP client loads tools. `fish_get_usage_guide` is a reference tool; it does not verify downstream API access or balance.
+3. If you need a full API check, call `fish_generate_audio` with your own valid input after reviewing [current service documentation](https://platform.acedata.cloud/documents/fish?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing. If the result contains a task ID, call `fish_get_task` on that same ID until terminal success or failure. Do not resubmit the operation just to check progress.
+
+For **401**, check which auth route the client used and whether the token or OAuth session is valid. A **403** may mean an account permission or content moderation failure; read the returned error. Insufficient balance and downstream service failures need their own diagnosis. A listed tool or submitted task does not prove a successful result.
 
 ## Features
 
@@ -54,19 +62,37 @@ voices but may be `null` for public library queries; use `total` and `page_size`
 for pagination in that case. Pass a returned voice ID as `reference_id` to
 `fish_generate_audio`.
 
-## Connect: hosted OAuth, API token, or local stdio
+## Tool Reference
 
-The hosted endpoint is `https://fish.mcp.acedata.cloud/mcp`. Choose one route for the MCP client:
+| Tool | Description |
+|------|-------------|
+| `fish_generate_audio` | Generate speech from text via a Fish voice model |
+| `fish_list_models` | List available Fish voice models |
+| `fish_get_model` | Fetch metadata for a specific Fish voice model |
+| `fish_get_task` | Get the status / result of a generation task |
+| `fish_get_tasks_batch` | Batch-fetch the status / result of multiple tasks |
+| `fish_get_usage_guide` | Get the API usage guide |
 
-| Route | When to use it | Credential setup |
-|---|---|---|
-| Hosted OAuth | The client supports remote MCP OAuth | Add only the URL, then sign in to AceDataCloud and approve access. No token needs to be pasted into client configuration. |
-| Hosted API token | The client cannot finish OAuth, or you need an explicit integration credential | Send an AceDataCloud API token in the `Authorization: Bearer …` header. Keep it in a local secret store or environment variable. |
-| Local stdio | The client runs a local MCP process | Install `mcp-fish` and pass `ACEDATACLOUD_API_TOKEN` to that process. It still calls the AceDataCloud API. |
+## Create a reusable public voice
 
-The hosted service advertises OAuth metadata and Dynamic Client Registration (DCR). **DCR registers the client application; it is not an API key.** OAuth signs you in and the client sends the resulting Bearer token; it may reuse or create an API credential for the account. Browser sign-in still requires an AceDataCloud account. The hosted service can be metered: review [current service documentation](https://platform.acedata.cloud/documents/fish?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing before a real operation. Do not configure both an OAuth login and a fixed `Authorization` header for the same server.
+`fish_create_model(title="My voice", voices="https://example.com/authorized-voice.wav")`
+creates a saved public voice. Use only audio you have permission to process and
+publish; other users may discover and use the resulting voice. No private or
+unlisted option is supported. Optional inputs are `description`, `cover_image`,
+`tags`, `texts`, `enhance_audio_quality`, and `generate_sample`.
+
+A successful create returns a voice `_id`; pass it as `reference_id` to
+`fish_generate_audio`. `fish_list_models(self=true)` lists your saved voices.
+For one-shot reference conditioning without saving a reusable voice, use
+`fish_generate_audio(references=...)` instead.
+
+## Client setup
+
+[FastGPT](#fastgpt) · [Gemini CLI](#use-fish-audio-in-gemini-cli) · [Glama](#glama)
 
 ### Hosted OAuth examples
+
+The hosted service advertises OAuth metadata and Dynamic Client Registration (DCR). **DCR registers the client application; it is not an API key.** After you approve access, the client sends the resulting Bearer token to the MCP server. Browser sign-in still requires an AceDataCloud account. The hosted service can be metered: review [current service documentation](https://platform.acedata.cloud/documents/fish?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing before a real operation. Do not configure both an OAuth login and a fixed `Authorization` header for the same server.
 
 - **Claude and Claude Desktop chat:** Add a remote custom connector in `Customize → Connectors → Add custom connector`, enter `https://fish.mcp.acedata.cloud/mcp`, select sign-in, and choose **Register automatically** if Claude asks how to register its OAuth client. Complete consent. Claude Desktop's local `claude_desktop_config.json` is a separate setup. [Claude connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 - **Claude Code:** `claude mcp add --transport http --scope user fish https://fish.mcp.acedata.cloud/mcp`, then `claude mcp login fish`. Check `/mcp`. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp).
@@ -190,24 +216,21 @@ For Claude Desktop local MCP, merge this entry into the file opened by its devel
 
 Keep this user-level file private. Self-hosted HTTP uses `mcp-fish --transport http --port 8000`; expose it only with suitable network and TLS controls. Local execution still calls the AceDataCloud API.
 
-### Check before using the service
+### FastGPT
 
-1. `https://fish.mcp.acedata.cloud/health` returning `{"status":"ok"}` checks endpoint reachability only.
-2. Confirm that the MCP client loads tools. `fish_get_usage_guide` is a reference tool; it does not verify downstream API access or balance.
-3. If you need a full API check, call `fish_generate_audio` with your own valid input after reviewing [current service documentation](https://platform.acedata.cloud/documents/fish?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing. If the result contains a task ID, call `fish_get_task` on that same ID until terminal success or failure. Do not resubmit the operation just to check progress.
+[Install Fish Audio and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/fish/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/fish/fastgpt/README_zh_CN.md)
 
-For **401**, check which auth route the client used and whether the token or OAuth session is valid. A **403** may mean an account permission or content moderation failure; read the returned error. Insufficient balance and downstream service failures need their own diagnosis. A listed tool or submitted task does not prove a successful result.
+### Use Fish Audio in Gemini CLI
 
-## Tool Reference
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/FishMCP`. In an interactive Gemini CLI session, run `/mcp auth fish`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
 
-| Tool | Description |
-|------|-------------|
-| `fish_generate_audio` | Generate speech from text via a Fish voice model |
-| `fish_list_models` | List available Fish voice models |
-| `fish_get_model` | Fetch metadata for a specific Fish voice model |
-| `fish_get_task` | Get the status / result of a generation task |
-| `fish_get_tasks_batch` | Batch-fetch the status / result of multiple tasks |
-| `fish_get_usage_guide` | Get the API usage guide |
+Ask Gemini to call the reference tool `fish_get_usage_guide`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
+To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
+
+### Glama
+
+[![MCP Fish Server remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-fish/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-fish)
 
 ## Documentation
 
@@ -217,16 +240,3 @@ For **401**, check which auth route the client used and whether the token or OAu
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
-## Create a reusable public voice
-
-`fish_create_model(title="My voice", voices="https://example.com/authorized-voice.wav")`
-creates a saved public voice. Use only audio you have permission to process and
-publish; other users may discover and use the resulting voice. No private or
-unlisted option is supported. Optional inputs are `description`, `cover_image`,
-`tags`, `texts`, `enhance_audio_quality`, and `generate_sample`.
-
-A successful create returns a voice `_id`; pass it as `reference_id` to
-`fish_generate_audio`. `fish_list_models(self=true)` lists your saved voices.
-For one-shot reference conditioning without saving a reusable voice, use
-`fish_generate_audio(references=...)` instead.

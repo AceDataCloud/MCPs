@@ -1,10 +1,6 @@
 # MiniMax H3 MCP
 
-Using FastGPT? [Install MiniMax and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/minimax/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/minimax/fastgpt/README_zh_CN.md)
-
-[![MiniMax H3 MCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-minimax/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-minimax)
-
-[![MiniMax H3 MCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/MinimaxMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/MinimaxMCP)
+Model Context Protocol server for MiniMax H3 multimodal video generation through AceDataCloud.
 
 <!-- mcp-name: io.github.AceDataCloud/mcp-minimax -->
 
@@ -12,15 +8,25 @@ Using FastGPT? [Install MiniMax and run your first workflow](https://github.com/
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-Model Context Protocol server for MiniMax H3 multimodal video generation through AceDataCloud.
+[Connect](#connect-hosted-oauth-api-token-or-local-stdio) · [Tools](#tools) · [Client setup](#client-setup)
 
-## Use MiniMax in Gemini CLI
+## Connect: hosted OAuth, API token, or local stdio
 
-Install the extension with `gemini extensions install https://github.com/AceDataCloud/MinimaxMCP`. In an interactive Gemini CLI session, run `/mcp auth minimax`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
+The hosted endpoint is `https://minimax.mcp.acedata.cloud/mcp`. Choose one route for the MCP client:
 
-Ask Gemini to call the reference tool `minimax_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+| Route | When to use it | Credential setup |
+|---|---|---|
+| [Hosted OAuth](#hosted-oauth-examples) | The client supports remote MCP OAuth | Add only the URL, then sign in to AceDataCloud and approve access. No token needs to be pasted into client configuration. |
+| [Hosted API token](#hosted-api-token) | The client cannot finish OAuth, or you need an explicit integration credential | Send an AceDataCloud API token in the `Authorization: Bearer …` header. Keep it in a local secret store or environment variable. |
+| [Local stdio](#local-stdio) | The client runs a local MCP process | Install `mcp-minimax` and pass `ACEDATACLOUD_API_TOKEN` to that process. It still calls the AceDataCloud API. |
 
-To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
+### Check before using the service
+
+1. `https://minimax.mcp.acedata.cloud/health` returning `{"status":"ok"}` checks endpoint reachability only.
+2. Confirm that the MCP client loads tools. `minimax_list_models` is a reference tool; it does not verify downstream API access or balance.
+3. If you need a full API check, call `minimax_generate_video` with your own valid input after reviewing [current service documentation](https://platform.acedata.cloud/documents/minimax-videos?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing. If the result contains a task ID, call `minimax_get_task` on that same ID until terminal success or failure. Do not resubmit the operation just to check progress.
+
+For **401**, check which auth route the client used and whether the token or OAuth session is valid. A **403** may mean an account permission or content moderation failure; read the returned error. Insufficient balance and downstream service failures need their own diagnosis. A listed tool or submitted task does not prove a successful result.
 
 ## Capabilities
 
@@ -45,19 +51,13 @@ To upgrade an existing installation, run `gemini extensions list`, find the inst
 | `minimax_list_models` | Show model constraints |
 | `minimax_list_actions` | Show available workflows |
 
-## Connect: hosted OAuth, API token, or local stdio
+## Client setup
 
-The hosted endpoint is `https://minimax.mcp.acedata.cloud/mcp`. Choose one route for the MCP client:
-
-| Route | When to use it | Credential setup |
-|---|---|---|
-| Hosted OAuth | The client supports remote MCP OAuth | Add only the URL, then sign in to AceDataCloud and approve access. No token needs to be pasted into client configuration. |
-| Hosted API token | The client cannot finish OAuth, or you need an explicit integration credential | Send an AceDataCloud API token in the `Authorization: Bearer …` header. Keep it in a local secret store or environment variable. |
-| Local stdio | The client runs a local MCP process | Install `mcp-minimax` and pass `ACEDATACLOUD_API_TOKEN` to that process. It still calls the AceDataCloud API. |
-
-The hosted service advertises OAuth metadata and Dynamic Client Registration (DCR). **DCR registers the client application; it is not an API key.** OAuth signs you in and the client sends the resulting Bearer token; it may reuse or create an API credential for the account. Browser sign-in still requires an AceDataCloud account. The hosted service can be metered: review [current service documentation](https://platform.acedata.cloud/documents/minimax-videos?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing before a real operation. Do not configure both an OAuth login and a fixed `Authorization` header for the same server.
+[FastGPT](#fastgpt) · [Gemini CLI](#use-minimax-in-gemini-cli) · [Glama](#glama)
 
 ### Hosted OAuth examples
+
+The hosted service advertises OAuth metadata and Dynamic Client Registration (DCR). **DCR registers the client application; it is not an API key.** After you approve access, the client sends the resulting Bearer token to the MCP server. Browser sign-in still requires an AceDataCloud account. The hosted service can be metered: review [current service documentation](https://platform.acedata.cloud/documents/minimax-videos?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing before a real operation. Do not configure both an OAuth login and a fixed `Authorization` header for the same server.
 
 - **Claude and Claude Desktop chat:** Add a remote custom connector in `Customize → Connectors → Add custom connector`, enter `https://minimax.mcp.acedata.cloud/mcp`, select sign-in, and choose **Register automatically** if Claude asks how to register its OAuth client. Complete consent. Claude Desktop's local `claude_desktop_config.json` is a separate setup. [Claude connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 - **Claude Code:** `claude mcp add --transport http --scope user minimax https://minimax.mcp.acedata.cloud/mcp`, then `claude mcp login minimax`. Check `/mcp`. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp).
@@ -181,13 +181,28 @@ For Claude Desktop local MCP, merge this entry into the file opened by its devel
 
 Keep this user-level file private. Self-hosted HTTP uses `mcp-minimax --transport http --port 8000`; expose it only with suitable network and TLS controls. Local execution still calls the AceDataCloud API.
 
-### Check before using the service
+### FastGPT
 
-1. `https://minimax.mcp.acedata.cloud/health` returning `{"status":"ok"}` checks endpoint reachability only.
-2. Confirm that the MCP client loads tools. `minimax_list_models` is a reference tool; it does not verify downstream API access or balance.
-3. If you need a full API check, call `minimax_generate_video` with your own valid input after reviewing [current service documentation](https://platform.acedata.cloud/documents/minimax-videos?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and displayed pricing. If the result contains a task ID, call `minimax_get_task` on that same ID until terminal success or failure. Do not resubmit the operation just to check progress.
+[Install MiniMax and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/minimax/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/minimax/fastgpt/README_zh_CN.md)
 
-For **401**, check which auth route the client used and whether the token or OAuth session is valid. A **403** may mean an account permission or content moderation failure; read the returned error. Insufficient balance and downstream service failures need their own diagnosis. A listed tool or submitted task does not prove a successful result.
+### Use MiniMax in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/MinimaxMCP`. In an interactive Gemini CLI session, run `/mcp auth minimax`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
+
+Ask Gemini to call the reference tool `minimax_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
+To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
+
+### Glama
+
+[![MiniMax H3 MCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-minimax/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-minimax)
+
+[![MiniMax H3 MCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/MinimaxMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/MinimaxMCP)
+
+## Documentation
+
+<!-- canonical-documentation -->
+[Documentation](https://platform.acedata.cloud/documents/minimax-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Development
 
@@ -197,11 +212,6 @@ ruff check .
 pytest --cov=core --cov=tools
 mypy core tools
 ```
-
-## Documentation
-
-<!-- canonical-documentation -->
-[Documentation](https://platform.acedata.cloud/documents/minimax-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## License
 
