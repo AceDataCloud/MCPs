@@ -1,0 +1,9 @@
+{
+  "id": "serp",
+  "package": "mcp-serp",
+  "version": "2026.11.29.0",
+  "tools": [
+    "serp_list_search_types",
+    "serp_google_search"
+  ]
+}

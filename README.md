@@ -81,6 +81,15 @@ This changes neither server names/tools nor Registry manifests, Smithery server
 cards or listing metadata. Valid protocol metadata does not prove that a client
 has fetched or rendered the image.
 
+## GitHub Copilot plugins
+
+| Service | Install in Copilot CLI | Developer workflow |
+| --- | --- | --- |
+| [Google Search](serp/github-copilot/README.md) | `copilot plugin marketplace add AceDataCloud/SerpMCP`<br>`copilot plugin install google-search-by-ace-data-cloud@acedatacloud-serp-copilot` | Review npm upgrades with lockfile changes and migration evidence |
+| [Suno](suno/github-copilot/README.md) | `copilot plugin marketplace add AceDataCloud/SunoMCP`<br>`copilot plugin install suno-by-ace-data-cloud@acedatacloud-suno-copilot` | Verify audio fixture format, duration and data integrity |
+
+Edit each service’s `github-copilot/` directory in this repository. The synchronized service repository publishes its own versioned plugin ZIP.
+
 ## Claude plugins
 
 Once a plugin is available in the Claude directory, users select it under **Customize → Plugins**, choose **Add**, then authorize Ace under **Connectors**. The plugin supplies the hosted URL. Users can also add that URL directly as a custom connector. [Claude's bundled connector guide](https://claude.com/docs/plugins/overview#bundled-connectors)
