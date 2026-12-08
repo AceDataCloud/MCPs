@@ -83,12 +83,28 @@ has fetched or rendered the image.
 
 ## Grok Build
 
-Edit the short MCP instructions for [Google Search](serp/grok-build/SKILL.md) and [Suno](suno/grok-build/SKILL.md) here. When a guide changes, copy it to the corresponding skill path in the marketplace submission:
+These 18 service plugins follow the Dify product names. Dify also has a unified model provider (Ace Data Cloud) and a combined tool collection (Ace Media and Tools). Edit each Grok Build guide in the MCP service directory that implements its tools. When a guide changes, copy it to the skill path in its existing marketplace submission.
 
 | Service | Marketplace submission | Skill path inside the submitted plugin |
 |---|---|---|
-| Google Search | [cursor/plugins#554](https://github.com/cursor/plugins/pull/554) | `skills/google-search/SKILL.md` |
-| Suno | [cursor/plugins#547](https://github.com/cursor/plugins/pull/547) | `skills/suno-music/SKILL.md` |
+| [ACE Music](acemusic/grok-build/SKILL.md) | [cursor/plugins#1377](https://github.com/cursor/plugins/pull/1377) | `skills/ace-music/SKILL.md` |
+| [Face Transform](face/grok-build/SKILL.md) | [cursor/plugins#556](https://github.com/cursor/plugins/pull/556) | `skills/face-transform/SKILL.md` |
+| [Fish Audio](fish/grok-build/SKILL.md) | [cursor/plugins#550](https://github.com/cursor/plugins/pull/550) | `skills/fish-audio/SKILL.md` |
+| [Flux](flux/grok-build/SKILL.md) | [cursor/plugins#558](https://github.com/cursor/plugins/pull/558) | `skills/flux/SKILL.md` |
+| [Google Search](serp/grok-build/SKILL.md) | [cursor/plugins#554](https://github.com/cursor/plugins/pull/554) | `skills/google-search/SKILL.md` |
+| [GPT Image](openai/grok-build/SKILL.md) | [cursor/plugins#548](https://github.com/cursor/plugins/pull/548) | `skills/gpt-image/SKILL.md` |
+| [Grok Video](grok/grok-build/SKILL.md) | [cursor/plugins#555](https://github.com/cursor/plugins/pull/555) | `skills/grok-video/SKILL.md` |
+| [HappyHorse](happyhorse/grok-build/SKILL.md) | [cursor/plugins#552](https://github.com/cursor/plugins/pull/552) | `skills/happy-horse/SKILL.md` |
+| [Kling](kling/grok-build/SKILL.md) | [cursor/plugins#561](https://github.com/cursor/plugins/pull/561) | `skills/kling/SKILL.md` |
+| [Midjourney](midjourney/grok-build/SKILL.md) | [cursor/plugins#557](https://github.com/cursor/plugins/pull/557) | `skills/midjourney/SKILL.md` |
+| [MiniMax](minimax/grok-build/SKILL.md) | [cursor/plugins#559](https://github.com/cursor/plugins/pull/559) | `skills/minimax-h3/SKILL.md` |
+| [Nano Banana](nanobanana/grok-build/SKILL.md) | [cursor/plugins#562](https://github.com/cursor/plugins/pull/562) | `skills/nano-banana/SKILL.md` |
+| [Qwen Image](qwen-image/grok-build/SKILL.md) | [cursor/plugins#564](https://github.com/cursor/plugins/pull/564) | `skills/qwen-image/SKILL.md` |
+| [Seedance](seedance/grok-build/SKILL.md) | [cursor/plugins#549](https://github.com/cursor/plugins/pull/549) | `skills/seedance/SKILL.md` |
+| [Seedream](seedream/grok-build/SKILL.md) | [cursor/plugins#551](https://github.com/cursor/plugins/pull/551) | `skills/seedream/SKILL.md` |
+| [Suno](suno/grok-build/SKILL.md) | [cursor/plugins#547](https://github.com/cursor/plugins/pull/547) | `skills/suno-music/SKILL.md` |
+| [Veo](veo/grok-build/SKILL.md) | [cursor/plugins#553](https://github.com/cursor/plugins/pull/553) | `skills/veo/SKILL.md` |
+| [Wan](wan/grok-build/SKILL.md) | [cursor/plugins#560](https://github.com/cursor/plugins/pull/560) | `skills/wan/SKILL.md` |
 
 The plugin manifest and MCP connection settings are maintained in those submissions. The [Grok Build index](https://github.com/AceDataCloud/Skills/blob/main/platforms/grok-build/index.json) tracks marketplace review.
 
