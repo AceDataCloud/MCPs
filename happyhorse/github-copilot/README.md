@@ -4,6 +4,10 @@
 
 Create HappyHorse video from a prompt or source image and retrieve the original clip. [简体中文](README.zh-CN.md)
 
+## Looping video regression check
+
+Measure first/last frame color differences in a short local loop fixture. [Run the two local examples](skills/happyhorse-video/SKILL.md). Python and FFmpeg are sufficient for the fixture workflow.
+
 ## Install
 
 ```sh

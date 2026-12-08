@@ -13,6 +13,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CopilotWorkflowsTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("ffprobe"), "requires ffprobe")
+    def test_audio_and_video_timestamp_offsets(self):
+        skill = ROOT / "seedance/github-copilot/skills/seedance-video"
+        for name, expected_ms in (("aligned", 0), ("short-audio", -500)):
+            with self.subTest(name=name):
+                result = subprocess.run([sys.executable, skill / "scripts/check_av_sync.py",
+                                         skill / "examples" / (name + ".mp4")], capture_output=True)
+                self.assertEqual(result.returncode, int(expected_ms != 0))
+                self.assertEqual(json.loads(result.stdout)["audio_minus_video_end_ms"], expected_ms)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
+    def test_loop_fixture_detects_a_color_cut(self):
+        skill = ROOT / "happyhorse/github-copilot/skills/happyhorse-video"
+        for name, expected_ok in (("loop", True), ("cut", False)):
+            with self.subTest(name=name):
+                result = subprocess.run([sys.executable, skill / "scripts/check_loop_seam.py",
+                                         skill / "examples" / (name + ".mp4"),
+                                         "--max-mean-delta", "8"], capture_output=True)
+                self.assertEqual(result.returncode, 0 if expected_ok else 1)
+                self.assertEqual(json.loads(result.stdout)["mean_rgb_delta"] <= 8, expected_ok)
+
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "requires Pillow")
     def test_transparent_icon_padding(self):
         skill = ROOT / "openai/github-copilot/skills/gpt-image"

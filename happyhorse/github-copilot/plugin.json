@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "happyhorse",
-  "version": "2026.1208.0",
-  "description": "Create HappyHorse video from a prompt or source image and retrieve the original clip.",
+  "version": "2026.1209.0",
+  "description": "Measure first/last frame color differences in a short local loop fixture. Generate or retrieve HappyHorse video when requested.",
   "author": {
     "name": "Ace Data Cloud",
     "url": "https://github.com/AceDataCloud",
@@ -13,7 +13,10 @@
   "license": "MIT",
   "keywords": [
     "happyhorse",
-    "videos",
+    "video",
+    "animation",
+    "loop",
+    "testing",
     "copilot"
   ],
   "extensions": {
