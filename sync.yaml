@@ -17,6 +17,7 @@ mappings:
     repo: AceDataCloud/MidjourneyMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   maestro:
     repo: AceDataCloud/MaestroMCP
@@ -26,6 +27,7 @@ mappings:
     repo: AceDataCloud/FluxMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   sora:
     repo: AceDataCloud/SoraMCP
@@ -35,11 +37,13 @@ mappings:
     repo: AceDataCloud/VeoMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   grok:
     repo: AceDataCloud/GrokMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   serp:
     repo: AceDataCloud/SerpMCP
@@ -51,16 +55,19 @@ mappings:
     repo: AceDataCloud/NanoBananaMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   seedance:
     repo: AceDataCloud/SeedanceMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   seedream:
     repo: AceDataCloud/SeedreamMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   shorturl:
     repo: AceDataCloud/ShortURLMCP
@@ -74,6 +81,7 @@ mappings:
     repo: AceDataCloud/KlingMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   hailuo:
     repo: AceDataCloud/HailuoMCP
@@ -83,21 +91,25 @@ mappings:
     repo: AceDataCloud/MinimaxMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   happyhorse:
     repo: AceDataCloud/HappyHorseMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   wan:
     repo: AceDataCloud/WanMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   qwen-image:
     repo: AceDataCloud/QwenImageMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   producer:
     repo: AceDataCloud/ProducerMCP
@@ -107,6 +119,7 @@ mappings:
     repo: AceDataCloud/OpenAIMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   aichat:
     repo: AceDataCloud/AiChatMCP
@@ -124,10 +137,12 @@ mappings:
     repo: AceDataCloud/FishMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   face:
     repo: AceDataCloud/FaceTransformMCP
     exclude:
+      - /grok-build/
       - .gitbooks
   acedatacloud:
     repo: AceDataCloud/AceDataCloudMCP
@@ -161,6 +176,7 @@ mappings:
     repo: AceDataCloud/AceMusicMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   tripo:
     repo: AceDataCloud/TripoMCP
