@@ -19,9 +19,9 @@ Generate AI videos, extend clips, and transfer motion directly from Claude, VS C
 
 ## Use Kling in Gemini CLI
 
-Install the extension with `gemini extensions install https://github.com/AceDataCloud/KlingMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with Kling access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config kling-by-ace-data-cloud "Ace Data Cloud Kling API Token"`.
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/KlingMCP`. In an interactive Gemini CLI session, run `/mcp auth kling`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
 
-Run `gemini mcp list` to check the hosted connection. Ask Gemini to call the reference tool `kling_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+Ask Gemini to call the reference tool `kling_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
 
 ## Features
 

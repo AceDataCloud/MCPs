@@ -4,9 +4,6 @@
   "mcpServers": {
     "grok": {
       "httpUrl": "https://grok.mcp.acedata.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer ${ACEDATACLOUD_GROK_TOKEN}"
-      },
       "includeTools": [
         "grok_get_prompt_guide",
         "grok_list_actions",
@@ -17,13 +14,5 @@
       ]
     }
   },
-  "settings": [
-    {
-      "name": "Ace Data Cloud Grok Video API Token",
-      "description": "Create or copy an application API key with Grok Video access at https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen . Paste the raw key.",
-      "envVar": "ACEDATACLOUD_GROK_TOKEN",
-      "sensitive": true
-    }
-  ],
-  "version": "2026.12.8"
+  "version": "2026.12.8.3"
 }

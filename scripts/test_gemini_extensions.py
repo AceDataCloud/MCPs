@@ -19,12 +19,14 @@ class GeminiServiceExtensionsTest(unittest.TestCase):
                 extension = json.loads(manifest.read_text())
                 self.assertNotIn(extension["name"], names)
                 names.add(extension["name"])
-                server, = extension["mcpServers"].values()
+                server_name, = extension["mcpServers"]
+                server = extension["mcpServers"][server_name]
                 registry = json.loads((root / "server.json").read_text())
                 self.assertIn(server["httpUrl"], [remote["url"] for remote in registry["remotes"]])
-                creds, = extension["settings"]
-                self.assertIs(creds["sensitive"], True)
-                self.assertEqual(server["headers"], {"Authorization": "Bearer ${" + creds["envVar"] + "}"})
+                # Gemini discovers OAuth from the hosted server's 401 challenge.
+                self.assertFalse(any(key.lower() == "authorization" for key in server.get("headers", {})))
+                self.assertFalse(any(setting.get("sensitive") for setting in extension.get("settings", [])))
+                self.assertIn(f"/mcp auth {server_name}", (root / "README.md").read_text())
                 if "contextFileName" in extension:
                     self.assertTrue((root / extension["contextFileName"]).is_file())
                 tools = set()

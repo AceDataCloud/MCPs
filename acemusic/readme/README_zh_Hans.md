@@ -11,4 +11,4 @@
 MIDI 和视频目前可用于导入和参考生成。图片导入和引用图片生成歌曲暂时返回 HTTP 503，已有图片素材的详情和历史仍可查询。用 `acemusic_upload_asset` 导入 MIDI 或视频，用 `acemusic_get_asset` 查本人素材，或用 `acemusic_list_assets` 分页查历史。导入成功后，将 `response.data.id` 与 `response.data.type` 作为 `asset_id`、`asset_type` 传给 `acemusic_generate_music` 的 v1.1 灵感模式。导入与歌曲生成分别计价，素材读取免费。
 ## 在 Gemini CLI 中使用 ACE Music
 
-运行 `gemini extensions install https://github.com/AceDataCloud/AceMusicMCP`。登录 [Ace 应用控制台](https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen)，在通用应用中复制有 ACE Music 权限的 API Key，填入扩展的敏感凭据提示，然后运行 `gemini mcp list` 检查连接。 生成后保存任务 ID，查询原任务获取成品。
+运行 `gemini extensions install https://github.com/AceDataCloud/AceMusicMCP`。在 Gemini CLI 会话中运行 `/mcp auth acemusic`，在浏览器登录 Ace Data Cloud 并授权。返回同一会话，运行 `/mcp list` 确认已连接。 生成后保存任务 ID，查询原任务获取成品。

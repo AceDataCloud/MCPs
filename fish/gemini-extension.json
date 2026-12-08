@@ -4,9 +4,6 @@
   "mcpServers": {
     "fish": {
       "httpUrl": "https://fish.mcp.acedata.cloud/mcp",
-      "headers": {
-        "Authorization": "Bearer ${ACEDATACLOUD_FISH_TOKEN}"
-      },
       "includeTools": [
         "fish_get_usage_guide",
         "fish_list_models",
@@ -16,13 +13,5 @@
       ]
     }
   },
-  "settings": [
-    {
-      "name": "Ace Data Cloud Fish Audio API Token",
-      "description": "Create or copy an application API key with Fish Audio access at https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen . Paste the raw key.",
-      "envVar": "ACEDATACLOUD_FISH_TOKEN",
-      "sensitive": true
-    }
-  ],
-  "version": "2026.12.8"
+  "version": "2026.12.8.3"
 }
