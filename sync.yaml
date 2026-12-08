@@ -11,6 +11,7 @@ mappings:
     repo: AceDataCloud/SunoMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   midjourney:
     repo: AceDataCloud/MidjourneyMCP
@@ -44,6 +45,7 @@ mappings:
     repo: AceDataCloud/SerpMCP
     exclude:
       - /fastgpt/
+      - /grok-build/
       - .gitbooks
   nanobanana:
     repo: AceDataCloud/NanoBananaMCP

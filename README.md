@@ -81,6 +81,17 @@ This changes neither server names/tools nor Registry manifests, Smithery server
 cards or listing metadata. Valid protocol metadata does not prove that a client
 has fetched or rendered the image.
 
+## Grok Build
+
+Edit the short MCP instructions for [Google Search](serp/grok-build/SKILL.md) and [Suno](suno/grok-build/SKILL.md) here. When a guide changes, copy it to the corresponding skill path in the marketplace submission:
+
+| Service | Marketplace submission | Skill path inside the submitted plugin |
+|---|---|---|
+| Google Search | [cursor/plugins#554](https://github.com/cursor/plugins/pull/554) | `skills/google-search/SKILL.md` |
+| Suno | [cursor/plugins#547](https://github.com/cursor/plugins/pull/547) | `skills/suno-music/SKILL.md` |
+
+The plugin manifest and MCP connection settings are maintained in those submissions. The [Grok Build index](https://github.com/AceDataCloud/Skills/blob/main/platforms/grok-build/index.json) tracks marketplace review.
+
 ## GitHub Copilot plugins
 
 Register the Ace Data Cloud marketplace once with `copilot plugin marketplace add AceDataCloud/MCPs`, then install the services you use.
