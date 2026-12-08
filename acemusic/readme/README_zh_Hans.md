@@ -1,5 +1,7 @@
 # ACE Music MCP 中文指南
 
+在 FastGPT 中使用 ACE Music？[查看插件安装、密钥配置和工作流图文教程](https://github.com/AceDataCloud/MCPs/blob/main/acemusic/fastgpt/README_zh_CN.md)。
+
 在支持 MCP 的客户端添加远程 Streamable HTTP 服务器 `https://acemusic.mcp.acedata.cloud/mcp`。使用客户端的 OAuth 登录，或在私有设置中配置 `Authorization: Bearer <应用密钥>`。[申请密钥](https://platform.acedata.cloud/console/applications) · [VS Code 专用扩展](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-acemusic)
 
 本地 stdio 模式使用命令 `uvx`，参数为 `mcp-acemusic`，在客户端的私有环境中设置 `ACEDATACLOUD_API_TOKEN`。连接后先调用 `acemusic_list_models` 或 `acemusic_get_capabilities`。这些操作可以检查连接，无须创建歌曲。

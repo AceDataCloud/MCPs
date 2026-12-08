@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-veo",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Ace Data Cloud Veo tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

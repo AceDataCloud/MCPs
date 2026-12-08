@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-fish-audio",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Ace Data Cloud Fish Audio tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

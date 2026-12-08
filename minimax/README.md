@@ -1,5 +1,7 @@
 # MiniMax H3 MCP
 
+Using FastGPT? [Install MiniMax and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/minimax/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/minimax/fastgpt/README_zh_CN.md)
+
 [![MiniMax H3 MCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-minimax/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-minimax)
 
 [![MiniMax H3 MCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/MinimaxMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/MinimaxMCP)

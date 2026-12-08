@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-seedance",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "description": "Ace Data Cloud Seedance tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

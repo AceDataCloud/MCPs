@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-flux",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Ace Data Cloud Flux tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

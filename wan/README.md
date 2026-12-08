@@ -1,5 +1,7 @@
 # WanMCP
 
+Using FastGPT? [Install Wan and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/wan/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/wan/fastgpt/README_zh_CN.md)
+
 [![WanMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-wan/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-wan)
 
 [![WanMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/WanMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/WanMCP)

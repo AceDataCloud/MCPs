@@ -9,8 +9,7 @@ import tempfile
 import zipfile
 
 
-# Public native service packages in this monorepo. Face Transform is published from
-# FaceTransformFastGPT. Chat models use the unified FastGPT model provider.
+# Maintained native FastGPT tools. Chat models use the unified provider.
 SERVICE_PLUGIN_IDS = {
     "acemusic": "acedataAceMusic",
     "fish": "acedataFishAudio",

@@ -1,19 +1,27 @@
-# Ace Data Cloud 谷歌搜索工具 for FastGPT
+# Google Search for FastGPT
 
-[English guide](README.md) · [当前价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=googlesearchfastgpt_readme_pricing)
+在工作流里搜索 Google，直接使用返回的标题、摘要和链接。
 
-本插件在 FastGPT 中提供网页、图片、新闻、地图、地点和视频六种谷歌搜索。一次调用同步返回结果，无任务 ID，也无需轮询。
+[English](https://github.com/AceDataCloud/MCPs/blob/main/serp/fastgpt/README.md) · [服务与价格](https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)
 
-## 从零开始
+## 安装插件
 
-1. 使用 FastGPT 4.15 或更新版本，在插件市场搜索 **Ace Data Cloud Google Search**，核对作者为 **Ace Data Cloud** 再安装。请使用本插件 0.1.3 或更新版本，以确保搜索默认值生效。如果市场仍提供旧版本，企业版或自部署管理员可以构建本仓库 .pkg 并在插件管理页上传；FastGPT 云服务目前不支持用户直接上传自定义插件。
-2. 登录 [Ace Data Cloud 应用管理](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=googlesearchfastgpt_readme_api_key)，打开 **General Application**，确认已开通 Google Search、余额与当期价格。点击下图 **1** 复制 API Key；如需为 FastGPT 单独建密钥，选择 **2 Manage Keys → Create**。若启用 Allowed APIs，加入 /serp/google。
+1. 在 FastGPT 的 **工作台 → 系统工具 → + 安装工具 → 从插件市场安装** 中，搜索 **Ace Data Cloud 谷歌搜索**（`acedataGoogleSearch`），核对作者为 **Ace Data Cloud** 后选择安装。[打开插件市场](https://cloud.fastgpt.io/config/tool/marketplace)
+2. 团队安装需要商业版授权、系统管理员开启“允许团队上传插件”，并由团队管理员或所有者操作。也可请系统管理员统一安装。手动安装时，从[作者发行页](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-serp-v0.1.6)下载 `.pkg` 和 `SHA256SUMS`，在安装菜单选择“从本地安装”，上传后确认导入。[FastGPT 安装说明](https://github.com/labring/FastGPT/blob/777de52c2c8d6cacf7373547ceeb65e599282172/document/content/plugin/team-installation.mdx)
 
-![Ace Data Cloud 的真实应用密钥界面，密钥已遮挡](assets/get-api-key-en.png)
+## 获取密钥并连接
 
-3. 在 FastGPT 已安装插件的配置中，将密钥填入 **Ace Data Cloud API key**。只填令牌本身，不加 Bearer、引号或空格；不要放进提示词或工作流导出。
-4. 在 **Studio → Create Agent → Workflow** 新建工作流。从 **System Tools** 添加 **Ace Data Cloud Google Search**，激活工具并选择已配置的 **System secret**，连接 **Process starts → Ace Data Cloud Google Search → Basic / Assigned Reply**。工具参数：Query 为 site:fastgpt.io plugin development，Search type 为 search，Results to show 为 3，Page 为 1，其余留空。在 **Assigned Reply** 中用变量选择器插入工具的 items、returnedCount、costCredits 与 traceId。选择 **Save Only**，再用 **Run Preview** 执行一次。
-5. 打开 items 中的链接；网页结果包括标题、URL 和摘要。到 Ace Data Cloud 控制台核对这次请求与 Credits 扣费。部分搜索类型的 API 可能返回多于请求数量的条目，插件最多展示 Results to show 条，并单独给出 API 实际返回数量。
+1. 登录 [Ace Data Cloud 应用管理](https://platform.acedata.cloud/console/applications?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)，打开 **General Application（通用应用）**。确认已开通 [Google Search 服务](https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)。
+2. 点击图中 **①** 复制应用密钥，或在 **② Manage Keys → Create** 创建专用密钥。若启用 **Allowed APIs**，本例需要 `/serp/google`。
+
+![在 Ace 应用页复制已有密钥或打开密钥管理](assets/get-api-key-en.png)
+
+3. 打开已安装的插件，在 **Ace Data Cloud API key** 中粘贴密钥原值并保存。无需 `Bearer` 前缀。团队安装和系统安装分别保存密钥。
+
+## 运行第一个工作流
+
+在 **Studio → Create Agent → Workflow** 新建工作流。从 **System Tools** 添加 **Ace Data Cloud Google Search**，激活工具并选择已配置的 **System secret**，连接 **Process starts → Ace Data Cloud Google Search → Basic / Assigned Reply**。工具参数：Query 为 site:fastgpt.io plugin development，Search type 为 search，Results to show 为 3，Page 为 1，其余留空。在 **Assigned Reply** 中用变量选择器插入工具的 items、returnedCount、costCredits 与 traceId。选择 **Save Only**，再用 **Run Preview** 执行一次。
+打开 items 中的链接；网页结果包括标题、URL 和摘要。到 Ace Data Cloud 控制台核对这次请求与 Credits 扣费。部分搜索类型的 API 可能返回多于请求数量的条目，插件最多展示 Results to show 条，并单独给出 API 实际返回数量。
 
 以下截图展示插件安装，以及 **FastGPT Run Preview 中一次新调用**的结果。
 
@@ -23,12 +31,12 @@
 
 ![FastGPT 新调用及其结果](assets/fastgpt-host-result.png)
 
-## 无密钥示例与其他类型
+## 本地调试
 
-[examples/search.json](examples/search.json) 不含密钥。将真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
+[examples/search.json](https://github.com/AceDataCloud/MCPs/blob/main/serp/fastgpt/examples/search.json) 不含密钥。将真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
 
 ~~~sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm exec fastgpt-plugin debug . --run --input-file examples/search.json --secrets-file .secrets.local.json
 pnpm exec fastgpt-plugin build --entry . --output ./dist
 pnpm exec fastgpt-plugin check --entry . --output ./dist
@@ -36,6 +44,8 @@ pnpm exec fastgpt-plugin pack --entry . --dist ./dist --output ./out
 ~~~
 
 密钥文件已由 Git 忽略。不要提交或截图。Search type 也可选择 images、news、maps、places、videos。图片结果请用 imageUrl 的原图，不要用小缩略图；Image size 只用于图片搜索，Time range 只用于网页和新闻。国家、语言是可选的本地化参数。每次调用都会单独计费。
+
+## 常见问题
 
 | 情况 | 处理 |
 |---|---|
@@ -45,4 +55,4 @@ pnpm exec fastgpt-plugin pack --entry . --dist ./dist --output ./out
 | 429 | 等待并降低并发。 |
 | 超时 / 5xx | 先查原请求记录再重试不确定的付费搜索；只给客服 traceId，不给密钥。 |
 
-插件仅向 api.acedata.cloud 发送所选查询、筛选参数和令牌。费用以[当前服务价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=googlesearchfastgpt_readme_pricing)为准。[隐私说明](PRIVACY.md) · [源码与问题反馈](https://github.com/AceDataCloud/MCPs/issues)。
+插件仅向 api.acedata.cloud 发送所选查询、筛选参数和令牌。费用以[当前服务价格](https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)为准。[隐私说明](https://github.com/AceDataCloud/MCPs/blob/main/serp/fastgpt/PRIVACY.md) · [源码与问题反馈](https://github.com/AceDataCloud/MCPs/issues)。

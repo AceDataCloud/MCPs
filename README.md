@@ -81,6 +81,19 @@ This changes neither server names/tools nor Registry manifests, Smithery server
 cards or listing metadata. Valid protocol metadata does not prove that a client
 has fetched or rendered the image.
 
+## FastGPT workflow tools
+
+Install a service in **Workspace → System Tools → Install tools → Install from Marketplace**. Search for its name and choose the plugin published by **Ace Data Cloud**. Each guide shows where to get an Ace application key, which tools to connect and how to read the result. [Open FastGPT Marketplace](https://cloud.fastgpt.io/config/tool/marketplace)
+
+| Workflow | Illustrated guides (English and 简体中文) |
+| --- | --- |
+| Audio | [Suno](suno/fastgpt/README.md) ([中文](suno/fastgpt/README_zh_CN.md)) · [ACE Music](acemusic/fastgpt/README.md) ([中文](acemusic/fastgpt/README_zh_CN.md)) · [Fish Audio](fish/fastgpt/README.md) ([中文](fish/fastgpt/README_zh_CN.md)) |
+| Images | [GPT Image](openai/fastgpt/README.md) ([中文](openai/fastgpt/README_zh_CN.md)) · [Nano Banana](nanobanana/fastgpt/README.md) ([中文](nanobanana/fastgpt/README_zh_CN.md)) · [Midjourney](midjourney/fastgpt/README.md) ([中文](midjourney/fastgpt/README_zh_CN.md)) · [Seedream](seedream/fastgpt/README.md) ([中文](seedream/fastgpt/README_zh_CN.md)) · [Qwen Image](qwen-image/fastgpt/README.md) ([中文](qwen-image/fastgpt/README_zh_CN.md)) · [Flux](flux/fastgpt/README.md) ([中文](flux/fastgpt/README_zh_CN.md)) |
+| Video | [HappyHorse](happyhorse/fastgpt/README.md) ([中文](happyhorse/fastgpt/README_zh_CN.md)) · [Seedance](seedance/fastgpt/README.md) ([中文](seedance/fastgpt/README_zh_CN.md)) · [Wan](wan/fastgpt/README.md) ([中文](wan/fastgpt/README_zh_CN.md)) · [Kling](kling/fastgpt/README.md) ([中文](kling/fastgpt/README_zh_CN.md)) · [MiniMax](minimax/fastgpt/README.md) ([中文](minimax/fastgpt/README_zh_CN.md)) · [Veo](veo/fastgpt/README.md) ([中文](veo/fastgpt/README_zh_CN.md)) · [Grok Video](grok/fastgpt/README.md) ([中文](grok/fastgpt/README_zh_CN.md)) |
+| Search | [Google Search](serp/fastgpt/README.md) ([中文](serp/fastgpt/README_zh_CN.md)) |
+
+Edit the native plugin and its guides under `<service>/fastgpt/`. The service MCP repositories link here. For example, [SunoMCP](https://github.com/AceDataCloud/SunoMCP) distributes the MCP server, while [suno/fastgpt](suno/fastgpt) contains the FastGPT nodes. The [package workflow](.github/workflows/fastgpt.yml) publishes versioned GitHub Releases from this monorepo. Submit each updated version and source revision to the [FastGPT community registry](https://github.com/labring/fastgpt-community-plugins#add-a-community-plugin) for marketplace review.
+
 ## Grok Build
 
 These 18 service plugins follow the Dify product names. Dify also has a unified model provider (Ace Data Cloud) and a combined tool collection (Ace Media and Tools). Edit each Grok Build guide in the MCP service directory that implements its tools. When a guide changes, copy it to the skill path in its existing marketplace submission.

@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-suno",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Ace Data Cloud Suno tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

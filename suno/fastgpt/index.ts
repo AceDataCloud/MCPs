@@ -126,13 +126,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataSuno',
-    version: '0.2.8',
+    version: '0.2.9',
     name: { en: 'Suno by Ace Data Cloud', 'zh-CN': 'Suno 音乐 · Ace Data Cloud' },
     description: {
       en: 'Generate Suno music and lyrics, refine style, extract a short vocal clip, and retrieve the original task.',
       'zh-CN': '生成 Suno 音乐和歌词、优化风格、提取短人声片段，并查询原任务。'
     },
-    versionDescription: { en: 'Move the maintained FastGPT package to AceDataCloud/MCPs', 'zh-CN': '将 FastGPT 插件维护源迁移到 AceDataCloud/MCPs' },
+    versionDescription: { en: 'Illustrated installation, API key setup and first workflow in English and Chinese', 'zh-CN': '中英文图文指南：安装、配置应用密钥及运行第一个工作流' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/suno/fastgpt',
     tutorialUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/suno/fastgpt#quick-start',

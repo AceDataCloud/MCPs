@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-acemusic",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "ACE Music tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

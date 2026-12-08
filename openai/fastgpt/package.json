@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-gpt-image",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "description": "Ace Data Cloud GPT Image tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

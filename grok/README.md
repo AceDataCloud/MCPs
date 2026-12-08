@@ -1,5 +1,7 @@
 # GrokMCP
 
+Using FastGPT? [Install Grok Video and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/grok/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/grok/fastgpt/README_zh_CN.md)
+
 [![GrokMCP remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-grok/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-grok)
 
 [![GrokMCP MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/GrokMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/GrokMCP)

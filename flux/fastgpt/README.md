@@ -1,22 +1,24 @@
-# Ace Data Cloud Flux for FastGPT
+# Flux for FastGPT
 
-Ace Data Cloud maintains this community integration.
+Generate an image from a prompt and pass its URL to the next workflow step.
 
-Generate image and retrieve the result in a FastGPT workflow. [简体中文](README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models)
+[简体中文](https://github.com/AceDataCloud/MCPs/blob/main/flux/fastgpt/README_zh_CN.md) · [Service and pricing](https://platform.acedata.cloud/services/e8ebe055-429a-48e9-9d34-5089eae5fd89?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)
 
-## Quick start
+## Install the plugin
 
-### 1. Install
+1. In FastGPT, open **Workspace → System Tools → Install tools → Install from Marketplace**. Search for **Ace Data Cloud Flux** (`acedataFlux`), check that the author is **Ace Data Cloud**, and select **Install**. [Open Marketplace](https://cloud.fastgpt.io/config/tool/marketplace)
+2. Team installation requires a commercial license, the **Allow team plugin uploads** setting, and a team admin or owner. A system admin can also install the plugin centrally. For local installation, download the `.pkg` and `SHA256SUMS` from the [author release](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-flux-v0.2.7), choose **Install from local**, upload the package and confirm the import. [FastGPT installation guide](https://github.com/labring/FastGPT/blob/777de52c2c8d6cacf7373547ceeb65e599282172/document/content/plugin/team-installation.mdx)
 
-Use FastGPT 4.15 or later. Once published, search FastGPT Marketplace for **Ace Data Cloud Flux** and verify the author is **Ace Data Cloud**. Before listing, a business or self-hosted administrator can build and upload this repository's .pkg. FastGPT Cloud does not currently allow direct custom plugin uploads.
+## Get an API key and connect
 
-### 2. Get an API key
+1. Sign in to [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen), open **General Application**, and check access to the [Flux service](https://platform.acedata.cloud/services/e8ebe055-429a-48e9-9d34-5089eae5fd89?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen).
+2. Use **①** in the screenshot to copy an application key, or open **② Manage Keys → Create** for a dedicated key. If you restrict **Allowed APIs**, enable `/flux/images`, `/flux/tasks` for this example.
 
-Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications), open **General Application**, and confirm **Flux** access, balance, and current price. Copy the key using icon **1** below; or select **2 Manage Keys → Create** for a separate FastGPT key. If **Allowed APIs** is enabled, include both /flux/images and /flux/tasks. In the FastGPT plugin configuration, paste only the key into **Ace Data Cloud API key**, without Bearer or quotes.
+![Copy an application key or open Manage Keys in the Ace console](assets/get-api-key-en.png)
 
-![Actual Ace Data Cloud application screen with the key redacted](assets/get-api-key-en.png)
+3. Open the installed plugin’s settings. Paste the raw key into **Ace Data Cloud API key** and save. Omit the `Bearer` prefix. Team and system installations store their credentials separately.
 
-### 3. Build the first workflow
+## Run your first workflow
 
 In **Studio → Create Agent → Workflow**, start with **Process starts**. From **System Tools**, add **Ace Data Cloud Flux / Generate image** and **Retrieve task**. Activate both tools with the configured **System secret**. Connect **Process starts → Generate image → Retrieve task → Basic / Assigned Reply**. Enter:
 
@@ -46,12 +48,12 @@ For several existing tasks, **Retrieve tasks** accepts 1–20 Task IDs and queri
 
 A batch stays pending if a requested task is missing or a returned task ID cannot be matched. Verify the existing IDs; do not submit generation again.
 
-### 4. Copyable no-key example
+## Test from the command line
 
-[examples/generate.json](examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/flux/fastgpt/examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
 
 ~~~sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm exec fastgpt-plugin debug . --run --tool generate --input-file examples/generate.json --secrets-file .secrets.local.json
 pnpm exec fastgpt-plugin build --entry . --output ./dist
 pnpm exec fastgpt-plugin check --entry . --output ./dist
@@ -66,6 +68,8 @@ pnpm exec fastgpt-plugin debug . --run --tool retrieveTask --input-file examples
 
 Local secret files are ignored by Git. Do not publish them.
 
+## Troubleshooting
+
 | What you see | What to do |
 |---|---|
 | 401 / 403 | Check key, expiration, Flux access, Allowed APIs, and balance. |
@@ -74,4 +78,4 @@ Local secret files are ignored by Git. Do not publish them.
 | 429 | Wait and lower concurrency; never enable automatic paid generation retries. |
 | timeout / 5xx / failed | Inspect the original task and request history before resubmitting. Give support the task or trace ID, never your key. |
 
-The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/models). [Privacy](PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).
+The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/services/e8ebe055-429a-48e9-9d34-5089eae5fd89?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen). [Privacy](https://github.com/AceDataCloud/MCPs/blob/main/flux/fastgpt/PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).

@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-happy-horse",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "Ace Data Cloud Happy Horse tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

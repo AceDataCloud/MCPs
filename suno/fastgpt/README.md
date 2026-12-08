@@ -1,34 +1,24 @@
-# Suno by Ace Data Cloud for FastGPT
+# Suno for FastGPT
 
-This independent plugin is maintained by **Ace Data Cloud** and uses your Ace application API token. It integrates Suno; it is not an official Suno or FastGPT plugin.
+Write a music prompt, generate a track and retrieve the audio using the original task ID.
 
-Generate music or lyrics, refine a style prompt, extract a short vocal clip, and retrieve the original result in FastGPT. [简体中文](README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=sunofastgpt_readme_pricing)
+[简体中文](https://github.com/AceDataCloud/MCPs/blob/main/suno/fastgpt/README_zh_CN.md) · [Service and pricing](https://platform.acedata.cloud/services/f2b646d8-3cfd-46ef-969a-1ea9eebde329?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)
 
-## Quick start
+## Install the plugin
 
-### 1. Install
+1. In FastGPT, open **Workspace → System Tools → Install tools → Install from Marketplace**. Search for **Suno by Ace Data Cloud** (`acedataSuno`), check that the author is **Ace Data Cloud**, and select **Install**. [Open Marketplace](https://cloud.fastgpt.io/config/tool/marketplace)
+2. Team installation requires a commercial license, the **Allow team plugin uploads** setting, and a team admin or owner. A system admin can also install the plugin centrally. For local installation, download the `.pkg` and `SHA256SUMS` from the [author release](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-suno-v0.2.9), choose **Install from local**, upload the package and confirm the import. [FastGPT installation guide](https://github.com/labring/FastGPT/blob/777de52c2c8d6cacf7373547ceeb65e599282172/document/content/plugin/team-installation.mdx)
 
-Use FastGPT 4.15 or later. In the Marketplace, search for **Suno by Ace Data Cloud** and verify the author is **Ace Data Cloud**. Install the version offered by the Marketplace. [FastGPT Marketplace](https://cloud.fastgpt.io/config/tool/marketplace)
+## Get an API key and connect
 
-For an administrator installation, download the versioned `.pkg` and checksum. [Author releases](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-suno-v0.2.8) A system administrator can upload it through plugin management. A **team administrator or owner** can also upload/confirm a .pkg in **Tools → Add plugin → Upload plugin** if the system administrator has enabled **team plugin uploads**. That switch also controls team Marketplace installation; an ordinary team member cannot install plugins. Team and system installations use separate credentials.
+1. Sign in to [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen), open **General Application**, and check access to the [Suno service](https://platform.acedata.cloud/services/f2b646d8-3cfd-46ef-969a-1ea9eebde329?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen).
+2. Use **①** in the screenshot to copy an application key, or open **② Manage Keys → Create** for a dedicated key. If you restrict **Allowed APIs**, enable `/suno/audios`, `/suno/tasks` for this example.
 
-This is the [current official team-installation mechanism](https://github.com/labring/FastGPT/blob/main/document/content/plugin/team-installation.mdx), read on 2026-10-19. Availability on a particular Cloud workspace depends on its plan, current version, enabled features and your role; do not create another account merely because an upload control is missing. Ask that workspace's administrator which existing role/setting applies. A local/team upload is private to that installation/team and does not establish public Marketplace listing.
+![Copy an application key or open Manage Keys in the Ace console](assets/get-api-key-en.png)
 
-Third-party provider listing requires a separate cooperation application under the [maintainer's current guidance](https://github.com/labring/FastGPT/pull/8017#issuecomment-6257574098). Published GitHub packages are not an endorsement or official market admission.
+3. Open the installed plugin’s settings. Paste the raw key into **Ace Data Cloud API key** and save. Omit the `Bearer` prefix. Team and system installations store their credentials separately.
 
-### 2. Get an API key
-
-New account? Register and sign in first. Open **General Application** in Applications. This token belongs to Ace Data Cloud, not your FastGPT login.
-
-Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=sunofastgpt_readme_api_key), open **General Application**, and confirm **Suno** access, balance, and current price. Copy the key using icon **1** below; or select **2 Manage Keys → Create** for a separate FastGPT key. If **Allowed APIs** is enabled, include the paths for your workflow. Music generation and lookup use `/suno/audios` and `/suno/tasks`. Style, lyrics, and vocal clips use `/suno/style`, `/suno/lyrics`, and `/suno/vox`. In the FastGPT plugin configuration, paste only the key into **Ace Data Cloud API key**, without Bearer or quotes.
-
-![Actual Ace Data Cloud application screen with the key redacted](assets/get-api-key-en.png)
-
-To create an optional dedicated token, choose **Manage Keys → Create**, give it a name such as `FastGPT Suno`, set only the expiration and API restrictions you need, then create and copy it. Use the service and task paths listed above.
-
-This is a real Ace Console screenshot reused from the [Suno Dify source guide](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md), 2026-10-08/09. Use your own FastGPT token name. No live credential is shown.
-
-### 3. Build the first workflow
+## Run your first workflow
 
 In **Studio → Create Agent → Workflow**, start with **Process starts**. From **System Tools**, add **Suno by Ace Data Cloud / Generate Suno music** and **Retrieve Suno task**. Activate both tools with the configured **System secret**. Connect **Process starts → Generate Suno music → Retrieve Suno task → Basic / Assigned Reply**. Enter:
 
@@ -66,12 +56,12 @@ A batch stays pending if the API omits a requested task. It rejects mismatched o
 
 Style and lyric results arrive directly. For VOX, query the same ID until it succeeds. Use `vocalClipId` for the extracted clip and `mediaUrls` when the API provides a playback link. A complete clip can carry only its ID. These result fields are also available in each batch item.
 
-### 4. Copyable no-key example
+## Test from the command line
 
-[examples/generate.json](examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/suno/fastgpt/examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
 
 ~~~sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm exec fastgpt-plugin debug . --run --tool generate --input-file examples/generate.json --secrets-file .secrets.local.json
 pnpm exec fastgpt-plugin build --entry . --output ./dist
 pnpm exec fastgpt-plugin check --entry . --output ./dist
@@ -86,6 +76,8 @@ pnpm exec fastgpt-plugin debug . --run --tool retrieveTask --input-file examples
 
 Local secret files are ignored by Git. Do not publish them.
 
+## Troubleshooting
+
 | What you see | What to do |
 |---|---|
 | 401 / 403 | Check key, expiration, Suno access, Allowed APIs, and balance. |
@@ -94,7 +86,7 @@ Local secret files are ignored by Git. Do not publish them.
 | 429 | Wait and lower concurrency; never enable automatic paid generation retries. |
 | timeout / 5xx / failed | Inspect the original task and request history before resubmitting. Give support the task or trace ID, never your key. |
 
-The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=sunofastgpt_readme_pricing). [Privacy](PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).
+The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/services/f2b646d8-3cfd-46ef-969a-1ea9eebde329?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen). [Privacy](https://github.com/AceDataCloud/MCPs/blob/main/suno/fastgpt/PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).
 
 ## Screenshot scope
 

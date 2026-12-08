@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-midjourney",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Ace Data Cloud Midjourney tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",
