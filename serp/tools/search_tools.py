@@ -18,6 +18,15 @@ CountryCode = Annotated[str | None, Field(min_length=1, max_length=32)]
 LanguageCode = Annotated[str | None, Field(min_length=1, max_length=32)]
 ResultCount = Annotated[int | None, Field(ge=1, le=100)]
 PageNumber = Annotated[int | None, Field(ge=1, le=100)]
+ResolveLinks = Annotated[
+    bool,
+    Field(
+        strict=True,
+        description="Resolve Google redirect links in result link fields to destination URLs. "
+        "Default is false. The API waits at most 2 seconds per page; unresolved links "
+        "keep their original values.",
+    ),
+]
 
 
 @mcp.tool(
@@ -89,6 +98,7 @@ async def serp_google_search(
         PageNumber,
         Field(description="Page number for pagination (default: 1)."),
     ] = None,
+    resolve_links: ResolveLinks = False,
 ) -> str:
     """Search Google and get structured results using the SERP API.
 
@@ -143,6 +153,8 @@ async def serp_google_search(
             payload["number"] = number
         if page:
             payload["page"] = page
+        if resolve_links:
+            payload["resolve_links"] = True
 
         result = await client.search(**payload)
 
@@ -216,6 +228,7 @@ async def serp_google_images(
         PageNumber,
         Field(description="Page number for pagination (default: 1)."),
     ] = None,
+    resolve_links: ResolveLinks = False,
 ) -> str:
     """Search Google Images and get image results.
 
@@ -229,6 +242,7 @@ async def serp_google_images(
         image_size=image_size,
         number=number,
         page=page,
+        resolve_links=resolve_links,
     )
     return result
 
@@ -275,6 +289,7 @@ async def serp_google_news(
         PageNumber,
         Field(description="Page number for pagination (default: 1)."),
     ] = None,
+    resolve_links: ResolveLinks = False,
 ) -> str:
     """Search Google News and get news article results.
 
@@ -288,6 +303,7 @@ async def serp_google_news(
         time_range=time_range,
         number=number,
         page=page,
+        resolve_links=resolve_links,
     )
     return result
 
@@ -328,6 +344,7 @@ async def serp_google_videos(
         PageNumber,
         Field(description="Page number for pagination (default: 1)."),
     ] = None,
+    resolve_links: ResolveLinks = False,
 ) -> str:
     """Search Google Videos and get video results.
 
@@ -340,6 +357,7 @@ async def serp_google_videos(
         language=language,
         number=number,
         page=page,
+        resolve_links=resolve_links,
     )
     return result
 
@@ -380,6 +398,7 @@ async def serp_google_places(
         PageNumber,
         Field(description="Page number for pagination (default: 1)."),
     ] = None,
+    resolve_links: ResolveLinks = False,
 ) -> str:
     """Search Google for local places and businesses.
 
@@ -392,6 +411,7 @@ async def serp_google_places(
         language=language,
         number=number,
         page=page,
+        resolve_links=resolve_links,
     )
     return result
 
@@ -432,6 +452,7 @@ async def serp_google_maps(
         PageNumber,
         Field(description="Page number for pagination (default: 1)."),
     ] = None,
+    resolve_links: ResolveLinks = False,
 ) -> str:
     """Search Google Maps for locations.
 
@@ -444,5 +465,6 @@ async def serp_google_maps(
         language=language,
         number=number,
         page=page,
+        resolve_links=resolve_links,
     )
     return result

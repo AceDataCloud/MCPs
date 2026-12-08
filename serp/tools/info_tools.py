@@ -196,6 +196,7 @@ async def serp_get_usage_guide() -> str:
 - image_size: Image size filter for image search (large, medium, icon, 2mp...70mp)
 - number: Results per page (default: 10)
 - page: Page number (default: 1)
+- resolve_links: Boolean, default false; available on all search tools. Set true when you need destination URLs instead of Google redirects in result link fields. The API waits at most 2 seconds per page; unresolved links keep their original values.
 
 ### Specialized Tools (Shortcuts)
 - **serp_google_images** - Image search

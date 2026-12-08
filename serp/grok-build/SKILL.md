@@ -9,6 +9,8 @@ Use the plugin’s `serp` MCP at `https://serp.mcp.acedata.cloud/mcp`. It uses t
 
 Call `serp_google_search` with the user's query. For example, `{"query":"site:docs.python.org tomllib","number":3}` requests three web results. Use `serp_list_search_types` if you need to choose a different result type. Searches use Ace credits.
 
-The search returns results immediately. Cite the relevant titles and links from the response. If the tool returns an error or the results do not support the requested claim, tell the user.
+When you need destination webpage URLs for citations, include `"resolve_links":true` in the search call. It defaults to false; the API resolves Google redirects in result `link` fields in parallel, waiting at most 2 seconds per page. Timed-out or unresolvable links stay unchanged. Open the returned source before citing a claim; link resolution does not fetch its contents or validate it.
+
+The search returns results synchronously. Cite the relevant titles and links from the response. If the tool returns an error or the results do not support the requested claim, tell the user.
 
 [Google Search service guide](https://github.com/AceDataCloud/Skills/blob/main/skills/google-search/SKILL.md)

@@ -21,6 +21,19 @@ test('host invocation applies defaults before sending and normalizing the respon
   expect(result.items).toHaveLength(3);
 });
 
+test('host invocation forwards explicit link resolution', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ organic: [] }));
+  vi.stubGlobal('fetch', fetch);
+  const tool = plugin.getToolHandler();
+  const context = { secrets: { apiKey: 'fixture-key' } } as Parameters<typeof tool.handler>[1];
+
+  await tool.handler({ query: 'tomllib', resolveLinks: true } as never, context);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+    query: 'tomllib', type: 'search', number: 3, page: 1, resolve_links: true
+  });
+});
+
 test('host invocation preserves explicit search options', async () => {
   const fetch = vi.fn().mockResolvedValue(Response.json({
     images: [{ title: 'First' }, { title: 'Second' }]
@@ -45,7 +58,10 @@ test.each([
   { query: 'test', searchType: 'unknown' },
   { query: 'test', number: 0 },
   { query: 'test', number: 1.5 },
-  { query: 'test', page: 101 }
+  { query: 'test', page: 101 },
+  { query: 'test', resolveLinks: 'true' },
+  { query: 'test', resolveLinks: 1 },
+  { query: 'test', resolveLinks: null }
 ])('host invocation rejects invalid input before sending: %o', async (input) => {
   const fetch = vi.fn();
   vi.stubGlobal('fetch', fetch);

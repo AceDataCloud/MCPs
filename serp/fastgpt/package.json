@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-google-search",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Ace Data Cloud Google Search for FastGPT",
   "type": "module",
   "main": "dist/index.js",

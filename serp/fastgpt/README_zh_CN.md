@@ -7,12 +7,12 @@
 ## 安装插件
 
 1. 在 FastGPT 的 **工作台 → 系统工具 → + 安装工具 → 从插件市场安装** 中，搜索 **Ace Data Cloud 谷歌搜索**（`acedataGoogleSearch`），核对作者为 **Ace Data Cloud** 后选择安装。[打开插件市场](https://cloud.fastgpt.io/config/tool/marketplace)
-2. 团队安装需要商业版授权、系统管理员开启“允许团队上传插件”，并由团队管理员或所有者操作。也可请系统管理员统一安装。手动安装时，从[作者发行页](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-serp-v0.1.6)下载 `.pkg` 和 `SHA256SUMS`，在安装菜单选择“从本地安装”，上传后确认导入。[FastGPT 安装说明](https://github.com/labring/FastGPT/blob/777de52c2c8d6cacf7373547ceeb65e599282172/document/content/plugin/team-installation.mdx)
+2. 团队安装需要商业版授权、系统管理员开启“允许团队上传插件”，并由团队管理员或所有者操作。也可请系统管理员统一安装。手动安装时，从[作者发行页](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-serp-v0.1.7)下载 `.pkg` 和 `SHA256SUMS`，在安装菜单选择“从本地安装”，上传后确认导入。[FastGPT 安装说明](https://github.com/labring/FastGPT/blob/777de52c2c8d6cacf7373547ceeb65e599282172/document/content/plugin/team-installation.mdx)
 
 ## 获取密钥并连接
 
 1. 登录 [Ace Data Cloud 应用管理](https://platform.acedata.cloud/console/applications?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)，打开 **General Application（通用应用）**。确认已开通 [Google Search 服务](https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)。
-2. 点击图中 **①** 复制应用密钥，或在 **② Manage Keys → Create** 创建专用密钥。若启用 **Allowed APIs**，本例需要 `/serp/google`。
+2. 点击图中 **①** 复制通用应用的 API 密钥，或在 **② Manage Keys** 复制已有密钥。若启用 **Allowed APIs**，本例需要 `/serp/google`。
 
 ![在 Ace 应用页复制已有密钥或打开密钥管理](assets/get-api-key-en.png)
 
@@ -31,6 +31,8 @@
 
 ![FastGPT 新调用及其结果](assets/fastgpt-host-result.png)
 
+**可选 — 独立集成密钥：** 完成第一个工作流后，可在 **Manage Keys → Create** 创建可独立撤销的密钥，并核对有效期、用量限制及允许的 API。参见 [详细密钥指南](https://platform.acedata.cloud/documents/platform-credential-create?lang=zh-CN&utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)。
+
 ## 本地调试
 
 [examples/search.json](https://github.com/AceDataCloud/MCPs/blob/main/serp/fastgpt/examples/search.json) 不含密钥。将真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
@@ -44,6 +46,10 @@ pnpm exec fastgpt-plugin pack --entry . --dist ./dist --output ./out
 ~~~
 
 密钥文件已由 Git 忽略。不要提交或截图。Search type 也可选择 images、news、maps、places、videos。图片结果请用 imageUrl 的原图，不要用小缩略图；Image size 只用于图片搜索，Time range 只用于网页和新闻。国家、语言是可选的本地化参数。每次调用都会单独计费。
+
+## 解析目标链接
+
+需要目标网页地址时，开启 **Resolve links**（JSON 输入为 `resolveLinks: true`），插件会发送公开 API 参数 `resolve_links`。默认关闭。API 并行解析结果 `link` 中的 Google 跳转链接，每页最多等待 2 秒；超时或无法解析的条目保留原链接。插件在 `items[].url` 保留这些地址；引用结论前仍需打开原网页核对内容。参见 [Google SERP API 指南](https://platform.acedata.cloud/documents/serp-google?lang=zh-CN&utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)。
 
 ## 常见问题
 

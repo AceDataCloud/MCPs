@@ -80,6 +80,8 @@ def _validate_google_search_payload(body: dict[str, Any]) -> None:
         value = body.get(field)
         if value is not None and (not isinstance(value, str) or len(value) > 32):
             raise ValueError(f"{field.capitalize()} must be at most 32 characters.")
+    if "resolve_links" in body and type(body["resolve_links"]) is not bool:
+        raise ValueError("resolve_links must be a boolean.")
     search_range = body.get("range")
     if search_range is not None and search_range not in (
         "h",
