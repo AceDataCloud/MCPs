@@ -1,5 +1,7 @@
 # Qwen Image MCP Server
 
+Using FastGPT? [Install Qwen Image and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/qwen-image/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/qwen-image/fastgpt/README_zh_CN.md)
+
 [![Qwen Image MCP Server remote MCP on Glama](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-qwen-image/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-qwen-image)
 
 <!-- mcp-name: io.github.AceDataCloud/mcp-qwen-image -->

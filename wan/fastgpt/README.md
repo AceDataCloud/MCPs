@@ -1,29 +1,24 @@
-# Ace Data Cloud Wan for FastGPT
+# Wan for FastGPT
 
-Ace Data Cloud maintains this community integration.
+Generate a Wan video from a prompt and retrieve the finished clip in the same workflow.
 
-Generate video and retrieve the result in a FastGPT workflow. [简体中文](README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models)
+[简体中文](https://github.com/AceDataCloud/MCPs/blob/main/wan/fastgpt/README_zh_CN.md) · [Service and pricing](https://platform.acedata.cloud/services/f35a16da-726b-425f-96ba-bec7436cfc23?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)
 
-## Model and reference inputs
+## Install the plugin
 
-Wan 2.6 i2v/i2v-flash use image2video mode and a first-frame image; r2v uses image2video mode with up to three reference video URLs. For the default Wan 3 model, supply references in the typed **Wan 3 reference media** list: use `first_frame` for an image, `reference_video` for a video, and `reference_audio` for audio. Wan 3 infers its mode from `media` and does not use the Wan 2.6 reference fields. Frame media cannot be mixed with reference media. The model field remains free text; choose the documented mode, resolution, duration and references for the selected model. Wan 2.6 durations are 5, 10, or 15 seconds.
+1. In FastGPT, open **Workspace → System Tools → Install tools → Install from Marketplace**. Search for **Ace Data Cloud Wan** (`acedataWan`), check that the author is **Ace Data Cloud**, and select **Install**. [Open Marketplace](https://cloud.fastgpt.io/config/tool/marketplace)
+2. Team installation requires a commercial license, the **Allow team plugin uploads** setting, and a team admin or owner. A system admin can also install the plugin centrally. For local installation, download the `.pkg` and `SHA256SUMS` from the [author release](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-wan-v0.2.10), choose **Install from local**, upload the package and confirm the import. [FastGPT installation guide](https://github.com/labring/FastGPT/blob/777de52c2c8d6cacf7373547ceeb65e599282172/document/content/plugin/team-installation.mdx)
 
-The Model field lists the current published models in its help text and accepts exact model IDs as free text. Its catalog is generated from the public API contract. A daily workflow proposes draft source updates for review.
+## Get an API key and connect
 
+1. Sign in to [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen), open **General Application**, and check access to the [Wan service](https://platform.acedata.cloud/services/f35a16da-726b-425f-96ba-bec7436cfc23?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen).
+2. Use **①** in the screenshot to copy an application key, or open **② Manage Keys → Create** for a dedicated key. If you restrict **Allowed APIs**, enable `/wan/videos`, `/wan/tasks` for this example.
 
-## Quick start
+![Copy an application key or open Manage Keys in the Ace console](assets/get-api-key-en.png)
 
-### 1. Install
+3. Open the installed plugin’s settings. Paste the raw key into **Ace Data Cloud API key** and save. Omit the `Bearer` prefix. Team and system installations store their credentials separately.
 
-Use FastGPT 4.15 or later. Search the [FastGPT Marketplace](https://cloud.fastgpt.io/config/tool/marketplace) for **Ace Data Cloud Wan** by **Ace Data Cloud**. Use 0.2.8 or later for the completed video and identity checks described below. If the Marketplace still offers an older version, a system administrator can install the [author release package](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-wan-v0.2.9). Team installation requires a team administrator or owner, a FastGPT commercial license, and the team plugin upload setting. [FastGPT installation guide](https://github.com/labring/FastGPT/blob/main/document/content/plugin/team-installation.mdx)
-
-### 2. Get an API key
-
-Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications), open **General Application**, and confirm **Wan** access, balance, and current price. Copy the key using icon **1** below; or select **2 Manage Keys → Create** for a separate FastGPT key. If **Allowed APIs** is enabled, include both /wan/videos and /wan/tasks. In the FastGPT plugin configuration, paste only the key into **Ace Data Cloud API key**, without Bearer or quotes.
-
-![Actual Ace Data Cloud application screen with the key redacted](assets/get-api-key-en.png)
-
-### 3. Build the first workflow
+## Run your first workflow
 
 In **Studio → Create Agent → Workflow**, start with **Process starts**. From **System Tools**, add **Ace Data Cloud Wan / Generate video** and **Retrieve task**. Activate both tools with the configured **System secret**. Connect **Process starts → Generate video → Retrieve task → Basic / Assigned Reply**. Enter:
 
@@ -53,12 +48,18 @@ For several existing tasks, **Retrieve tasks** accepts 1–20 Task IDs and queri
 
 A batch stays pending if the response omits a requested task. A response with foreign or duplicate task records is rejected. Verify the original IDs and query them again.
 
-### 4. Copyable no-key example
+## Model and reference inputs
 
-[examples/generate.json](examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
+Wan 2.6 i2v/i2v-flash use image2video mode and a first-frame image; r2v uses image2video mode with up to three reference video URLs. For the default Wan 3 model, supply references in the typed **Wan 3 reference media** list: use `first_frame` for an image, `reference_video` for a video, and `reference_audio` for audio. Wan 3 infers its mode from `media` and does not use the Wan 2.6 reference fields. Frame media cannot be mixed with reference media. The model field remains free text; choose the documented mode, resolution, duration and references for the selected model. Wan 2.6 durations are 5, 10, or 15 seconds.
+
+The Model field lists the current published models in its help text and accepts exact model IDs as free text. Its catalog is generated from the public API contract. A daily workflow proposes draft source updates for review.
+
+## Test from the command line
+
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/wan/fastgpt/examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
 
 ~~~sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm exec fastgpt-plugin debug . --run --tool generate --input-file examples/generate.json --secrets-file .secrets.local.json
 pnpm exec fastgpt-plugin build --entry . --output ./dist
 pnpm exec fastgpt-plugin check --entry . --output ./dist
@@ -73,6 +74,8 @@ pnpm exec fastgpt-plugin debug . --run --tool retrieveTask --input-file examples
 
 Local secret files are ignored by Git. Do not publish them.
 
+## Troubleshooting
+
 | What you see | What to do |
 |---|---|
 | 401 / 403 | Check key, expiration, Wan access, Allowed APIs, and balance. |
@@ -81,4 +84,4 @@ Local secret files are ignored by Git. Do not publish them.
 | 429 | Wait and lower concurrency; never enable automatic paid generation retries. |
 | timeout / 5xx / failed | Inspect the original task and request history before resubmitting. Give support the task or trace ID, never your key. |
 
-The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/models). [Privacy](PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).
+The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/services/f35a16da-726b-425f-96ba-bec7436cfc23?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen). [Privacy](https://github.com/AceDataCloud/MCPs/blob/main/wan/fastgpt/PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).

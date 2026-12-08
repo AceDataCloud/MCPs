@@ -129,13 +129,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataGptImage',
-    version: '0.2.12',
+    version: '0.2.13',
     name: { en: 'GPT Image by Ace Data Cloud', 'zh-CN': 'GPT Image 图像 · Ace Data Cloud' },
     description: {
       en: 'Generate and edit images using the published Ace Data Cloud image API models; retrieve a single task or existing task batch.',
       'zh-CN': '使用 Ace Data Cloud 图像 API 已公布的模型生成和编辑图像，支持单项或批量查询已有任务。'
     },
-    versionDescription: { en: 'Move the maintained FastGPT package to AceDataCloud/MCPs', 'zh-CN': '将 FastGPT 插件维护源迁移到 AceDataCloud/MCPs' },
+    versionDescription: { en: 'Illustrated installation, API key setup and first workflow in English and Chinese', 'zh-CN': '中英文图文指南：安装、配置应用密钥及运行第一个工作流' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/openai/fastgpt',
     tutorialUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/openai/fastgpt#quick-start',

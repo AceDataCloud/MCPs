@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-wan",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "Ace Data Cloud Wan tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

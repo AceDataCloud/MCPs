@@ -24,10 +24,10 @@ const resultSchema = taskResultSchema.partial().extend({
 
 export default defineToolSet({
   manifest: {
-    pluginId: 'acedataAceMusic', version: '0.2.3',
+    pluginId: 'acedataAceMusic', version: '0.2.4',
     name: { en: 'ACE Music by Ace Data Cloud', 'zh-CN': 'ACE Music 音乐' },
     description: { en: 'Create music and lyrics, import references and retrieve tasks.', 'zh-CN': '生成歌曲和歌词、导入参考音轨并查询任务。' },
-    versionDescription: { en: 'Move the maintained FastGPT package to AceDataCloud/MCPs', 'zh-CN': '将 FastGPT 插件维护源迁移到 AceDataCloud/MCPs' },
+    versionDescription: { en: 'Illustrated installation, API key setup and first workflow in English and Chinese', 'zh-CN': '中英文图文指南：安装、配置应用密钥及运行第一个工作流' },
     author: 'Ace Data Cloud', repoUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/acemusic/fastgpt',
     tutorialUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/acemusic/fastgpt#readme', tags: ['multimodal'], permission: [],
   },

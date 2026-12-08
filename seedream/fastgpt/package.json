@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-seedream",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Ace Data Cloud Seedream tools for FastGPT",
   "type": "module",
   "main": "dist/index.js",

@@ -1,23 +1,24 @@
-# Ace Data Cloud Google Search for FastGPT
+# Google Search for FastGPT
 
-Search Google web results through a FastGPT tool. The same plugin can also search images, news, maps, places, and videos. [简体中文](README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=googlesearchfastgpt_readme_pricing)
+Search Google from a workflow and use the returned titles, snippets and URLs immediately.
 
-## Quick start
+[简体中文](https://github.com/AceDataCloud/MCPs/blob/main/serp/fastgpt/README_zh_CN.md) · [Service and pricing](https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)
 
-### 1. Install the plugin
+## Install the plugin
 
-Use FastGPT 4.15 or later. Search FastGPT Marketplace for **Ace Data Cloud Google Search** and check the author is **Ace Data Cloud** before installing. Use plugin version 0.1.3 or later so the search defaults work. If the Marketplace still supplies an older version, a business or self-hosted FastGPT administrator can build and upload this repository's .pkg on the plugin management page. FastGPT Cloud does not currently support direct custom plugin uploads.
+1. In FastGPT, open **Workspace → System Tools → Install tools → Install from Marketplace**. Search for **Ace Data Cloud Google Search** (`acedataGoogleSearch`), check that the author is **Ace Data Cloud**, and select **Install**. [Open Marketplace](https://cloud.fastgpt.io/config/tool/marketplace)
+2. Team installation requires a commercial license, the **Allow team plugin uploads** setting, and a team admin or owner. A system admin can also install the plugin centrally. For local installation, download the `.pkg` and `SHA256SUMS` from the [author release](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-serp-v0.1.6), choose **Install from local**, upload the package and confirm the import. [FastGPT installation guide](https://github.com/labring/FastGPT/blob/777de52c2c8d6cacf7373547ceeb65e599282172/document/content/plugin/team-installation.mdx)
 
-### 2. Get the correct API key
+## Get an API key and connect
 
-1. Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=googlesearchfastgpt_readme_api_key) and open **General Application**. Confirm **Google Search** access, the current price, and a sufficient balance.
-2. Copy the existing API key with the icon marked **1** below. For a separate FastGPT key, choose **Manage Keys** marked **2**, then **Create**. If you enable **Allowed APIs**, include /serp/google.
+1. Sign in to [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen), open **General Application**, and check access to the [Google Search service](https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen).
+2. Use **①** in the screenshot to copy an application key, or open **② Manage Keys → Create** for a dedicated key. If you restrict **Allowed APIs**, enable `/serp/google` for this example.
 
-![Actual Ace Data Cloud application screen with the key redacted](assets/get-api-key-en.png)
+![Copy an application key or open Manage Keys in the Ace console](assets/get-api-key-en.png)
 
-In the installed FastGPT plugin configuration, paste only the token string into **Ace Data Cloud API key**. Do not add Bearer, quotes, or the screenshot's redacted characters. Never place the key in a prompt or workflow export.
+3. Open the installed plugin’s settings. Paste the raw key into **Ace Data Cloud API key** and save. Omit the `Bearer` prefix. Team and system installations store their credentials separately.
 
-### 3. Build the first workflow
+## Run your first workflow
 
 In **Studio → Create Agent → Workflow**, start with **Process starts**. From **System Tools**, add **Ace Data Cloud Google Search**, activate it with the configured **System secret**, and connect **Process starts → Ace Data Cloud Google Search → Basic / Assigned Reply**. Set the tool fields as follows:
 
@@ -40,12 +41,12 @@ The screenshots below show an installed plugin and **one new FastGPT-hosted call
 
 ![New FastGPT-hosted call and its result](assets/fastgpt-host-result.png)
 
-### 4. Copyable local example without a key in the repository
+## Test from the command line
 
-[examples/search.json](examples/search.json) contains no credentials. Create a local .secrets.local.json with {"apiKey":"YOUR_OWN_KEY"} and run:
+[examples/search.json](https://github.com/AceDataCloud/MCPs/blob/main/serp/fastgpt/examples/search.json) contains no credentials. Create a local .secrets.local.json with {"apiKey":"YOUR_OWN_KEY"} and run:
 
 ~~~sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm exec fastgpt-plugin debug . --run --input-file examples/search.json --secrets-file .secrets.local.json
 pnpm exec fastgpt-plugin build --entry . --output ./dist
 pnpm exec fastgpt-plugin check --entry . --output ./dist
@@ -68,4 +69,4 @@ Change **Search type** to images, news, maps, places, or videos. For images, **i
 | 429 | Wait and reduce concurrency. |
 | Timeout or 5xx | Check request history before retrying an uncertain paid search; give support the trace ID, never your key. |
 
-The plugin sends the query, selected filters, and credential to api.acedata.cloud. Calls follow [current service pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=googlesearchfastgpt_readme_pricing). [Privacy](PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).
+The plugin sends the query, selected filters, and credential to api.acedata.cloud. Calls follow [current service pricing](https://platform.acedata.cloud/services/a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen). [Privacy](https://github.com/AceDataCloud/MCPs/blob/main/serp/fastgpt/PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).

@@ -1,20 +1,24 @@
-# Ace Data Cloud Fish Audio for FastGPT
+# Fish Audio for FastGPT
 
-Generate audio and retrieve the result in a FastGPT workflow. [简体中文](README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=fishaudiofastgpt_readme_pricing)
+Turn a line of text into speech and retrieve the audio in your workflow.
 
-## Quick start
+[简体中文](https://github.com/AceDataCloud/MCPs/blob/main/fish/fastgpt/README_zh_CN.md) · [Service and pricing](https://platform.acedata.cloud/services/caf99abc-ddcf-4714-b2a5-862d9b469509?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)
 
-### 1. Install
+## Install the plugin
 
-Use FastGPT 4.15 or later. Search the [FastGPT Marketplace](https://cloud.fastgpt.io/config/tool/marketplace) for **Ace Data Cloud Fish Audio** by **Ace Data Cloud**. Use 0.2.5 or later for the completed audio and task checks described below. If the Marketplace still offers an older version, a system administrator can install the [author release package](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-fish-v0.2.7). Team installation requires a team administrator or owner, a FastGPT commercial license, and the team plugin upload setting. [FastGPT installation guide](https://github.com/labring/FastGPT/blob/main/document/content/plugin/team-installation.mdx)
+1. In FastGPT, open **Workspace → System Tools → Install tools → Install from Marketplace**. Search for **Ace Data Cloud Fish Audio** (`acedataFishAudio`), check that the author is **Ace Data Cloud**, and select **Install**. [Open Marketplace](https://cloud.fastgpt.io/config/tool/marketplace)
+2. Team installation requires a commercial license, the **Allow team plugin uploads** setting, and a team admin or owner. A system admin can also install the plugin centrally. For local installation, download the `.pkg` and `SHA256SUMS` from the [author release](https://github.com/AceDataCloud/MCPs/releases/tag/fastgpt-fish-v0.2.8), choose **Install from local**, upload the package and confirm the import. [FastGPT installation guide](https://github.com/labring/FastGPT/blob/777de52c2c8d6cacf7373547ceeb65e599282172/document/content/plugin/team-installation.mdx)
 
-### 2. Get an API key
+## Get an API key and connect
 
-Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=fishaudiofastgpt_readme_api_key), open **General Application**, and confirm **Fish Audio** access, balance, and current price. Copy the key using icon **1** below; or select **2 Manage Keys → Create** for a separate FastGPT key. If **Allowed APIs** is enabled, include both /fish/tts and /fish/tasks. In the FastGPT plugin configuration, paste only the key into **Ace Data Cloud API key**, without Bearer or quotes.
+1. Sign in to [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen), open **General Application**, and check access to the [Fish Audio service](https://platform.acedata.cloud/services/caf99abc-ddcf-4714-b2a5-862d9b469509?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen).
+2. Use **①** in the screenshot to copy an application key, or open **② Manage Keys → Create** for a dedicated key. If you restrict **Allowed APIs**, enable `/fish/tts`, `/fish/tasks` for this example.
 
-![Actual Ace Data Cloud application screen with the key redacted](assets/get-api-key-en.png)
+![Copy an application key or open Manage Keys in the Ace console](assets/get-api-key-en.png)
 
-### 3. Build the first workflow
+3. Open the installed plugin’s settings. Paste the raw key into **Ace Data Cloud API key** and save. Omit the `Bearer` prefix. Team and system installations store their credentials separately.
+
+## Run your first workflow
 
 In **Studio → Create Agent → Workflow**, start with **Process starts**. From **System Tools**, add **Ace Data Cloud Fish Audio / Generate audio** and **Retrieve task**. Activate both tools with the configured **System secret**. Connect **Process starts → Generate audio → Retrieve task → Basic / Assigned Reply**. Enter:
 
@@ -41,12 +45,12 @@ For several existing tasks, **Retrieve tasks** accepts 1–20 Task IDs and queri
 
 A batch stays pending if the response omits a requested task. A response with foreign or duplicate task records is rejected. Verify the original IDs and query them again.
 
-### 4. Copyable no-key example
+## Test from the command line
 
-[examples/generate.json](examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/fish/fastgpt/examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
 
 ~~~sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm exec fastgpt-plugin debug . --run --tool generate --input-file examples/generate.json --secrets-file .secrets.local.json
 pnpm exec fastgpt-plugin build --entry . --output ./dist
 pnpm exec fastgpt-plugin check --entry . --output ./dist
@@ -61,6 +65,8 @@ pnpm exec fastgpt-plugin debug . --run --tool retrieveTask --input-file examples
 
 Local secret files are ignored by Git. Do not publish them.
 
+## Troubleshooting
+
 | What you see | What to do |
 |---|---|
 | 401 / 403 | Check key, expiration, Fish Audio access, Allowed APIs, and balance. |
@@ -69,4 +75,4 @@ Local secret files are ignored by Git. Do not publish them.
 | 429 | Wait and lower concurrency; never enable automatic paid generation retries. |
 | timeout / 5xx / failed | Inspect the original task and request history before resubmitting. Give support the task or trace ID, never your key. |
 
-The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen&utm_content=fishaudiofastgpt_readme_pricing). [Privacy](PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).
+The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/services/caf99abc-ddcf-4714-b2a5-862d9b469509?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen). [Privacy](https://github.com/AceDataCloud/MCPs/blob/main/fish/fastgpt/PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/MCPs/issues).

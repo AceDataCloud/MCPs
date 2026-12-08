@@ -99,13 +99,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataKling',
-    version: '0.2.8',
+    version: '0.2.9',
     name: { en: 'Ace Data Cloud Kling', 'zh-CN': 'Ace Data Cloud Kling 视频' },
     description: {
       en: 'Generate video with Kling through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud Kling 视频生成并查询同一任务。'
     },
-    versionDescription: { en: 'Move the maintained FastGPT package to AceDataCloud/MCPs', 'zh-CN': '将 FastGPT 插件维护源迁移到 AceDataCloud/MCPs' },
+    versionDescription: { en: 'Illustrated installation, API key setup and first workflow in English and Chinese', 'zh-CN': '中英文图文指南：安装、配置应用密钥及运行第一个工作流' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/kling/fastgpt',
     tutorialUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/kling/fastgpt#quick-start',
