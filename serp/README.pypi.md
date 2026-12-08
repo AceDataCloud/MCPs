@@ -15,6 +15,12 @@ A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for Goo
 
 Perform Google searches and get structured results directly from Claude, VS Code, or any MCP-compatible client.
 
+## Use Google Search in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/SerpMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with Google Search access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config google-search-by-ace-data-cloud "Ace Data Cloud Google Search API Token"`.
+
+Run `gemini mcp list` to check the hosted connection. Inside Gemini CLI, run `/serp-check` for a read-only reference check. A Google search uses your application’s Credits. Choose web, images or news and retain the returned source links.
+
 ## Google Search for Claude
 
 In Claude, open the **Google Search** plugin and connect your Ace account. [Plugin guide and examples](https://github.com/AceDataCloud/SerpMCP/tree/main/claude)

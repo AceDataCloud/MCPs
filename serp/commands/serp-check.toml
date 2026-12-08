@@ -1,0 +1,2 @@
+description = "Inspect the Google Search service reference"
+prompt = "Call only serp_list_search_types and summarize its reference data. Do not start a search or media generation."
