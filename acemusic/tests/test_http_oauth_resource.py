@@ -32,11 +32,15 @@ async def test_http_and_legacy_sse_advertise_their_own_oauth_resources(monkeypat
     monkeypatch.setattr(sys, "argv", ["mcp", "--transport", "http"])
     with patch("uvicorn.run") as run:
         entry.main()
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=run.call_args.args[0]), base_url=origin) as http:
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=run.call_args.args[0]), base_url=origin
+    ) as http:
         for endpoint, resource in (("/mcp", "/mcp"), ("/sse", "/")):
             response = await http.get(endpoint)
             assert response.status_code == 401
-            metadata_url = response.headers["www-authenticate"].split('resource_metadata="')[1].split('"')[0]
+            metadata_url = (
+                response.headers["www-authenticate"].split('resource_metadata="')[1].split('"')[0]
+            )
             assert urlsplit(metadata_url).netloc == "testserver"
             metadata = await http.get(metadata_url)
             assert metadata.status_code == 200
