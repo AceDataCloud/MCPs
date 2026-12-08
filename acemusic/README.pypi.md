@@ -10,6 +10,12 @@ Create songs from an idea or custom lyrics, import reference audio, cover a trac
 <!-- canonical-documentation -->
 [Documentation](https://platform.acedata.cloud/documents/mcp-acemusic?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen)
 
+## Use ACE Music in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/AceMusicMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with ACE Music access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config ace-music-by-ace-data-cloud "ACE Music API Token"`.
+
+Run `gemini mcp list` to check the hosted connection. Inside Gemini CLI, run `/acemusic-check` for a read-only reference check. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
 ## Connect to ACE Music
 
 - **VS Code** installs the [ACE Music extension](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-acemusic), which registers the hosted server.

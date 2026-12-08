@@ -13,6 +13,12 @@ The AceDataCloud distribution is `mcp-openai-pro`. The unrelated
 `mcp-openai` package on PyPI is not maintained by AceDataCloud. Update existing
 `uvx` configurations to the new package name; the hosted MCP URL is unchanged.
 
+## Use GPT Image in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/OpenAIMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with GPT Image access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config gpt-image-by-ace-data-cloud "Ace Data Cloud GPT Image API Token"`.
+
+Run `gemini mcp list` to check the hosted connection. Inside Gemini CLI, run `/gpt-image-check` for a read-only reference check. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
 ## GPT Image in Kiro
 
 [![Add GPT Image to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=acedatacloud-gpt-image&config=%7B%22url%22%3A%22https%3A%2F%2Fgpt-image.mcp.acedata.cloud%2Fmcp%22%2C%22headers%22%3A%7B%22Authorization%22%3A%22Bearer%20%24%7BACEDATACLOUD_API_TOKEN%7D%22%7D%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)

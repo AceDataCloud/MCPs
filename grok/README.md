@@ -14,6 +14,12 @@ A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for **G
 
 Chat with Grok models, or generate short AI videos from a text prompt or a still image — directly from any MCP-compatible client (Claude Desktop, Claude Code, Cursor, etc.).
 
+## Use Grok Video in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/GrokMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with Grok Video access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config grok-video-by-ace-data-cloud "Ace Data Cloud Grok Video API Token"`.
+
+Run `gemini mcp list` to check the hosted connection. Ask Gemini to call the reference tool `grok_get_prompt_guide`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
 ## Features
 
 - **Chat / Reasoning / Vision** — Talk to Grok 4.5 / Grok 4 / Grok 3 models, with image input and tool calling

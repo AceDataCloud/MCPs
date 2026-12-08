@@ -1,0 +1,29 @@
+{
+  "name": "grok-video-by-ace-data-cloud",
+  "description": "Use Grok Video media tools and retrieve original tasks through Ace Data Cloud.",
+  "mcpServers": {
+    "grok": {
+      "httpUrl": "https://grok.mcp.acedata.cloud/mcp",
+      "headers": {
+        "Authorization": "Bearer ${ACEDATACLOUD_GROK_TOKEN}"
+      },
+      "includeTools": [
+        "grok_get_prompt_guide",
+        "grok_list_actions",
+        "grok_text_to_video",
+        "grok_image_to_video",
+        "grok_get_task",
+        "grok_get_tasks_batch"
+      ]
+    }
+  },
+  "settings": [
+    {
+      "name": "Ace Data Cloud Grok Video API Token",
+      "description": "Create or copy an application API key with Grok Video access at https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen . Paste the raw key.",
+      "envVar": "ACEDATACLOUD_GROK_TOKEN",
+      "sensitive": true
+    }
+  ],
+  "version": "2026.12.8"
+}

@@ -12,6 +12,12 @@
 Model Context Protocol server for Happy Horse AI video generation and editing through the
 [Ace Data Cloud](https://platform.acedata.cloud/documents/happyhorse?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) API.
 
+## Use HappyHorse in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/HappyHorseMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with HappyHorse access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config happyhorse-by-ace-data-cloud "Ace Data Cloud HappyHorse API Token"`.
+
+Run `gemini mcp list` to check the hosted connection. Inside Gemini CLI, run `/happyhorse-check` for a read-only reference check. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
 ## Use HappyHorse in Glama
 
 Find the Ace-provided [HappyHorse source listing](https://glama.ai/mcp/servers/AceDataCloud/HappyHorseMCP) or [remote connector](https://glama.ai/mcp/connectors/io.github.AceDataCloud/mcp-happyhorse). Follow the [Glama installation, API Token and first-use guide](https://github.com/AceDataCloud/HappyHorseMCP/blob/main/readme/GLAMA.md). Public discovery and a successful personal connection are separate checks; generation uses your Ace account balance.

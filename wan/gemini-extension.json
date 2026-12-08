@@ -1,0 +1,30 @@
+{
+  "name": "wan-by-ace-data-cloud",
+  "version": "2026.12.8",
+  "description": "Create a Wan video from text, frames, or references and retrieve its original task. Independent integration by Ace Data Cloud.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "wan": {
+      "httpUrl": "https://wan.mcp.acedata.cloud/mcp",
+      "headers": {
+        "Authorization": "Bearer ${ACEDATACLOUD_WAN_TOKEN}"
+      },
+      "includeTools": [
+        "wan_list_models",
+        "wan_list_resolutions",
+        "wan_generate_video",
+        "wan_generate_video_from_image",
+        "wan_generate_video_all_in_one",
+        "wan_get_task"
+      ]
+    }
+  },
+  "settings": [
+    {
+      "name": "Ace Data Cloud Wan API Token",
+      "description": "Paste a raw API Key with access to Wan, without Bearer. Open https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen&utm_content=wan-gemini to create or copy a Key and review its permissions.",
+      "envVar": "ACEDATACLOUD_WAN_TOKEN",
+      "sensitive": true
+    }
+  ]
+}

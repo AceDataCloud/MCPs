@@ -1,0 +1,29 @@
+{
+  "name": "minimax-by-ace-data-cloud",
+  "description": "Use MiniMax media tools and retrieve original tasks through Ace Data Cloud.",
+  "mcpServers": {
+    "minimax": {
+      "httpUrl": "https://minimax.mcp.acedata.cloud/mcp",
+      "headers": {
+        "Authorization": "Bearer ${ACEDATACLOUD_MINIMAX_TOKEN}"
+      },
+      "includeTools": [
+        "minimax_list_models",
+        "minimax_list_actions",
+        "minimax_generate_video_from_text",
+        "minimax_generate_video_from_images",
+        "minimax_get_task",
+        "minimax_get_tasks_batch"
+      ]
+    }
+  },
+  "settings": [
+    {
+      "name": "Ace Data Cloud MiniMax API Token",
+      "description": "Create or copy an application API key with MiniMax access at https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen . Paste the raw key.",
+      "envVar": "ACEDATACLOUD_MINIMAX_TOKEN",
+      "sensitive": true
+    }
+  ],
+  "version": "2026.12.8"
+}
