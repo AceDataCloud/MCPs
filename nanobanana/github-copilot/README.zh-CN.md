@@ -4,6 +4,10 @@
 
 通过 Nano Banana 生成图片，或结合参考图和文字指令编辑。 [English](README.md)
 
+## 本地开发用例
+
+使用本地黑白审查蒙版比较编辑前后的图像，报告受保护区域的偏差。用 spill.png 替换正确结果即可复现越界修改。 [离线脚本和样例](skills/nano-banana-image/SKILL.md#offline-repository-workflow)只需 Python 和 Pillow，无需账号。
+
 ```sh
 copilot plugin marketplace add AceDataCloud/MCPs
 copilot plugin install nano-banana@acedatacloud

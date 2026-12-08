@@ -4,6 +4,10 @@
 
 Generate or edit images with GPT Image and retrieve results by the original task ID. [简体中文](README.zh-CN.md)
 
+## Local repository workflow
+
+Validate a UI icon before bundling it into a theme or icon set. The [runnable example](skills/gpt-image/SKILL.md#offline-repository-workflow) uses local files and works without an account or network.
+
 ## Install
 
 ```sh

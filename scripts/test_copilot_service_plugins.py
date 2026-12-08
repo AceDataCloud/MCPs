@@ -14,6 +14,38 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CopilotWorkflowsTest(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "requires Pillow")
+    def test_transparent_icon_padding(self):
+        skill = ROOT / "openai/github-copilot/skills/gpt-image"
+        command = [sys.executable, skill / "scripts/check_icon.py", skill / "examples/glyph.png", "--min-padding"]
+        self.assertEqual(json.loads(subprocess.check_output([*command, "4"]))["visible_bounds"], [4, 4, 20, 20])
+        self.assertEqual(subprocess.run([*command, "5"], capture_output=True).returncode, 1)
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "requires Pillow")
+    def test_edit_mask_spill(self):
+        skill = ROOT / "nanobanana/github-copilot/skills/nano-banana-image"
+        command = [sys.executable, skill / "scripts/check_edit_scope.py", skill / "examples/before.png"]
+        for filename, outside in (("after.png", 0), ("spill.png", 1)):
+            result = subprocess.run([*command, skill / "examples" / filename, skill / "examples/allowed.png"], capture_output=True)
+            self.assertEqual(result.returncode, int(bool(outside)))
+            self.assertEqual(json.loads(result.stdout)["changed_outside"], outside)
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "requires Pillow")
+    def test_grid_selection_and_existing_destination(self):
+        from PIL import Image
+
+        skill = ROOT / "midjourney/github-copilot/skills/midjourney"
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "tile.png"
+            command = [sys.executable, skill / "scripts/select_grid_tile.py", skill / "examples/grid.png",
+                       "--tile", "3", "--output", out]
+            self.assertEqual(json.loads(subprocess.check_output(command))["bounds"], [0, 24, 32, 48])
+            with Image.open(out) as tile:
+                self.assertEqual(tile.getpixel((0, 0)), (48, 145, 96, 255))
+            saved = out.read_bytes()
+            self.assertEqual(subprocess.run(command, capture_output=True).returncode, 1)
+            self.assertEqual(out.read_bytes(), saved)
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "requires Pillow")
     def test_image_batch_dimensions_and_count(self):
         skill = ROOT / "seedream/github-copilot/skills/seedream-fixture-review"
         command = [sys.executable, skill / "scripts/check_image_batch.py", skill / "examples/tile.png"]

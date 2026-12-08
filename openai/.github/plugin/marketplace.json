@@ -6,8 +6,8 @@
   "plugins": [
     {
       "name": "gpt-image",
-      "version": "2026.1208.0",
-      "description": "Generate or edit images with GPT Image and retrieve results by the original task ID.",
+      "version": "2026.1208.1",
+      "description": "Preflight transparent UI icons for visible content and edge padding. Generate or edit source assets with GPT Image when requested.",
       "author": {
         "name": "Ace Data Cloud",
         "url": "https://github.com/AceDataCloud",
@@ -18,7 +18,10 @@
       "license": "MIT",
       "keywords": [
         "gpt-image",
-        "image",
+        "ui",
+        "icons",
+        "transparency",
+        "testing",
         "copilot"
       ],
       "source": "./github-copilot"

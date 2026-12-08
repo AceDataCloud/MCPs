@@ -4,6 +4,10 @@
 
 使用 GPT Image 生成图片、编辑参考图，并按原任务 ID 取回结果。 [English](README.md)
 
+## 本地开发用例
+
+在打包 UI 图标前，检查透明背景、可见内容和四边留白。样例的最小留白为 4 像素，要求 5 像素时应失败。 [离线脚本和样例](skills/gpt-image/SKILL.md#offline-repository-workflow)只需 Python 和 Pillow，无需账号。
+
 ```sh
 copilot plugin marketplace add AceDataCloud/MCPs
 copilot plugin install gpt-image@acedatacloud
