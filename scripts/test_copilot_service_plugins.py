@@ -11,6 +11,25 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CopilotWorkflowsTest(unittest.TestCase):
+    def test_shared_and_service_catalogs_match_the_released_manifests(self):
+        catalogs = Path(".github/plugin/marketplace.json")
+        shared = json.loads((ROOT / catalogs).read_text())
+        self.assertEqual(shared["name"], "acedatacloud")
+        names = [item["name"] for item in shared["plugins"]]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertTrue({"google-search", "suno"}.issubset(names))
+        for item in shared["plugins"]:
+            with self.subTest(name=item["name"]):
+                plugin = ROOT / item["source"]
+                manifest = json.loads((plugin / "plugin.json").read_text())
+                service = json.loads((plugin.parent / catalogs).read_text())
+                self.assertEqual(service["plugins"], [{**item, "source": "./github-copilot"}])
+                for field in ("name", "version", "description", "author", "homepage",
+                              "repository", "license", "keywords"):
+                    self.assertEqual(item[field], manifest[field])
+                logo = manifest["extensions"]["com.github.copilot"]["logo"]
+                self.assertTrue((plugin / logo).is_file())
+
     def test_direct_version_change(self):
         skill = ROOT / "serp/github-copilot/skills/public-docs-evidence"
         command = [sys.executable, skill / "scripts/lockfile_changes.py"]
