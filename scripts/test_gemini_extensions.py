@@ -1,0 +1,46 @@
+"""Check the installable root manifests against their own MCP service."""
+
+import ast
+import json
+import re
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class GeminiServiceExtensionsTest(unittest.TestCase):
+    def test_root_extensions_match_their_hosted_service(self):
+        names = set()
+        for manifest in sorted(ROOT.glob("*/gemini-extension.json")):
+            with self.subTest(service=manifest.parent.name):
+                root = manifest.parent
+                extension = json.loads(manifest.read_text())
+                self.assertNotIn(extension["name"], names)
+                names.add(extension["name"])
+                server, = extension["mcpServers"].values()
+                registry = json.loads((root / "server.json").read_text())
+                self.assertIn(server["httpUrl"], [remote["url"] for remote in registry["remotes"]])
+                creds, = extension["settings"]
+                self.assertIs(creds["sensitive"], True)
+                self.assertEqual(server["headers"], {"Authorization": "Bearer ${" + creds["envVar"] + "}"})
+                if "contextFileName" in extension:
+                    self.assertTrue((root / extension["contextFileName"]).is_file())
+                tools = set()
+                for path in (root / "tools").glob("*.py"):
+                    for node in ast.parse(path.read_text()).body:
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            for decorator in node.decorator_list:
+                                if isinstance(decorator, ast.Call) and isinstance(decorator.func, ast.Attribute) and decorator.func.attr == "tool":
+                                    name = next((arg.value.value for arg in decorator.keywords
+                                                 if arg.arg == "name" and isinstance(arg.value, ast.Constant)), node.name)
+                                    tools.add(name)
+                allowed = set(server["includeTools"])
+                self.assertTrue(allowed)
+                self.assertFalse(allowed - tools, allowed - tools)
+                for command in (root / "commands").glob("*.toml"):
+                    prompt = tomllib.loads(command.read_text())["prompt"]
+                    referenced = set(re.findall(r"\b" + re.escape(root.name.replace("-", "_")) + r"_[a-z][a-z0-9_]+", prompt))
+                    self.assertFalse(referenced - allowed, referenced - allowed)
+        self.assertTrue({"suno-by-ace-data-cloud", "google-search-by-ace-data-cloud"} <= names)

@@ -163,3 +163,15 @@ jobs:
           git commit -m "sync: ${COMMIT_MSG}" -m "Synced from monorepo directory: ${DIR}"
           git push origin main
           echo "Successfully synced ${DIR} to ${REPO}"
+
+      - name: Enable Gemini CLI discovery for service extensions
+        if: ${{ hashFiles(format('{0}/gemini-extension.json', matrix.dir)) != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.ADMIN_GITHUB_TOKEN || secrets.BOT_GITHUB_TOKEN }}
+          REPO: ${{ matrix.repo }}
+        run: |
+          topics=$(gh api "repos/$REPO/topics")
+          if ! jq -e '.names | index("gemini-cli-extension") != null' <<<"$topics" >/dev/null; then
+            jq '{names: (.names + ["gemini-cli-extension"] | unique)}' <<<"$topics" |
+              gh api --method PUT "repos/$REPO/topics" --input - >/dev/null
+          fi
