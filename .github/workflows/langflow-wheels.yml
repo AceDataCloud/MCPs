@@ -1,0 +1,139 @@
+name: Langflow service wheels
+on:
+  pull_request:
+    paths:
+      - suno/langflow/**
+      - serp/langflow/**
+      - scripts/check_langflow_service.py
+      - .github/workflows/langflow-wheels.yml
+  workflow_run:
+    workflows: ["Sync to Sub-Repos"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service mirror to publish
+        type: choice
+        options: [both, suno, serp]
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: suno
+            package: lfx-acedatacloud-suno
+            mirror: AceDataCloud/SunoMCP
+            legacy: 0.1.11
+          - service: serp
+            package: lfx-acedatacloud-google-search
+            mirror: AceDataCloud/SerpMCP
+            legacy: 0.1.10
+    concurrency:
+      group: langflow-wheel-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}-${{ matrix.service }}
+      cancel-in-progress: false
+    env:
+      SERVICE: ${{ matrix.service }}
+      PACKAGE: ${{ matrix.package }}
+      LEGACY: ${{ matrix.legacy }}
+      DO_NOT_TRACK: '1'
+      LANGFLOW_MODELS_DEV_REFRESH: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+      - id: select
+        name: Select changes to the service distribution
+        env:
+          EVENT: ${{ github.event_name }}
+          REQUESTED: ${{ inputs.service }}
+        run: |
+          selected=true
+          if [[ "$EVENT" == workflow_run ]]; then
+            if git diff --quiet HEAD^ HEAD -- "$SERVICE/langflow"; then selected=false; fi
+          elif [[ "$EVENT" == workflow_dispatch && "$REQUESTED" != both && "$REQUESTED" != "$SERVICE" ]]; then
+            selected=false
+          fi
+          echo "selected=$selected" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.select.outputs.selected == 'true' && github.event_name != 'pull_request'
+        with:
+          repository: ${{ matrix.mirror }}
+          ref: main
+          path: mirror
+      - name: Verify synchronized source and select the build directory
+        if: steps.select.outputs.selected == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          project="$SERVICE/langflow"
+          if [[ "$EVENT" != pull_request ]]; then
+            source_tree=$(git rev-parse "HEAD:$project")
+            git fetch --no-tags --depth=1 origin main
+            test "$source_tree" = "$(git rev-parse "FETCH_HEAD:$project")"
+            test "$source_tree" = "$(git -C mirror rev-parse HEAD:langflow)"
+            project=mirror/langflow
+          fi
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        if: steps.select.outputs.selected == 'true'
+        with:
+          python-version: '3.12'
+      - name: Build sdist and wheel and run installed component and saved-flow tests
+        if: steps.select.outputs.selected == 'true'
+        run: |
+          python -m pip install build twine pytest
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct HEAD -- "$SERVICE/langflow")
+          export SOURCE_DATE_EPOCH
+          python -m build "$PROJECT" --outdir dist
+          python -m twine check dist/*
+          python -m pip install 'lfx==1.13.5' dist/*.whl
+          python -m pytest --import-mode=importlib -q "$PROJECT/tests"
+          python -m pip download --no-deps --only-binary=:all: "$PACKAGE==$LEGACY" -d legacy
+          python -m zipfile -e "$(ls legacy/*.whl)" previous
+          python scripts/check_langflow_service.py "$PACKAGE" previous
+      - name: Publish the verified wheel and sdist
+        if: steps.select.outputs.selected == 'true' && github.event_name != 'pull_request'
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
+        run: python -m twine upload --non-interactive --skip-existing dist/*
+      - name: Verify both public PyPI file digests
+        if: steps.select.outputs.selected == 'true' && github.event_name != 'pull_request'
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, time, tomllib
+          from pathlib import Path
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+          name = os.environ["PACKAGE"]
+          project = tomllib.loads((Path(os.environ["PROJECT"]) / "pyproject.toml").read_text())["project"]
+          assert project["name"] == name
+          expected = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in Path("dist").iterdir()}
+          for attempt in range(12):
+              try:
+                  with urlopen(f"https://pypi.org/pypi/{name}/{project['version']}/json", timeout=15) as response:
+                      files = json.load(response)["urls"]
+                  public = {f["filename"]: f["digests"]["sha256"] for f in files}
+                  if public == expected:
+                      print("Verified", name, project["version"], sorted(public))
+                      break
+                  if any(k in public and public[k] != v for k, v in expected.items()):
+                      raise ValueError("Conflicting public digest")
+              except HTTPError as exc:
+                  if exc.code != 404:
+                      raise
+              time.sleep(5)
+          else:
+              raise SystemExit("Public release files did not match")
+          PY
