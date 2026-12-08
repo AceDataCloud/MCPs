@@ -4,6 +4,10 @@
 
 Create Nano Banana images and edit them using reference images and text instructions. [简体中文](README.zh-CN.md)
 
+## Local repository workflow
+
+Review whether an image edit altered protected parts of a UI asset. The [runnable example](skills/nano-banana-image/SKILL.md#offline-repository-workflow) uses local files and works without an account or network.
+
 ## Install
 
 ```sh

@@ -6,8 +6,8 @@
   "plugins": [
     {
       "name": "nano-banana",
-      "version": "2026.1208.1",
-      "description": "Create Nano Banana images and edit them using reference images and text instructions.",
+      "version": "2026.1208.2",
+      "description": "Audit local image edits against an allowed-change mask and report changes to protected pixels. Generate or edit assets with Nano Banana when requested.",
       "author": {
         "name": "Ace Data Cloud",
         "url": "https://github.com/AceDataCloud",
@@ -18,7 +18,10 @@
       "license": "MIT",
       "keywords": [
         "nano-banana",
-        "image",
+        "image-editing",
+        "change-detection",
+        "visual-regression",
+        "testing",
         "copilot"
       ],
       "source": "./github-copilot"

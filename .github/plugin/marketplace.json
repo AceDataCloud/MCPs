@@ -108,8 +108,8 @@
     },
     {
       "name": "gpt-image",
-      "version": "2026.1208.0",
-      "description": "Generate or edit images with GPT Image and retrieve results by the original task ID.",
+      "version": "2026.1208.1",
+      "description": "Preflight transparent UI icons for visible content and edge padding. Generate or edit source assets with GPT Image when requested.",
       "author": {
         "name": "Ace Data Cloud",
         "url": "https://github.com/AceDataCloud",
@@ -120,7 +120,10 @@
       "license": "MIT",
       "keywords": [
         "gpt-image",
-        "image",
+        "ui",
+        "icons",
+        "transparency",
+        "testing",
         "copilot"
       ],
       "source": "./openai/github-copilot"
@@ -184,8 +187,8 @@
     },
     {
       "name": "midjourney",
-      "version": "2026.1208.0",
-      "description": "Generate Midjourney images, blend references, describe images and transform a selected result.",
+      "version": "2026.1208.1",
+      "description": "Extract a named PNG tile from a local four-up concept grid for a repository asset. Inspect or transform an original Midjourney result when requested.",
       "author": {
         "name": "Ace Data Cloud",
         "url": "https://github.com/AceDataCloud",
@@ -196,7 +199,10 @@
       "license": "MIT",
       "keywords": [
         "midjourney",
-        "image",
+        "asset-pipeline",
+        "contact-sheet",
+        "design-review",
+        "image-processing",
         "copilot"
       ],
       "source": "./midjourney/github-copilot"
@@ -222,8 +228,8 @@
     },
     {
       "name": "nano-banana",
-      "version": "2026.1208.1",
-      "description": "Create Nano Banana images and edit them using reference images and text instructions.",
+      "version": "2026.1208.2",
+      "description": "Audit local image edits against an allowed-change mask and report changes to protected pixels. Generate or edit assets with Nano Banana when requested.",
       "author": {
         "name": "Ace Data Cloud",
         "url": "https://github.com/AceDataCloud",
@@ -234,7 +240,10 @@
       "license": "MIT",
       "keywords": [
         "nano-banana",
-        "image",
+        "image-editing",
+        "change-detection",
+        "visual-regression",
+        "testing",
         "copilot"
       ],
       "source": "./nanobanana/github-copilot"
