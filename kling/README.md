@@ -16,6 +16,12 @@ A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for AI 
 
 Generate AI videos, extend clips, and transfer motion directly from Claude, VS Code, or any MCP-compatible client.
 
+## Use Kling in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/KlingMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with Kling access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config kling-by-ace-data-cloud "Ace Data Cloud Kling API Token"`.
+
+Run `gemini mcp list` to check the hosted connection. Ask Gemini to call the reference tool `kling_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
 ## Features
 
 - **Text to Video** - Create AI-generated videos from text prompts

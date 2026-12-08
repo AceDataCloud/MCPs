@@ -1,0 +1,30 @@
+{
+  "name": "kling-by-ace-data-cloud",
+  "description": "Use Kling media tools and retrieve original tasks through Ace Data Cloud.",
+  "mcpServers": {
+    "kling": {
+      "httpUrl": "https://kling.mcp.acedata.cloud/mcp",
+      "headers": {
+        "Authorization": "Bearer ${ACEDATACLOUD_KLING_TOKEN}"
+      },
+      "includeTools": [
+        "kling_list_models",
+        "kling_list_actions",
+        "kling_generate_video",
+        "kling_generate_video_from_image",
+        "kling_extend_video",
+        "kling_get_task",
+        "kling_get_tasks_batch"
+      ]
+    }
+  },
+  "settings": [
+    {
+      "name": "Ace Data Cloud Kling API Token",
+      "description": "Create or copy an application API key with Kling access at https://platform.acedata.cloud/console/applications?utm_source=gemini-cli&utm_medium=referral&utm_campaign=evergreen . Paste the raw key.",
+      "envVar": "ACEDATACLOUD_KLING_TOKEN",
+      "sensitive": true
+    }
+  ],
+  "version": "2026.12.8"
+}

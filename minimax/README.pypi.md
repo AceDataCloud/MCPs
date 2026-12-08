@@ -13,6 +13,12 @@
 
 Model Context Protocol server for MiniMax H3 multimodal video generation through AceDataCloud.
 
+## Use MiniMax in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/MinimaxMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with MiniMax access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config minimax-by-ace-data-cloud "Ace Data Cloud MiniMax API Token"`.
+
+Run `gemini mcp list` to check the hosted connection. Ask Gemini to call the reference tool `minimax_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
 ## Capabilities
 
 - Text-to-video

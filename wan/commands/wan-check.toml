@@ -1,0 +1,2 @@
+description = "Inspect the Wan service reference"
+prompt = "Call only wan_list_models and summarize its reference data. Do not start a search or media generation."

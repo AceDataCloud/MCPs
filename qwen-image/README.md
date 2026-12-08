@@ -9,6 +9,12 @@
 
 Model Context Protocol server for Qwen Image 3 generation and editing through Ace Data Cloud.
 
+## Use Qwen Image in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/QwenImageMCP`. On the Gateway's [Applications page](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen), sign in, open **General application** and copy an API key with Qwen Image access. Paste the key at the extension's credential prompt. To change it later, run `gemini extensions config qwen-image-by-ace-data-cloud "Ace Data Cloud Qwen Image API Token"`.
+
+Run `gemini mcp list` to check the hosted connection. Ask Gemini to call the reference tool `qwen_image_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
 ## Connect: hosted OAuth, API token, or local stdio
 
 The hosted endpoint is `https://qwen-image.mcp.acedata.cloud/mcp`. Choose one route for the MCP client:
