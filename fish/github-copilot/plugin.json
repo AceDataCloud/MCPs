@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "fish-audio",
-  "version": "2026.1208.0",
+  "version": "2026.1208.1",
   "description": "Synthesize narration with Fish Audio and retrieve the result of an existing speech task.",
   "author": {
     "name": "Ace Data Cloud",

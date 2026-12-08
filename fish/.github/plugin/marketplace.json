@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "fish-audio",
-      "version": "2026.1208.0",
+      "version": "2026.1208.1",
       "description": "Synthesize narration with Fish Audio and retrieve the result of an existing speech task.",
       "author": {
         "name": "Ace Data Cloud",

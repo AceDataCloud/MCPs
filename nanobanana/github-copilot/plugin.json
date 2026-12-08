@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "nano-banana",
-  "version": "2026.1208.0",
+  "version": "2026.1208.1",
   "description": "Create Nano Banana images and edit them using reference images and text instructions.",
   "author": {
     "name": "Ace Data Cloud",

@@ -1,6 +1,8 @@
 """Smoke-test the offline reviewer workflows and their packaged examples."""
 
+import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -11,6 +13,29 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CopilotWorkflowsTest(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "requires Pillow")
+    def test_image_batch_dimensions_and_count(self):
+        skill = ROOT / "seedream/github-copilot/skills/seedream-fixture-review"
+        command = [sys.executable, skill / "scripts/check_image_batch.py", skill / "examples/tile.png"]
+        report = subprocess.check_output([*command, "--count", "1", "--width", "64", "--height", "48"])
+        self.assertEqual(json.loads(report)[0]["format"], "PNG")
+        for count, width in (("1", "65"), ("2", "64")):
+            with self.subTest(count=count, width=width):
+                result = subprocess.run([*command, "--count", count, "--width", width, "--height", "48"],
+                                        capture_output=True)
+                self.assertEqual(result.returncode, 1)
+
+    @unittest.skipUnless(shutil.which("ffprobe"), "requires ffprobe")
+    def test_video_fixture_stream_contract(self):
+        skill = ROOT / "veo/github-copilot/skills/veo-fixture-review"
+        command = [sys.executable, skill / "scripts/check_playback.py", skill / "examples/player.mp4",
+                   "--width", "160", "--height", "90"]
+        report = json.loads(subprocess.check_output(command))
+        self.assertEqual((report["codec_name"], report["pix_fmt"]), ("h264", "yuv420p"))
+        result = subprocess.run([*command, "--codec", "vp9"], capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(b"expected vp9, got h264", result.stderr)
+
     def test_catalogs_and_standalone_transport_are_current(self):
         subprocess.run([sys.executable, ROOT / "scripts/sync_copilot_plugins.py", "--check"], check=True)
 

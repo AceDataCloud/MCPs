@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "kling",
-      "version": "2026.1208.0",
+      "version": "2026.1208.1",
       "description": "Generate Kling video from text, images or storyboards, extend an existing clip and check its task.",
       "author": {
         "name": "Ace Data Cloud",
