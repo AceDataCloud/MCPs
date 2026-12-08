@@ -1,60 +1,20 @@
 # ACE Music MCP
 
-Using FastGPT? [Install ACE Music and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/acemusic/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/acemusic/fastgpt/README_zh_CN.md)
+Use ACE Music from any Model Context Protocol (MCP) client to create songs from an idea or custom lyrics, import reference audio, cover a track, blend two tracks, and retrieve the original task through Ace Data Cloud.
 
-[![ACE Music MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/AceMusicMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/AceMusicMCP)
-
-[中文安装指南](https://github.com/AceDataCloud/AceMusicMCP/blob/main/readme/README_zh_Hans.md) · [Ecosystem directory](https://github.com/AceDataCloud/AceMusicMCP/blob/main/ECOSYSTEM.md) · [Glama](https://github.com/AceDataCloud/AceMusicMCP/blob/main/readme/GLAMA.md)
-
-Create songs from an idea or custom lyrics, import reference audio, cover a track, blend two tracks, and retrieve the original task through Ace Data Cloud.
+[中文安装指南](https://github.com/AceDataCloud/AceMusicMCP/blob/main/readme/README_zh_Hans.md) · [Ecosystem directory](https://github.com/AceDataCloud/AceMusicMCP/blob/main/ECOSYSTEM.md)
 
 <!-- canonical-documentation -->
 [Documentation](https://platform.acedata.cloud/documents/mcp-acemusic?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
-## Langflow
-
-Install the [native Langflow components](langflow/README.md) for saved canvas workflows. Agent flows can also connect this MCP server through Langflow’s MCP Tools component.
-
-## Use ACE Music in Gemini CLI
-
-Install the extension with `gemini extensions install https://github.com/AceDataCloud/AceMusicMCP`. In an interactive Gemini CLI session, run `/mcp auth acemusic`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
-
-Inside Gemini CLI, run `/acemusic-check` for a read-only reference check. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
-
-To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
+[Connect](#connect-to-ace-music) · [Tools](#tools) · [Client setup](#client-setup)
 
 ## Connect to ACE Music
 
-- **VS Code** installs the [ACE Music extension](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-acemusic), which registers the hosted server.
 - **Remote MCP clients** use the Streamable HTTP URL `https://acemusic.mcp.acedata.cloud/mcp`. Choose the client's OAuth sign-in flow or configure a Bearer application API key in its private credential settings. The [server card](https://acemusic.mcp.acedata.cloud/.well-known/mcp/server-card.json) lists the available tools.
 - **Local stdio clients** launch the [published Python package](https://pypi.org/project/mcp-acemusic/) with command `uvx` and argument `mcp-acemusic`. Supply `ACEDATACLOUD_API_TOKEN` through the client's private environment settings.
 
-Get an application API key in [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). A general application with ACE Music access or a dedicated ACE Music application can run the tools. For a first read-only check, list the models or retrieve an existing task. To add the companion instructions to an agent, install the [ACE Music Skill](https://skills.sh/acedatacloud/skills/ace-music).
-
-## Kiro and LangBot
-
-[![Add ACE Music to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=ace-music&config=%7B%22url%22%3A%22https%3A%2F%2Facemusic.mcp.acedata.cloud%2Fmcp%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
-
-In Kiro, review the server URL and complete the OAuth sign-in for your own Ace
-application. Start with `acemusic_list_models`. Music generation and uploads spend
-credits. The install link leaves tool auto-approval empty.
-
-In LangBot, add a **Remote** MCP server using
-`https://acemusic.mcp.acedata.cloud/mcp`. In your private connection settings,
-set the `Authorization` header to `Bearer <your Ace application token>`.
-Select **Test**, confirm that `acemusic_list_models` is available, then enable
-the server for your intended agent. Retrieve existing work with
-`acemusic_get_task` and the original task ID.
-
-Read the [privacy policy](https://platform.acedata.cloud/privacy?utm_source=github&utm_medium=referral&utm_campaign=evergreen). For setup or
-billing help, contact [Ace Data Cloud support](https://github.com/AceDataCloud/AceMusicMCP/issues).
-Keep tokens, private task IDs and audio out of public support tickets.
-
-## Other integrations
-
-[REST API, OpenAPI and examples](https://github.com/AceDataCloud/ACEMusicAPI) · [CLI](https://github.com/AceDataCloud/AceMusicCli) · [Python, TypeScript and Go SDKs](https://github.com/AceDataCloud/SDK) · [n8n community node](https://github.com/AceDataCloud/ACEMusicN8N)
-
-[goose plugin](https://github.com/AceDataCloud/AceMusicMCP/blob/main/goose/README.md) · [Cline](https://github.com/AceDataCloud/AceMusicMCP/blob/main/docs/cline.md) · [Kilo Code](https://github.com/AceDataCloud/AceMusicMCP/blob/main/kilo/README.md) · [LobeHub](https://github.com/AceDataCloud/AceMusicMCP/blob/main/lobehub/README.md)
+Get an application API key in [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). A general application with ACE Music access or a dedicated ACE Music application can run the tools. For a first read-only check, call `acemusic_list_models`. To retrieve an existing task, call `acemusic_get_task` with its original ID. To add the companion instructions to an agent, install the [ACE Music Skill](https://skills.sh/acedatacloud/skills/ace-music).
 
 ## Tools
 
@@ -83,6 +43,61 @@ Models: `acemusic-v1.1` (default), `acemusic-v1`. A music task targets two MP3 c
 Save `task_id` immediately. Poll the same task every 10 seconds, inspecting its persisted `response` and group state. Partial failure is terminal and may include one playable candidate. A nonempty URL or a task ID alone does not mean full success. A client timeout must preserve the task identity for recovery rather than triggering another paid generation. If submission times out before a task ID arrives, reconcile the original request.
 
 Cover and mashup require `acemusic-v1.1`, supplied lyrics/style and compatible caller-owned platform audio IDs. `audio_influence` accepts 1–100 (default 60); title is optional for these actions. Upload is explicit and separately priced, with one delivered track. It accepts a public HTTPS MP3 URL and an optional owned audio ID anchor; it never creates a cover implicitly. Continuation, stems, voice cloning, WAV, MIDI and video export remain unsupported. Check [current pricing](https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4?utm_source=github&utm_medium=referral&utm_campaign=evergreen) before submitting; task lookup is free and still requires authorization.
+
+## Client setup
+
+[FastGPT](#fastgpt) · [Gemini CLI](#use-ace-music-in-gemini-cli) · [Glama](#glama) · [Kiro and LangBot](#kiro-and-langbot) · [Langflow](#langflow) · [Other integrations](#other-integrations) · [VS Code](#vs-code)
+
+### FastGPT
+
+[Install ACE Music and run your first workflow](https://github.com/AceDataCloud/MCPs/blob/main/acemusic/fastgpt/README.md) · [中文图文教程](https://github.com/AceDataCloud/MCPs/blob/main/acemusic/fastgpt/README_zh_CN.md)
+
+### Use ACE Music in Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/AceDataCloud/AceMusicMCP`. In an interactive Gemini CLI session, run `/mcp auth acemusic`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
+
+Inside Gemini CLI, run `/acemusic-check` for a read-only reference check. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
+
+To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
+
+### Glama
+
+[Glama setup guide](https://github.com/AceDataCloud/AceMusicMCP/blob/main/readme/GLAMA.md)
+
+[![ACE Music MCP on Glama](https://glama.ai/mcp/servers/AceDataCloud/AceMusicMCP/badges/score.svg)](https://glama.ai/mcp/servers/AceDataCloud/AceMusicMCP)
+
+### Kiro and LangBot
+
+[![Add ACE Music to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=ace-music&config=%7B%22url%22%3A%22https%3A%2F%2Facemusic.mcp.acedata.cloud%2Fmcp%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+
+In Kiro, review the server URL and complete the OAuth sign-in for your own Ace
+application. Start with `acemusic_list_models`. Music generation and uploads spend
+credits. The install link leaves tool auto-approval empty.
+
+In LangBot, add a **Remote** MCP server using
+`https://acemusic.mcp.acedata.cloud/mcp`. In your private connection settings,
+set the `Authorization` header to `Bearer <your Ace application token>`.
+Select **Test**, confirm that `acemusic_list_models` is available, then enable
+the server for your intended agent. Retrieve existing work with
+`acemusic_get_task` and the original task ID.
+
+Read the [privacy policy](https://platform.acedata.cloud/privacy?utm_source=github&utm_medium=referral&utm_campaign=evergreen). For setup or
+billing help, contact [Ace Data Cloud support](https://github.com/AceDataCloud/AceMusicMCP/issues).
+Keep tokens, private task IDs and audio out of public support tickets.
+
+### Langflow
+
+Install the [native Langflow components](langflow/README.md) for saved canvas workflows. Agent flows can also connect this MCP server through Langflow’s MCP Tools component.
+
+### Other integrations
+
+[REST API, OpenAPI and examples](https://github.com/AceDataCloud/ACEMusicAPI) · [CLI](https://github.com/AceDataCloud/AceMusicCli) · [Python, TypeScript and Go SDKs](https://github.com/AceDataCloud/SDK) · [n8n community node](https://github.com/AceDataCloud/ACEMusicN8N)
+
+[goose plugin](https://github.com/AceDataCloud/AceMusicMCP/blob/main/goose/README.md) · [Cline](https://github.com/AceDataCloud/AceMusicMCP/blob/main/docs/cline.md) · [Kilo Code](https://github.com/AceDataCloud/AceMusicMCP/blob/main/kilo/README.md) · [LobeHub](https://github.com/AceDataCloud/AceMusicMCP/blob/main/lobehub/README.md)
+
+### VS Code
+
+Install the [ACE Music extension](https://marketplace.visualstudio.com/items?itemName=acedatacloud.mcp-acemusic), which registers the hosted server.
 
 ## Development and deployment
 

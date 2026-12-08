@@ -173,6 +173,30 @@ class MarketingReadmeTest(unittest.TestCase):
                         self.assertNotIn(".vscode/mcp.json", section)
                         self.assertIn("out of version control", section)
 
+    def test_service_readme_puts_mcp_before_client_guides(self):
+        for alias, item in load_catalog().items():
+            if item["status"] != "active":
+                continue
+            service = ROOT / alias
+            text = (service / "README.md").read_text()
+            has_gemini_extension = (service / "gemini-extension.json").exists()
+            if not has_gemini_extension and "\n## Client setup\n" not in text:
+                continue
+            with self.subTest(service=alias):
+                intro, first_section = text.split("\n## ", 1)
+                self.assertTrue(first_section.startswith("Connect"))
+                self.assertFalse(intro.split("\n\n", 2)[1].startswith(("[", "<!--")))
+                general, clients = first_section.split("\n## Client setup\n", 1)
+                self.assertIn(".mcp.acedata.cloud/mcp", general)
+                self.assertIn("OAuth", general)
+                self.assertIn("stdio", general)
+                if has_gemini_extension:
+                    self.assertNotIn("gemini extensions install", intro + general)
+                    self.assertIn("gemini extensions install", clients.split("\n## ", 1)[0])
+                if (service / "fastgpt/README.md").exists():
+                    self.assertNotIn("/fastgpt/README", intro + general)
+                    self.assertIn("/fastgpt/README", clients.split("\n## ", 1)[0])
+
     def test_suno_auth_routes_and_client_configs(self):
         text = (ROOT / "suno/README.md").read_text()
         self.assertIn("DCR is client registration", text)
@@ -188,9 +212,9 @@ class MarketingReadmeTest(unittest.TestCase):
             text,
         )
 
-        connection_text = text.split("## Connect in minutes\n", 1)[1].split(
-            "## Use the tools\n", 1
-        )[0]
+        client_setup = text.split("\n## Client setup\n", 1)[1].split("\n## ", 1)[0]
+        remote, local = client_setup.split("\n### Local stdio server\n", 1)
+        connection_text = remote + "\n" + local.split("\n### ", 1)[0]
         snippets = [
             json.loads(block)
             for block in re.findall(r"```json\n(.*?)\n```", connection_text, re.DOTALL)
