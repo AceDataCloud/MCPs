@@ -1,0 +1,12 @@
+{
+  "id": "grok-video",
+  "package": "mcp-grok",
+  "version": "2026.12.6.4",
+  "tools": [
+    "grok_list_models",
+    "grok_list_actions",
+    "grok_text_to_video",
+    "grok_image_to_video",
+    "grok_get_task"
+  ]
+}

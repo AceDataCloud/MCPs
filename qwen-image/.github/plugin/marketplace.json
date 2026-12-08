@@ -1,0 +1,27 @@
+{
+  "name": "acedatacloud-qwen-image-copilot",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "plugins": [
+    {
+      "name": "qwen-image",
+      "version": "2026.1208.0",
+      "description": "Generate and edit Qwen Image assets from text or image references.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/QwenImageMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/QwenImageMCP",
+      "license": "MIT",
+      "keywords": [
+        "qwen-image",
+        "image",
+        "copilot"
+      ],
+      "source": "./github-copilot"
+    }
+  ]
+}

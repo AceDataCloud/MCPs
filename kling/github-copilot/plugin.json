@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "kling",
+  "version": "2026.1208.0",
+  "description": "Generate Kling video from text, images or storyboards, extend an existing clip and check its task.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://github.com/AceDataCloud",
+    "email": "dev@acedata.cloud"
+  },
+  "repository": "https://github.com/AceDataCloud/KlingMCP",
+  "homepage": "https://github.com/AceDataCloud/KlingMCP/tree/main/github-copilot",
+  "license": "MIT",
+  "keywords": [
+    "kling",
+    "videos",
+    "copilot"
+  ],
+  "extensions": {
+    "com.github.copilot": {
+      "logo": "assets/icon.png"
+    }
+  }
+}

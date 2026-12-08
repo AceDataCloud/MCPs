@@ -1,0 +1,27 @@
+{
+  "name": "acedatacloud-face-transform-copilot",
+  "owner": {
+    "name": "Ace Data Cloud"
+  },
+  "plugins": [
+    {
+      "name": "face-transform",
+      "version": "2026.1208.0",
+      "description": "Analyze or transform a supplied face image with landmark detection, portrait effects, face swap and cartoon rendering.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "url": "https://github.com/AceDataCloud",
+        "email": "dev@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/FaceTransformMCP/tree/main/github-copilot",
+      "repository": "https://github.com/AceDataCloud/FaceTransformMCP",
+      "license": "MIT",
+      "keywords": [
+        "face-transform",
+        "image",
+        "copilot"
+      ],
+      "source": "./github-copilot"
+    }
+  ]
+}

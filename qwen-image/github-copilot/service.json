@@ -1,0 +1,11 @@
+{
+  "id": "qwen-image",
+  "package": "mcp-qwen-image",
+  "version": "2026.12.6.3",
+  "tools": [
+    "qwen_image_list_models",
+    "qwen_image_generate",
+    "qwen_image_edit",
+    "qwen_image_get_task"
+  ]
+}

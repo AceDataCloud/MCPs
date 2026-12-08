@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gpt-image",
+  "version": "2026.1208.0",
+  "description": "Generate or edit images with GPT Image and retrieve results by the original task ID.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "url": "https://github.com/AceDataCloud",
+    "email": "dev@acedata.cloud"
+  },
+  "repository": "https://github.com/AceDataCloud/OpenAIMCP",
+  "homepage": "https://github.com/AceDataCloud/OpenAIMCP/tree/main/github-copilot",
+  "license": "MIT",
+  "keywords": [
+    "gpt-image",
+    "image",
+    "copilot"
+  ],
+  "extensions": {
+    "com.github.copilot": {
+      "logo": "assets/icon.png"
+    }
+  }
+}

@@ -11,6 +11,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CopilotWorkflowsTest(unittest.TestCase):
+    def test_catalogs_and_standalone_transport_are_current(self):
+        subprocess.run([sys.executable, ROOT / "scripts/sync_copilot_plugins.py", "--check"], check=True)
+
+    def test_each_service_routes_copilot_changes_to_its_own_release(self):
+        import yaml
+
+        filters = {"github-copilot/**", ".github/plugin/marketplace.json",
+                   ".github/workflows/github-copilot-plugin.yml"}
+        for manifest in ROOT.glob("*/github-copilot/plugin.json"):
+            service = manifest.parents[1]
+            with self.subTest(service=service.name):
+                workflows = service / ".github/workflows"
+                release = yaml.safe_load((workflows / "github-copilot-plugin.yml").read_text())
+                self.assertTrue(filters <= set(release[True]["push"]["paths"]))
+                for generic in ("deploy.yaml", "publish.yml"):
+                    workflow = yaml.safe_load((workflows / generic).read_text())
+                    self.assertTrue(filters <= set(workflow[True]["push"]["paths-ignore"]))
+
     def test_shared_and_service_catalogs_match_the_released_manifests(self):
         catalogs = Path(".github/plugin/marketplace.json")
         shared = json.loads((ROOT / catalogs).read_text())
