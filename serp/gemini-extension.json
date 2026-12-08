@@ -1,7 +1,7 @@
 {
-  "name": "google-search-by-ace-data-cloud",
-  "version": "2026.12.8.3",
-  "description": "Search Google web, images, or news through Ace Data Cloud with locale controls and source links. Independent integration by Ace Data Cloud.",
+  "name": "google-search",
+  "version": "2026.12.8.4",
+  "description": "Search Google web, image and news results with locale controls and source links.",
   "mcpServers": {
     "serp": {
       "httpUrl": "https://serp.mcp.acedata.cloud/mcp",

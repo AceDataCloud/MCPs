@@ -1,6 +1,6 @@
 {
-  "name": "ace-music-by-ace-data-cloud",
-  "version": "2026.12.8.3",
+  "name": "ace-music",
+  "version": "2026.12.8.4",
   "description": "Create ACE Music songs and lyrics, upload reference audio, cover one owned track, blend two, and retrieve the original task.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {

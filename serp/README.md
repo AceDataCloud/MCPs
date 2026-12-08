@@ -18,9 +18,11 @@ Perform Google searches and get structured results directly from Claude, VS Code
 
 Install the extension with `gemini extensions install https://github.com/AceDataCloud/SerpMCP`. In an interactive Gemini CLI session, run `/mcp auth serp`. Sign in to Ace Data Cloud in your browser and approve access. Return to the session and run `/mcp list` to confirm the connection.
 
-For an existing installation from this repository, run `gemini extensions update google-search-by-ace-data-cloud` and start a new session. The first reference check calls `serp_list_search_types`.
+The first reference check calls `serp_list_search_types`.
 
 Inside Gemini CLI, run `/serp-check` for a read-only reference check. A Google search uses your application’s Credits. Choose web, images or news and retain the returned source links.
+
+To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
 
 ## Google Search for Claude
 

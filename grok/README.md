@@ -20,6 +20,8 @@ Install the extension with `gemini extensions install https://github.com/AceData
 
 Ask Gemini to call the reference tool `grok_get_prompt_guide`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
 
+To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
+
 ## Features
 
 - **Chat / Reasoning / Vision** — Talk to Grok 4.5 / Grok 4 / Grok 3 models, with image input and tool calling

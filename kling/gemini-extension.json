@@ -1,6 +1,6 @@
 {
-  "name": "kling-by-ace-data-cloud",
-  "description": "Use Kling media tools and retrieve original tasks through Ace Data Cloud.",
+  "name": "kling",
+  "description": "Create and extend Kling videos from text or images and retrieve the original task.",
   "mcpServers": {
     "kling": {
       "httpUrl": "https://kling.mcp.acedata.cloud/mcp",
@@ -15,5 +15,5 @@
       ]
     }
   },
-  "version": "2026.12.8.3"
+  "version": "2026.12.8.4"
 }

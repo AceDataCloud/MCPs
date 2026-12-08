@@ -12,3 +12,5 @@ MIDI 和视频目前可用于导入和参考生成。图片导入和引用图片
 ## 在 Gemini CLI 中使用 ACE Music
 
 运行 `gemini extensions install https://github.com/AceDataCloud/AceMusicMCP`。在 Gemini CLI 会话中运行 `/mcp auth acemusic`，在浏览器登录 Ace Data Cloud 并授权。返回同一会话，运行 `/mcp list` 确认已连接。 生成后保存任务 ID，查询原任务获取成品。
+
+已有安装可先运行 `gemini extensions list`，找到此仓库对应的已安装名称，然后运行 `gemini extensions update <已安装名称>`，并开启新会话。

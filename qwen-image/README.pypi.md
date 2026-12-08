@@ -16,6 +16,8 @@ Install the extension with `gemini extensions install https://github.com/AceData
 
 Ask Gemini to call the reference tool `qwen_image_list_models`. Generation uses your application’s Credits. Submit once, save the task ID and retrieve the original task for the result.
 
+To upgrade an existing installation, run `gemini extensions list`, find the installed name for this repository, then run `gemini extensions update <installed-name>` and start a new session.
+
 ## Connect: hosted OAuth, API token, or local stdio
 
 The hosted endpoint is `https://qwen-image.mcp.acedata.cloud/mcp`. Choose one route for the MCP client:

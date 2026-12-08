@@ -12,14 +12,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class GeminiServiceExtensionsTest(unittest.TestCase):
     def test_root_extensions_match_their_hosted_service(self):
+        product_names = {
+            "acemusic": "ace-music", "fish": "fish-audio", "grok": "grok-video",
+            "nanobanana": "nano-banana", "openai": "gpt-image", "serp": "google-search",
+        }
         names = set()
         for manifest in sorted(ROOT.glob("*/gemini-extension.json")):
             with self.subTest(service=manifest.parent.name):
                 root = manifest.parent
                 extension = json.loads(manifest.read_text())
+                self.assertEqual(extension["name"], product_names.get(root.name, root.name))
                 self.assertNotIn(extension["name"], names)
                 names.add(extension["name"])
                 server_name, = extension["mcpServers"]
+                self.assertNotIn("-by-ace", server_name)
                 server = extension["mcpServers"][server_name]
                 registry = json.loads((root / "server.json").read_text())
                 self.assertIn(server["httpUrl"], [remote["url"] for remote in registry["remotes"]])
@@ -45,4 +51,4 @@ class GeminiServiceExtensionsTest(unittest.TestCase):
                     prompt = tomllib.loads(command.read_text())["prompt"]
                     referenced = set(re.findall(r"\b" + re.escape(root.name.replace("-", "_")) + r"_[a-z][a-z0-9_]+", prompt))
                     self.assertFalse(referenced - allowed, referenced - allowed)
-        self.assertTrue({"suno-by-ace-data-cloud", "google-search-by-ace-data-cloud"} <= names)
+        self.assertTrue({"suno", "google-search"} <= names)
