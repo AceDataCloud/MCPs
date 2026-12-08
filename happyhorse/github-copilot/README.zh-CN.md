@@ -4,6 +4,10 @@
 
 通过 HappyHorse 将文字或静态参考图转为视频。 [English](README.md)
 
+## 本地测试
+
+对比本地短片首尾画面。自带循环样例通过，替换为结尾跳变的短片可复现失败。 [脚本及样例](skills/happyhorse-video/SKILL.md)只需 Python 和 FFmpeg。
+
 ```sh
 copilot plugin marketplace add AceDataCloud/MCPs
 copilot plugin install happyhorse@acedatacloud
