@@ -1,0 +1,14 @@
+{
+  "name": "test-runner-example",
+  "lockfileVersion": 3,
+  "packages": {
+    "": {
+      "devDependencies": {
+        "glob": "9.0.0"
+      }
+    },
+    "node_modules/glob": {
+      "version": "9.0.0"
+    }
+  }
+}
