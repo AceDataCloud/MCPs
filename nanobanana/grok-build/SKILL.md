@@ -9,6 +9,8 @@ Use the plugin’s `nanobanana` MCP at `https://nanobanana.mcp.acedata.cloud/mcp
 
 Use `nanobanana_list_models` to choose a model for the requested output. Call `nanobanana_generate_image` for text-to-image. For edits or composites, pass the instructions and the reference images in `image_urls` to `nanobanana_edit_image`.
 
-If a task is pending, pass its original ID to `nanobanana_get_task`. On success, return the image links from that result.
+For Nano Banana 3, set `model="nano-banana-3"` explicitly on generation or editing; there is no `nano-banana-3:official` alias. Choose `resolution` from `1K`, `2K`, or `4K`. Use `aspect_ratio="4:1"` or `"8:1"` for banners, or `"1:4"` or `"1:8"` for tall images. Available ratios depend on the model. Omit the edit ratio to follow the first reference image, or use `auto` to choose from the prompt. Keep the edit instruction and at least one authorized reference in `image_urls`.
+
+Check [current pricing](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1) before submitting: Nano Banana 3 currently costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K. Submit once and pass the original task ID to `nanobanana_get_task` until terminal success or failure. On success, open the returned image links and check the output dimensions and requested edits; a submitted or pending task is not a finished image.
 
 [Nano Banana service guide](https://github.com/AceDataCloud/Skills/blob/main/skills/nano-banana-image/SKILL.md)

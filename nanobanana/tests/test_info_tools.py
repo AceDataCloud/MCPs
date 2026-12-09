@@ -29,3 +29,4 @@ async def test_registered_reference_tool_is_discoverable_and_callable():
     assert "nanobanana_list_models" in {tool.name for tool in tools}
     result = await mcp.call_tool("nanobanana_list_models", {})
     assert "nano-banana-2.1" in str(result)
+    assert "nano-banana-3" in str(result)

@@ -22,19 +22,19 @@ async def nanobanana_generate_image(
     model: Annotated[
         NanoBananaModel,
         Field(
-            description="Model to use for generation. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' supports 1K/2K/4K generation and editing. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality and supports resolution parameter. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 does not."
+            description="Model to use for generation. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' and 'nano-banana-3' support 1K/2K/4K generation and editing. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality and supports resolution parameter. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not."
         ),
     ] = "nano-banana",
     aspect_ratio: Annotated[
         AspectRatio,
         Field(
-            description="Aspect ratio of the generated image. Options: '1:1' (square, default), '3:2', '2:3', '16:9' (landscape), '9:16' (portrait), '4:3', '3:4'."
+            description="Aspect ratio of the generated image. Options: 'auto', '1:1' (square, default), '3:2', '2:3', '16:9', '9:16', '4:3', '3:4', '21:9', '5:4', '4:5', '1:4', '4:1', '1:8', '8:1'. Available ratios depend on the model; nano-banana-3 supports the long 1:4, 4:1, 1:8, and 8:1 formats. 'auto' selects a preset from the prompt."
         ),
     ] = "1:1",
     resolution: Annotated[
         Resolution | None,
         Field(
-            description="Resolution of the generated image. Options: '1K' (default), '2K', '4K'. Supported by nano-banana-2, nano-banana-2.1, and nano-banana-pro."
+            description="Resolution of the generated image. Options: '1K' (default), '2K', '4K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K; check current pricing."
         ),
     ] = None,
     count: Annotated[
@@ -98,19 +98,19 @@ async def nanobanana_edit_image(
     model: Annotated[
         NanoBananaModel,
         Field(
-            description="Model to use for editing. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' supports 1K/2K/4K generation and editing. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 does not."
+            description="Model to use for editing. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' and 'nano-banana-3' support 1K/2K/4K generation and editing. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not."
         ),
     ] = "nano-banana",
     aspect_ratio: Annotated[
         AspectRatio | None,
         Field(
-            description="Aspect ratio of the edited image. Options: '1:1', '3:2', '2:3', '16:9', '9:16', '4:3', '3:4'. If omitted, the model infers it from the input images."
+            description="Aspect ratio of the edited image. Options: 'auto', '1:1', '3:2', '2:3', '16:9', '9:16', '4:3', '3:4', '21:9', '5:4', '4:5', '1:4', '4:1', '1:8', '8:1'. Available ratios depend on the model; nano-banana-3 supports the long 1:4, 4:1, 1:8, and 8:1 formats. If omitted, use the closest supported ratio to the first reference image. 'auto' selects a preset from the prompt, falling back to the reference ratio."
         ),
     ] = None,
     resolution: Annotated[
         Resolution | None,
         Field(
-            description="Resolution of the edited image. Options: '1K', '2K', '4K'. Supported by nano-banana-2, nano-banana-2.1, and nano-banana-pro."
+            description="Resolution of the edited image. Options: '1K', '2K', '4K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K; check current pricing."
         ),
     ] = None,
     count: Annotated[
