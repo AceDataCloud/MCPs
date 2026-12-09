@@ -29,6 +29,17 @@ RESPONSES = {
             "data": [{"audio_url": "https://example.invalid/preview"}],
         },
     },
+    "preview-no-timestamp": {
+        "id": "preview-no-timestamp",
+        "response": {
+            "success": True,
+            "data": [{"id": "candidate", "audio_url": "preview.mp3"}],
+        },
+    },
+    "early-negative": {
+        "id": "early-negative",
+        "response": {"success": False, "error": {"message": "work still in progress"}},
+    },
     "failed": {
         "id": "failed",
         "finished_at": 1,
@@ -80,7 +91,7 @@ def matches_contract(task_id, data):
     ):
         return False
     guidance = data.get("mcp_task_polling", {})
-    pending = task_id == "preview"
+    pending = task_id in ("preview", "preview-no-timestamp", "early-negative")
     return (
         guidance.get("should_poll") is pending
         and guidance.get("terminal_state_reached") is (not pending)
@@ -92,7 +103,15 @@ def matches_contract(task_id, data):
 async def exercise(plugin, base_url):
     env = {
         k: os.environ[k]
-        for k in ("PATH", "HOME", "UV_DEFAULT_INDEX", "UV_PYTHON")
+        for k in (
+            "PATH",
+            "HOME",
+            "UV_DEFAULT_INDEX",
+            "UV_PYTHON",
+            "UV_FIND_LINKS",
+            "UV_OFFLINE",
+            "UV_CACHE_DIR",
+        )
         if k in os.environ
     }
     env.update(

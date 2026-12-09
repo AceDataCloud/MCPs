@@ -7,7 +7,7 @@
     {
       "name": "suno",
       "version": "2026.1209.0",
-      "description": "Generate music with Suno, look up existing audio tasks, and validate local PCM WAV playback fixtures for sample rate, channels, duration and truncation.",
+      "description": "Recover an existing Suno audio task and diagnose early preview delivery in client code. Check local playback fixtures or generate music when requested.",
       "author": {
         "name": "Ace Data Cloud",
         "url": "https://github.com/AceDataCloud",
