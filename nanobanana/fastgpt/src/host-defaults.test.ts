@@ -83,6 +83,25 @@ test.each([
   expect('aspect_ratio' in body).toBe(expected !== undefined);
 });
 
+test.each(['generate', 'editImage'])('host forwards Nano Banana 3 resolutions and long ratios for %s', async (toolId) => {
+  for (const resolution of ['1K', '2K', '4K']) {
+    for (const aspect_ratio of ['21:9', '5:4', '4:5', '1:4', '4:1', '1:8', '8:1', 'auto']) {
+      const fetch = mockAcceptedTask();
+      await plugin.getToolHandler(toolId)!.handler({
+        prompt: 'A ceramic vase', model: 'nano-banana-3', resolution, aspect_ratio, count: 2,
+        ...(toolId === 'editImage' ? { imageUrl: 'https://example.com/image.png' } : {})
+      } as never, context);
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(fetch.mock.calls[0][0]).toBe('https://api.acedata.cloud/nano-banana/images');
+      expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+        prompt: 'A ceramic vase', model: 'nano-banana-3', resolution, aspect_ratio, count: 2,
+        action: toolId === 'editImage' ? 'edit' : 'generate', async: true,
+        ...(toolId === 'editImage' ? { image_urls: ['https://example.com/image.png'] } : {})
+      });
+    }
+  }
+});
+
 const oneKOnly = ['nano-banana', 'nano-banana:official', 'nano-banana-2-lite', 'nano-banana-2-lite:official'];
 test.each(oneKOnly)('%s rejects upscaling parameters before HTTP', async (model) => {
   const fetch = mockAcceptedTask();

@@ -51,9 +51,15 @@ A batch stays pending when the API omits an original task. Conflicting or duplic
 
 In 0.2.7 and later, for **Edit Nano Banana image**, leave **Aspect Ratio** blank to use the reference image's ratio. Choose `auto` to let the service derive a preset from the instruction, or select an explicit ratio. Nano Banana and Nano Banana 2 Lite accept only `1K`, including their `:official` variants.
 
+## Choose Nano Banana 3
+
+Set **Model** to `nano-banana-3` on Generate or Edit; there is no `nano-banana-3:official` variant. Keep the first workflow's prompt and count, then choose **Resolution** `1K`, `2K`, or `4K`. Square `1:1` outputs are 1024, 2048, or 4096 pixels per side. Nano Banana 3 also supports long ratios `1:4`, `4:1`, `1:8`, and `8:1`; available ratios depend on the model. Edits still require an authorized **Reference image URL** and an edit instruction.
+
+At current pricing, Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K; partial results bill only successful images. Check [current pricing](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen) before submitting. Retrieve the same task to completion and inspect the final image, rather than rerunning Generate or Edit to check progress. Existing defaults remain `nano-banana-2-lite` and `1K`.
+
 ## Test from the command line
 
-[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/fastgpt/examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/fastgpt/examples/generate.json) selects Nano Banana 3 at 2K and contains no credentials. This is a separate billable example, not a connection check. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
 
 ~~~sh
 pnpm install --frozen-lockfile

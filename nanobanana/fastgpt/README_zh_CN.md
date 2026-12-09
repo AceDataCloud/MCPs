@@ -52,9 +52,15 @@ status=succeeded 且 success=true 后打开 mediaUrls。用 taskId 在 Ace Data 
 
 批查漏回某个原任务时仍为 pending。任务 ID 冲突或重复会报错。已完成却没有图像的任务显示 `missing_image`，同批其他图像仍可在 `items` 查看。
 
+## 使用 Nano Banana 3
+
+在生成或编辑工具中将 **Model** 设为 `nano-banana-3`，不要添加 `:official`。保留首次工作流的提示词与数量，按需选择 **Resolution** `1K`、`2K` 或 `4K`；`1:1` 方图分别为 1024、2048、4096 像素边长。Nano Banana 3 还支持 `1:4`、`4:1`、`1:8`、`8:1` 等长画幅；可用比例取决于模型。编辑仍需填写经授权的参考图 URL 与修改指令。
+
+当前 Nano Banana 3 的 1K/2K 为每张成功图片 0.28 Credits，4K 为 0.44 Credits；部分成功时仅按成功张数计费。提交前核对[当前价格](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)。只查询同一任务到完成并查看成品，不要重跑生成或编辑来检查进度。默认值仍为 `nano-banana-2-lite` 和 `1K`。
+
 ## 本地调试
 
-[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/fastgpt/examples/generate.json) 不含密钥。把真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/fastgpt/examples/generate.json) 使用 Nano Banana 3 的 2K 分辨率，不含密钥。这是单独计费的生成示例，不是连接检查。把真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
 
 ~~~sh
 pnpm install --frozen-lockfile

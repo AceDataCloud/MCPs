@@ -33,6 +33,43 @@ The hosted endpoint is `https://nanobanana.mcp.acedata.cloud/mcp`. Choose one ro
 
 For **401**, check which auth route the client used and whether the token or OAuth session is valid. A **403** may mean an account permission or content moderation failure; read the returned error. Insufficient balance and downstream service failures need their own diagnosis. A listed tool or submitted task does not prove a successful result.
 
+## Quickstart: generate and open an image
+
+1. Sign in to [Applications](https://platform.acedata.cloud/console/applications?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and find **General Application**. Check Nano Banana access and [current pricing](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+2. Copy its existing **API Key** using **①**, or open **② Manage Keys** to copy an existing key. Store the raw key locally as `ACEDATACLOUD_API_TOKEN`; never put it in a prompt or commit. See the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+
+![Copy the General Application key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+The following direct API request and matching response are the recorded `nano-banana-pro` generation example from the [Images API guide](https://platform.acedata.cloud/documents/nano-banana-images?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen). It is synchronous; the MCP tools instead submit asynchronously. For Nano Banana 3 inputs, see the [parameter recipes](#nano-banana-3-parameter-recipes) below.
+
+```bash
+curl -X POST 'https://api.acedata.cloud/nano-banana/images' \
+  -H "authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  -H 'accept: application/json' \
+  -H 'content-type: application/json' \
+  -d '{
+    "action": "generate",
+    "model": "nano-banana-pro",
+    "prompt": "A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation.",
+    "count": 1
+  }'
+```
+```json
+{
+  "success": true,
+  "task_id": "70e6931b-6e34-43db-9e36-8765e2809d04",
+  "trace_id": "60df8d38-f265-4986-aec7-75c9220bced2",
+  "data": [
+    {
+      "prompt": "A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation.",
+      "image_url": "https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png"
+    }
+  ]
+}
+```
+
+Open `data[0].image_url` to view or download the image. Your request returns its own IDs and image URL; keep `task_id` and `trace_id` for troubleshooting. Review the returned image before using it. Creating a separate integration key is optional and belongs [after setup](#hosted-api-token), not in this Quickstart.
+
 ## Verify the connection before generating
 
 After installation, discover the server's tools and call `nanobanana_list_models` with no arguments. This reference tool returns locally defined model or action information without calling a generation API. It does **not** validate your application key, account balance, service access, or current price. Your client's Chat model can still create separate charges.
@@ -83,11 +120,44 @@ For missing tools, reconnect and refresh the tool list. For 401/403, check the e
 | `nano-banana-2-lite` | 1K |
 | `nano-banana-2` | 1K, 2K, 4K |
 | `nano-banana-2.1` | 1K, 2K, 4K |
+| `nano-banana-3` | 1K, 2K, 4K |
 | `nano-banana-pro` | 1K, 2K, 4K |
 
-All five models support generation and editing. The existing `nano-banana`, `nano-banana-2-lite`, `nano-banana-2`, and `nano-banana-pro` models also have `:official` variants. **Nano Banana 2.1 has no `:official` variant**; use exactly `nano-banana-2.1`. Omitting `model` still selects `nano-banana`.
+All six models support generation and editing. The existing `nano-banana`, `nano-banana-2-lite`, `nano-banana-2`, and `nano-banana-pro` models also have `:official` variants. **Nano Banana 2.1 and 3 have no `:official` variant**; use exactly `nano-banana-2.1` or `nano-banana-3`. Omitting `model` still selects `nano-banana`.
+
+Nano Banana 3 supports long aspect ratios `1:4`, `4:1`, `1:8`, and `8:1` as well as standard formats. Available ratios depend on the model. Use `auto` to select a preset from the prompt; omitting the edit ratio follows the first reference image's closest supported ratio. For square `1:1` output, 1K/2K/4K correspond to 1024/2048/4096 pixels per side.
+
+Nano Banana 2 and 3 both cost 0.28 Credits per successful image at 1K/2K. At 4K, Nano Banana 2 costs 0.33 Credits and Nano Banana 3 costs 0.44 Credits per successful image. `count` accepts 1–4; partial results bill only successfully returned images. Confirm [current pricing](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) before submitting.
 
 ## Usage Examples
+
+### Nano Banana 3 Parameter Recipes
+
+These are MCP tool arguments, not raw API request bodies. The tools set `action` and asynchronous submission automatically. For a wide Nano Banana 3 banner, pass these arguments to `nanobanana_generate_image`:
+
+```json
+{
+  "prompt": "A blue ceramic vase on a cream background, soft side lighting, wide banner, no text",
+  "model": "nano-banana-3",
+  "aspect_ratio": "4:1",
+  "resolution": "2K",
+  "count": 1
+}
+```
+
+For `nanobanana_edit_image`, replace the reference URL with your own accessible image:
+
+```json
+{
+  "prompt": "Change the vase to green while preserving the background and lighting",
+  "image_urls": ["https://example.com/vase.png"],
+  "model": "nano-banana-3",
+  "resolution": "4K",
+  "count": 1
+}
+```
+
+Keep the returned `task_id` and call `nanobanana_get_task` with that same ID until terminal success or failure. Open the final image URL and inspect its dimensions and edits. No Nano Banana 3 response capture is included here; these input recipes are not evidence of a completed generation.
 
 ### Nano Banana 2.1 Generation and Editing
 

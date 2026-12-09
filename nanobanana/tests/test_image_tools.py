@@ -30,16 +30,62 @@ async def test_generate_image_forwards_count_and_callback(monkeypatch, mock_imag
     assert json.loads(response)["task_id"] == "test-task-123"
 
 
-def test_image_tools_expose_nano_banana_2_1_without_official_variant():
+@pytest.mark.asyncio
+@pytest.mark.parametrize("aspect_ratio", ["auto", "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"])
+@pytest.mark.parametrize("tool_name", ["nanobanana_generate_image", "nanobanana_edit_image"])
+async def test_dispatch_forwards_nano_banana_3_aspect_ratios(monkeypatch, aspect_ratio, tool_name):
+    captured_payload: dict[str, object] = {}
+
+    async def mock_request(endpoint, payload):
+        assert endpoint == "/nano-banana/images"
+        captured_payload.update(payload)
+        return {"task_id": "test-task-123"}
+
+    monkeypatch.setattr(image_tools.client, "request", mock_request)
+    arguments = {
+        "prompt": "A ceramic vase",
+        "model": "nano-banana-3",
+        "aspect_ratio": aspect_ratio,
+        "resolution": "2K",
+        "count": 1,
+        "callback_url": "https://example.com/callback",
+    }
+    if tool_name == "nanobanana_edit_image":
+        arguments["image_urls"] = ["https://example.com/vase.png"]
+    await mcp.call_tool(tool_name, arguments)
+
+    assert captured_payload == {
+        **arguments,
+        "action": "edit" if tool_name == "nanobanana_edit_image" else "generate",
+    }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("tool_name", ["nanobanana_generate_image", "nanobanana_edit_image"])
+async def test_dispatch_rejects_unknown_aspect_ratio(monkeypatch, tool_name):
+    async def unexpected_request(*_args, **_kwargs):
+        pytest.fail("An unsupported ratio must not reach the API")
+
+    monkeypatch.setattr(image_tools.client, "request", unexpected_request)
+    arguments = {"prompt": "test", "model": "nano-banana-3", "aspect_ratio": "100:1"}
+    if tool_name == "nanobanana_edit_image":
+        arguments["image_urls"] = ["https://example.com/image.png"]
+    with pytest.raises(ToolError):
+        await mcp.call_tool(tool_name, arguments)
+
+
+@pytest.mark.parametrize("model_name", ["nano-banana-2.1", "nano-banana-3"])
+def test_image_tools_expose_public_models_without_official_variant(model_name):
     tools = {tool.name: tool for tool in mcp._tool_manager.list_tools()}
     for name in ("nanobanana_generate_image", "nanobanana_edit_image"):
         model = tools[name].parameters["properties"]["model"]
-        assert "nano-banana-2.1" in model["enum"]
-        assert "nano-banana-2.1:official" not in model["enum"]
+        assert model_name in model["enum"]
+        assert f"{model_name}:official" not in model["enum"]
         assert model["default"] == "nano-banana"
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("model_name", ["nano-banana-2.1", "nano-banana-3"])
 @pytest.mark.parametrize("resolution", ["1K", "2K", "4K"])
 @pytest.mark.parametrize(
     ("tool_name", "action", "extra_arguments"),
@@ -52,8 +98,8 @@ def test_image_tools_expose_nano_banana_2_1_without_official_variant():
         ),
     ],
 )
-async def test_dispatch_forwards_nano_banana_2_1(
-    monkeypatch, resolution, tool_name, action, extra_arguments
+async def test_dispatch_forwards_public_models(
+    monkeypatch, model_name, resolution, tool_name, action, extra_arguments
 ):
     captured_payload: dict[str, object] = {}
 
@@ -67,7 +113,7 @@ async def test_dispatch_forwards_nano_banana_2_1(
         tool_name,
         {
             "prompt": "test",
-            "model": "nano-banana-2.1",
+            "model": model_name,
             "resolution": resolution,
             "count": 2,
             **extra_arguments,
@@ -76,7 +122,7 @@ async def test_dispatch_forwards_nano_banana_2_1(
 
     assert result
     assert captured_payload["action"] == action
-    assert captured_payload["model"] == "nano-banana-2.1"
+    assert captured_payload["model"] == model_name
     assert captured_payload["resolution"] == resolution
     assert captured_payload["count"] == 2
     assert captured_payload["async"] is True
@@ -86,13 +132,14 @@ async def test_dispatch_forwards_nano_banana_2_1(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("model_name", ["nano-banana-2.1", "nano-banana-3"])
 @pytest.mark.parametrize("tool_name", ["nanobanana_generate_image", "nanobanana_edit_image"])
-async def test_dispatch_rejects_nano_banana_2_1_official(monkeypatch, tool_name):
+async def test_dispatch_rejects_unsupported_official_models(monkeypatch, model_name, tool_name):
     async def unexpected_request(*_args, **_kwargs):
         pytest.fail("An unsupported model must not reach the API")
 
     monkeypatch.setattr(image_tools.client, "request", unexpected_request)
-    arguments = {"prompt": "test", "model": "nano-banana-2.1:official"}
+    arguments = {"prompt": "test", "model": f"{model_name}:official"}
     if tool_name == "nanobanana_edit_image":
         arguments["image_urls"] = ["https://example.com/image.png"]
     with pytest.raises(ToolError):
