@@ -13,6 +13,17 @@ python3 scripts/check_wav.py examples/player-cue.wav --sample-rate 8000 --channe
 
 The [bundled cue](examples/player-cue.wav) is a locally synthesized 100 ms mono tone for testing. Run the same command with `--channels 2` to reproduce a failing stereo expectation. In the user's repository, use the actual fixture and the player's requirements. Keep failed assertions visible and report the checked path and measurements. For a compressed file, decode to PCM WAV before checking; for example, use `ffmpeg -i input.mp3 -c:a pcm_s16le output.wav`. Leave rate and channel arguments unset when inspecting the original.
 
-When the user supplies an existing Suno task, call `suno_get_task` with the same task ID. Use a completed audio result from that task, download it only to the user's chosen destination, and then run the local check. Pending, partial or failed tasks cannot certify a playable fixture. A signed delivery URL is transient and should stay out of version control.
+## Recover an existing audio task
+
+Use the original ID with `suno_get_task`. When debugging a consuming app, inspect where it persists that ID, how it distinguishes previews from finished audio, and what happens after an interrupted request. Reproduce the observed state before editing its polling or download logic.
+
+| Lookup evidence | Action in the consuming app |
+| --- | --- |
+| `error: task_not_returned` | Surface the specific requested ID as unavailable to the current application. Let the user check the ID and application scope. Keep the existing ID for reconciliation. |
+| `finished_at: null` or polling guidance indicating that the task is pending | Continue polling the same task according to the guidance. A preview URL can already be present. |
+| A terminal failure or `response.success: false` on a finished task | Preserve the reported error. A retry of generation is a separate user decision. |
+| Successful terminal response with a final audio asset | Return the result from that task. If the user needs a playback fixture, save the selected asset locally, record its identity and check its actual format. |
+
+An empty lookup or a transport failure leaves the generation outcome unresolved. Never create a replacement task as a side effect of lookup. Add a regression at the consumer's submit/query boundary that exercises the observed case and counts new generation requests. A signed delivery URL is transient and should stay out of version control.
 
 When users explicitly request a new track, use `suno_list_models` to check options and choose `suno_generate_music` or `suno_generate_custom_music` as appropriate. These calls use the user's Ace credits. Retain the returned original task ID for status and retrieval. The local checker and example require only Python.

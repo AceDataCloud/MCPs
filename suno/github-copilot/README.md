@@ -15,6 +15,8 @@ Ask Copilot to “test the bundled player cue at 8 kHz, mono, at most 120 ms, an
 
 ## Validate an existing Suno result
 
+For an intermittent download bug, ask “Check this task ID. Is the URL a pending preview, a failed job or a final audio result? Show where my polling code should handle it.” If the service returns no record, the plugin now reports the specific missing ID. A pending task stays pending even when it already contains a preview URL. [Recovery cases](skills/suno-music/SKILL.md#recover-an-existing-audio-task)
+
 Give Copilot your existing task ID and your player's acceptance criteria. The plugin can look up the original audio, and the checker can validate a locally saved PCM WAV before it enters the repository. When asked to create a track, the generation tools spend Ace credits under your account.
 
 For the live tools, install [uv](https://docs.astral.sh/uv/) for `uvx` and supply your application API key as `ACEDATACLOUD_SUNO_API_TOKEN` in the shell that starts Copilot. Verify options with `suno_list_models`. [Application keys](https://platform.acedata.cloud/console/applications) · [Suno Audio API](https://platform.acedata.cloud/documents/suno-audios)

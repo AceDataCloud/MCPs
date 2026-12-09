@@ -11,6 +11,8 @@ copilot plugin install suno@acedatacloud
 
 安装后，让 Copilot 按 8 kHz、单声道、最长 120 毫秒验证插件自带的提示音，再改为双声道要求查看失败原因。该示例只需 Python 3.10+，可以离线执行。实际项目中可换成自己的播放器要求和本地 WAV。[可运行示例](skills/suno-music/SKILL.md)
 
+如果播放器偶尔把预览当成成品，可以问：“用这个任务 ID 查一下，结果是预览、失败还是可下载的最终音频？我的轮询代码应该怎么处理？”未查到记录时，工具会返回原 ID；尚未完成的任务应继续查同一 ID。[原任务恢复与边界](skills/suno-music/SKILL.md#recover-an-existing-audio-task)
+
 使用 Suno 工具时，安装 [uv](https://docs.astral.sh/uv/)，在启动 Copilot 的私有环境设置应用密钥 `ACEDATACLOUD_SUNO_API_TOKEN`。用 `suno_list_models` 查看选项，用原任务 ID 查回已有结果。用户要求生成新曲时才调用生成工具并按账号计费。[应用密钥](https://platform.acedata.cloud/console/applications)
 
 本插件由 Ace Data Cloud 维护。[隐私政策](https://platform.acedata.cloud/privacy) · [支持](mailto:support@acedata.cloud)
