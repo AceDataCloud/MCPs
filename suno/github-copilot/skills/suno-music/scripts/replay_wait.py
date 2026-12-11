@@ -113,6 +113,11 @@ def replay(command, task_id, records, timeout, *, status=None, failure=False):
             "NO_PROXY": "127.0.0.1,localhost",
             "no_proxy": "127.0.0.1,localhost",
         }
+        # Copilot can force ANSI output even on pipes. Exercise plain JSON and a
+        # full-width status table regardless of the parent terminal's settings.
+        env.pop("FORCE_COLOR", None)
+        env.pop("CLICOLOR_FORCE", None)
+        env.update(TERM="dumb", NO_COLOR="1", COLUMNS="160")
         args = [part.replace("{task_id}", task_id) for part in command]
         try:
             proc = subprocess.run(args, env=env, capture_output=True, timeout=timeout)

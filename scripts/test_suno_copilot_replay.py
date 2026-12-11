@@ -1,11 +1,13 @@
 """Check the recovery replay through its public command line."""
 
 import json
+import os
 import shlex
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = (
     Path(__file__).resolve().parents[1]
@@ -47,6 +49,20 @@ class SunoReplayTest(unittest.TestCase):
         self.assertEqual(set(reports), {"preview_then_success", "preview_then_failure"})
         for report in reports.values():
             self.assertEqual(report, {"lookups": 2, "errors": []})
+
+    def test_consumer_runs_in_plain_output_mode_even_in_a_colored_terminal(self):
+        consumer = (
+            "import os\n"
+            "assert 'FORCE_COLOR' not in os.environ and 'CLICOLOR_FORCE' not in os.environ\n"
+            "assert os.environ['TERM'] == 'dumb' and os.environ['NO_COLOR']\n"
+            "assert int(os.environ['COLUMNS']) >= 120\n" + CONSUMER
+        )
+        with patch.dict(
+            os.environ, {"FORCE_COLOR": "1", "CLICOLOR_FORCE": "1", "COLUMNS": "20"}
+        ):
+            code, reports = self.run_consumer("-c", consumer, "wait", "{task_id}")
+        self.assertEqual(code, 0)
+        self.assertTrue(all(not report["errors"] for report in reports.values()))
 
     def test_waiter_can_pass_while_status_display_is_wrong(self):
         for mode, expected_code in (("broken-display", 1), ("status", 0)):
