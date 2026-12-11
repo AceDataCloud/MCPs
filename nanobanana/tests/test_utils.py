@@ -53,3 +53,21 @@ class TestFormatTaskResult:
         result = format_task_result(error_response)
         data = json.loads(result)
         assert data["error"]["code"] == "not_found"
+
+
+def test_layer_metadata_survives_submission_and_completed_task_formatting():
+    layers = [
+        {"prompt": "base", "image_url": "https://example.com/base.png", "z_index": 0},
+        {"prompt": "subject", "image_url": "https://example.com/subject.png", "z_index": 1},
+        {"prompt": "text", "image_url": "https://example.com/text.png", "z_index": 2},
+    ]
+    response = {"task_id": "layer-task", "success": True, "data": layers}
+    submission = json.loads(format_image_result(response))
+    completed = json.loads(
+        format_task_result({"id": "layer-task", "finished_at": 2, "response": response})
+    )
+    assert submission["data"] == layers
+    assert completed["response"]["data"] == layers
+    assert completed["mcp_task_polling"]["is_complete"] is True
+    assert completed["mcp_task_polling"]["should_poll"] is False
+    assert response == {"task_id": "layer-task", "success": True, "data": layers}

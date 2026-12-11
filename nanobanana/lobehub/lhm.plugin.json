@@ -28,7 +28,7 @@
           },
           "model": {
             "default": "nano-banana",
-            "description": "Model to use for generation. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' and 'nano-banana-3' support 1K/2K/4K generation and editing. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality and supports resolution parameter. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not.",
+            "description": "Model to use for generation. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' supports 1K/2K/4K generation and editing; 'nano-banana-3' also supports 8K, transparent PNG backgrounds, and ordered raster layers. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality and supports resolution parameter. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not.",
             "enum": [
               "nano-banana",
               "nano-banana-2-lite",
@@ -73,7 +73,8 @@
                 "enum": [
                   "1K",
                   "2K",
-                  "4K"
+                  "4K",
+                  "8K"
                 ],
                 "type": "string"
               },
@@ -82,7 +83,7 @@
               }
             ],
             "default": null,
-            "description": "Resolution of the generated image. Options: '1K' (default), '2K', '4K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K; check current pricing.",
+            "description": "Resolution of the generated image. Options: '1K' (default), '2K', '4K', '8K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Only nano-banana-3 supports 8K. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K, 0.44 at 4K, and 0.71 at 8K; check current pricing.",
             "title": "Resolution"
           },
           "count": {
@@ -99,6 +100,27 @@
             "default": null,
             "description": "Number of images to generate. Default is 1.",
             "title": "Count"
+          },
+          "background": {
+            "anyOf": [
+              {
+                "enum": ["auto", "opaque", "transparent"],
+                "type": "string"
+              },
+              { "type": "null" }
+            ],
+            "default": null,
+            "description": "Nano Banana 3 only: 'auto' lets the model choose, 'opaque' uses an opaque background, and 'transparent' returns a PNG with an Alpha channel. Do not combine transparent with layers.",
+            "title": "Background"
+          },
+          "layers": {
+            "anyOf": [
+              { "type": "boolean" },
+              { "type": "null" }
+            ],
+            "default": null,
+            "description": "Nano Banana 3 only: return aligned raster layers with count=1 and background omitted, auto, or opaque. data contains an opaque base (z_index=0) followed by transparent PNG foregrounds; stack by ascending z_index. One successful layer set is billed once at the selected resolution. Defaults to false.",
+            "title": "Layers"
           },
           "callback_url": {
             "anyOf": [
@@ -159,7 +181,7 @@
           },
           "model": {
             "default": "nano-banana",
-            "description": "Model to use for editing. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' and 'nano-banana-3' support 1K/2K/4K generation and editing. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not.",
+            "description": "Model to use for editing. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' supports 1K/2K/4K generation and editing; 'nano-banana-3' also supports 8K, transparent PNG backgrounds, and ordered raster layers. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not.",
             "enum": [
               "nano-banana",
               "nano-banana-2-lite",
@@ -211,7 +233,8 @@
                 "enum": [
                   "1K",
                   "2K",
-                  "4K"
+                  "4K",
+                  "8K"
                 ],
                 "type": "string"
               },
@@ -220,7 +243,7 @@
               }
             ],
             "default": null,
-            "description": "Resolution of the edited image. Options: '1K', '2K', '4K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K; check current pricing.",
+            "description": "Resolution of the edited image. Options: '1K' (default), '2K', '4K', '8K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Only nano-banana-3 supports 8K. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K, 0.44 at 4K, and 0.71 at 8K; check current pricing.",
             "title": "Resolution"
           },
           "count": {
@@ -237,6 +260,27 @@
             "default": null,
             "description": "Number of edited images to generate. Default is 1.",
             "title": "Count"
+          },
+          "background": {
+            "anyOf": [
+              {
+                "enum": ["auto", "opaque", "transparent"],
+                "type": "string"
+              },
+              { "type": "null" }
+            ],
+            "default": null,
+            "description": "Nano Banana 3 only: 'auto' lets the model choose, 'opaque' uses an opaque background, and 'transparent' returns a PNG with an Alpha channel. Do not combine transparent with layers.",
+            "title": "Background"
+          },
+          "layers": {
+            "anyOf": [
+              { "type": "boolean" },
+              { "type": "null" }
+            ],
+            "default": null,
+            "description": "Nano Banana 3 only: return aligned raster layers with count=1 and background omitted, auto, or opaque. data contains an opaque base (z_index=0) followed by transparent PNG foregrounds; stack by ascending z_index. One successful layer set is billed once at the selected resolution. Defaults to false.",
+            "title": "Layers"
           },
           "callback_url": {
             "anyOf": [

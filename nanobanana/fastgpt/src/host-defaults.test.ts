@@ -84,7 +84,7 @@ test.each([
 });
 
 test.each(['generate', 'editImage'])('host forwards Nano Banana 3 resolutions and long ratios for %s', async (toolId) => {
-  for (const resolution of ['1K', '2K', '4K']) {
+  for (const resolution of ['1K', '2K', '4K', '8K']) {
     for (const aspect_ratio of ['21:9', '5:4', '4:5', '1:4', '4:1', '1:8', '8:1', 'auto']) {
       const fetch = mockAcceptedTask();
       await plugin.getToolHandler(toolId)!.handler({
@@ -100,6 +100,44 @@ test.each(['generate', 'editImage'])('host forwards Nano Banana 3 resolutions an
       });
     }
   }
+});
+
+test.each(['generate', 'editImage'])('host forwards Nano Banana 3 background and layer options for %s', async (toolId) => {
+  for (const options of [
+    { background: 'transparent' },
+    { background: 'auto', layers: false },
+    { background: 'opaque', layers: true },
+    { layers: true }
+  ]) {
+    const fetch = mockAcceptedTask();
+    await plugin.getToolHandler(toolId)!.handler({
+      prompt: 'A ceramic vase', model: 'nano-banana-3', resolution: '8K', ...options,
+      ...(toolId === 'editImage' ? { imageUrl: 'https://example.com/image.png' } : {})
+    } as never, context);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
+      model: 'nano-banana-3', resolution: '8K', count: 1, async: true, ...options
+    });
+  }
+});
+
+test.each(['generate', 'editImage'])('host rejects incompatible image options for %s before HTTP', async (toolId) => {
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  for (const options of [
+    { model: 'nano-banana-2.1', resolution: '8K' },
+    { model: 'nano-banana-pro', background: 'transparent' },
+    { model: 'nano-banana-2', layers: true },
+    { layers: true, count: 2 },
+    { layers: true, background: 'transparent' },
+    { background: 'invalid' }
+  ]) {
+    await expect(plugin.getToolHandler(toolId)!.handler({
+      prompt: 'A ceramic vase', model: 'nano-banana-3', ...options,
+      ...(toolId === 'editImage' ? { imageUrl: 'https://example.com/image.png' } : {})
+    } as never, context)).rejects.toThrow();
+  }
+  expect(fetch).not.toHaveBeenCalled();
 });
 
 const oneKOnly = ['nano-banana', 'nano-banana:official', 'nano-banana-2-lite', 'nano-banana-2-lite:official'];

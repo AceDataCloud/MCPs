@@ -12,7 +12,7 @@ Generate an image or edit a reference image and retrieve the finished output.
 ## Get an API key and connect
 
 1. Sign in to [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen), open **General Application**, and check access to the [Nano Banana service](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen).
-2. Use **①** in the screenshot to copy an application key, or open **② Manage Keys → Create** for a dedicated key. If you restrict **Allowed APIs**, enable `/nano-banana/images`, `/nano-banana/tasks` for this example.
+2. Use **①** in the screenshot to copy the General Application's existing key, or open **② Manage Keys** to copy an existing key. If you restrict **Allowed APIs**, enable `/nano-banana/images`, `/nano-banana/tasks` for this example.
 
 ![Copy an application key or open Manage Keys in the Ace console](assets/get-api-key-en.png)
 
@@ -53,13 +53,17 @@ In 0.2.7 and later, for **Edit Nano Banana image**, leave **Aspect Ratio** blank
 
 ## Choose Nano Banana 3
 
-Set **Model** to `nano-banana-3` on Generate or Edit; there is no `nano-banana-3:official` variant. Keep the first workflow's prompt and count, then choose **Resolution** `1K`, `2K`, or `4K`. Square `1:1` outputs are 1024, 2048, or 4096 pixels per side. Nano Banana 3 also supports long ratios `1:4`, `4:1`, `1:8`, and `8:1`; available ratios depend on the model. Edits still require an authorized **Reference image URL** and an edit instruction.
+Set **Model** to `nano-banana-3` on Generate or Edit; there is no `nano-banana-3:official` variant. Keep the first workflow's prompt and count, then choose **Resolution** `1K`, `2K`, `4K`, or `8K`. Square `1:1` outputs are 1024, 2048, 4096, or 8192 pixels per side; 8K is exclusive to Nano Banana 3. Nano Banana 3 also supports long ratios `1:4`, `4:1`, `1:8`, and `8:1`; available ratios depend on the model. Edits still require an authorized **Reference image URL** and an edit instruction.
 
-At current pricing, Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K; partial results bill only successful images. Check [current pricing](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen) before submitting. Retrieve the same task to completion and inspect the final image, rather than rerunning Generate or Edit to check progress. Existing defaults remain `nano-banana-2-lite` and `1K`.
+At current pricing, Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K, 0.44 at 4K, and 0.71 at 8K; partial results bill only successful images. On either image tool, **Background** `transparent` requests a PNG with Alpha. To split a reference image, use Edit with **Layers** `true`, **Count** `1`, and **Background** omitted, `auto`, or `opaque`, never `transparent`. One successful layer set is billed once at the selected resolution. After terminal success, `mediaUrls` retains the API's base-to-foreground order: an opaque base followed by aligned transparent PNGs. Open all files and check dimensions, alignment and Alpha channels. Check [current pricing](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen) before submitting. Retrieve the same task to completion and inspect the final image, rather than rerunning Generate or Edit to check progress. Existing defaults remain `nano-banana-2-lite` and `1K`.
+
+## Optional separate integration key
+
+After the first workflow, use **Manage Keys → Create** only if you need an independently revocable key. Review expiration, usage limits and Allowed APIs, then copy the key from the list. See the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen).
 
 ## Test from the command line
 
-[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/fastgpt/examples/generate.json) selects Nano Banana 3 at 2K and contains no credentials. This is a separate billable example, not a connection check. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/fastgpt/examples/generate.json) selects Nano Banana 3 at 8K and contains no credentials. This is a separate billable example, not a connection check. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
 
 ~~~sh
 pnpm install --frozen-lockfile

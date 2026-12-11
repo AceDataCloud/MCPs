@@ -33,6 +33,12 @@ const generateInput = z.object({
   resolution: z.string().trim().min(1).max(256).default('1K').meta({ title: 'Resolution' } satisfies InputSchemaMetaType),
   aspect_ratio: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Aspect Ratio' } satisfies InputSchemaMetaType),
   count: z.number().int().min(1).max(4).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
+  background: z.enum(['auto', 'opaque', 'transparent']).optional().meta({
+    title: 'Background', description: 'Nano Banana 3 only. transparent returns a PNG with Alpha; do not combine with layers.'
+  } satisfies InputSchemaMetaType),
+  layers: z.boolean().optional().meta({
+    title: 'Layers', description: 'Nano Banana 3 only. Use count=1 and background omitted, auto, or opaque. Returns an opaque base followed by aligned transparent foregrounds; a layer set is billed once.'
+  } satisfies InputSchemaMetaType),
 });
 
 const generateHandler = createToolHandler({
@@ -52,6 +58,12 @@ const editInput = z.object({
     title: 'Aspect Ratio', description: 'Leave blank to follow the reference image. Use auto for a prompt-based ratio.'
   } satisfies InputSchemaMetaType),
   count: z.number().int().min(1).max(4).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
+  background: z.enum(['auto', 'opaque', 'transparent']).optional().meta({
+    title: 'Background', description: 'Nano Banana 3 only. transparent returns a PNG with Alpha; do not combine with layers.'
+  } satisfies InputSchemaMetaType),
+  layers: z.boolean().optional().meta({
+    title: 'Layers', description: 'Nano Banana 3 only. Use count=1 and background omitted, auto, or opaque. Returns an opaque base followed by aligned transparent foregrounds; a layer set is billed once.'
+  } satisfies InputSchemaMetaType),
 });
 
 const editHandler = createToolHandler({

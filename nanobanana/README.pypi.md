@@ -120,14 +120,14 @@ For missing tools, reconnect and refresh the tool list. For 401/403, check the e
 | `nano-banana-2-lite` | 1K |
 | `nano-banana-2` | 1K, 2K, 4K |
 | `nano-banana-2.1` | 1K, 2K, 4K |
-| `nano-banana-3` | 1K, 2K, 4K |
+| `nano-banana-3` | 1K, 2K, 4K, 8K |
 | `nano-banana-pro` | 1K, 2K, 4K |
 
 All six models support generation and editing. The existing `nano-banana`, `nano-banana-2-lite`, `nano-banana-2`, and `nano-banana-pro` models also have `:official` variants. **Nano Banana 2.1 and 3 have no `:official` variant**; use exactly `nano-banana-2.1` or `nano-banana-3`. Omitting `model` still selects `nano-banana`.
 
-Nano Banana 3 supports long aspect ratios `1:4`, `4:1`, `1:8`, and `8:1` as well as standard formats. Available ratios depend on the model. Use `auto` to select a preset from the prompt; omitting the edit ratio follows the first reference image's closest supported ratio. For square `1:1` output, 1K/2K/4K correspond to 1024/2048/4096 pixels per side.
+Nano Banana 3 supports long aspect ratios `1:4`, `4:1`, `1:8`, and `8:1` as well as standard formats. Available ratios depend on the model. Use `auto` to select a preset from the prompt; omitting the edit ratio follows the first reference image's closest supported ratio. For Nano Banana 3 square `1:1` output, 1K/2K/4K/8K correspond to 1024/2048/4096/8192 pixels per side; only Nano Banana 3 supports 8K.
 
-Nano Banana 2 and 3 both cost 0.28 Credits per successful image at 1K/2K. At 4K, Nano Banana 2 costs 0.33 Credits and Nano Banana 3 costs 0.44 Credits per successful image. `count` accepts 1–4; partial results bill only successfully returned images. Confirm [current pricing](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) before submitting.
+Nano Banana 2 and 3 both cost 0.28 Credits per successful image at 1K/2K. At 4K, Nano Banana 2 costs 0.33 Credits and Nano Banana 3 costs 0.44 Credits per successful image. Only Nano Banana 3 supports 8K, at 0.71 Credits per successful image. `count` accepts 1–4; partial results bill only successfully returned images. Layer splitting requires `count=1` and bills one successful layer set once at the selected resolution, not once per returned layer. Confirm [current pricing](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) before submitting.
 
 ## Usage Examples
 
@@ -145,6 +145,8 @@ These are MCP tool arguments, not raw API request bodies. The tools set `action`
 }
 ```
 
+For 8K output, change `resolution` to `8K` while keeping `model="nano-banana-3"`. For a transparent PNG, pass `background="transparent"` to either image tool. `auto` lets the model choose the background; `opaque` requests an opaque background. These background options and layer splitting are exclusive to Nano Banana 3.
+
 For `nanobanana_edit_image`, replace the reference URL with your own accessible image:
 
 ```json
@@ -157,7 +159,9 @@ For `nanobanana_edit_image`, replace the reference URL with your own accessible 
 }
 ```
 
-Keep the returned `task_id` and call `nanobanana_get_task` with that same ID until terminal success or failure. Open the final image URL and inspect its dimensions and edits. No Nano Banana 3 response capture is included here; these input recipes are not evidence of a completed generation.
+To split a reference image into aligned raster layers, use `nanobanana_edit_image` with `model="nano-banana-3"`, your authorized reference in `image_urls`, and a `prompt` describing which background, subject or text layers to separate. Set `layers=true`, `count=1`, and your chosen `resolution`. Omit `background` or choose `auto`/`opaque`; do not combine `layers=true` with `transparent`. The result's `data[]` contains an opaque base (`z_index=0`) followed by transparent PNG foregrounds on the same canvas. Stack `image_url` assets by ascending `z_index`; the base fills occluded regions.
+
+Keep the returned `task_id` and call `nanobanana_get_task` with that same ID until terminal success or failure. Inspect the completed task's `response.data[]` URLs, dimensions, Alpha channel (for transparent assets) and layer alignment before using them. No Nano Banana 3 response capture is included here; these input recipes are not evidence of a completed generation.
 
 ### Nano Banana 2.1 Generation and Editing
 

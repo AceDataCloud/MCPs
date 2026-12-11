@@ -12,7 +12,7 @@
 ## 获取密钥并连接
 
 1. 登录 [Ace Data Cloud 应用管理](https://platform.acedata.cloud/console/applications?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)，打开 **General Application（通用应用）**。确认已开通 [Nano Banana 服务](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)。
-2. 点击图中 **①** 复制应用密钥，或在 **② Manage Keys → Create** 创建专用密钥。若启用 **Allowed APIs**，本例需要 `/nano-banana/images`, `/nano-banana/tasks`。
+2. 点击图中 **①** 复制通用应用的已有密钥，或在 **② Manage Keys** 复制已有密钥。若启用 **Allowed APIs**，本例需要 `/nano-banana/images`, `/nano-banana/tasks`。
 
 ![在 Ace 应用页复制已有密钥或打开密钥管理](assets/get-api-key-en.png)
 
@@ -54,13 +54,17 @@ status=succeeded 且 success=true 后打开 mediaUrls。用 taskId 在 Ace Data 
 
 ## 使用 Nano Banana 3
 
-在生成或编辑工具中将 **Model** 设为 `nano-banana-3`，不要添加 `:official`。保留首次工作流的提示词与数量，按需选择 **Resolution** `1K`、`2K` 或 `4K`；`1:1` 方图分别为 1024、2048、4096 像素边长。Nano Banana 3 还支持 `1:4`、`4:1`、`1:8`、`8:1` 等长画幅；可用比例取决于模型。编辑仍需填写经授权的参考图 URL 与修改指令。
+在生成或编辑工具中将 **Model** 设为 `nano-banana-3`，不要添加 `:official`。保留首次工作流的提示词与数量，按需选择 **Resolution** `1K`、`2K`、`4K` 或 `8K`；`1:1` 方图分别为 1024、2048、4096、8192 像素边长。8K 仅限 Nano Banana 3。Nano Banana 3 还支持 `1:4`、`4:1`、`1:8`、`8:1` 等长画幅；可用比例取决于模型。编辑仍需填写经授权的参考图 URL 与修改指令。
 
-当前 Nano Banana 3 的 1K/2K 为每张成功图片 0.28 Credits，4K 为 0.44 Credits；部分成功时仅按成功张数计费。提交前核对[当前价格](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)。只查询同一任务到完成并查看成品，不要重跑生成或编辑来检查进度。默认值仍为 `nano-banana-2-lite` 和 `1K`。
+当前 Nano Banana 3 的 1K/2K 为每张成功图片 0.28 Credits，4K 为 0.44 Credits，8K 为 0.71 Credits；部分成功时仅按成功张数计费。生成或编辑工具的 **Background** 设为 `transparent` 可返回带 Alpha 通道的 PNG。拆分参考图时使用编辑工具，设置 **Layers** `true`、**Count** `1`，**Background** 留空或选 `auto`、`opaque`，不可搭配 `transparent`。一组成功图层按所选分辨率结算一次。任务成功完成后，`mediaUrls` 保留接口的底图到前景顺序：不透明底图之后是同画布的透明前景 PNG。打开各文件检查尺寸、图层对齐和 Alpha 通道。提交前核对[当前价格](https://platform.acedata.cloud/services/44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)。只查询同一任务到完成并查看成品，不要重跑生成或编辑来检查进度。默认值仍为 `nano-banana-2-lite` 和 `1K`。
+
+## 可选：独立集成密钥
+
+首次工作流完成后，如需独立撤销的密钥，再使用 **Manage Keys → Create**。核对过期时间、用量限制和 Allowed APIs，然后从列表复制密钥。参阅[详细密钥指南](https://platform.acedata.cloud/documents/platform-credential-create?utm_source=fastgpt&utm_medium=referral&utm_campaign=evergreen)。
 
 ## 本地调试
 
-[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/fastgpt/examples/generate.json) 使用 Nano Banana 3 的 2K 分辨率，不含密钥。这是单独计费的生成示例，不是连接检查。把真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/nanobanana/fastgpt/examples/generate.json) 使用 Nano Banana 3 的 8K 分辨率，不含密钥。这是单独计费的生成示例，不是连接检查。把真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
 
 ~~~sh
 pnpm install --frozen-lockfile
