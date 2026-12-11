@@ -19,6 +19,8 @@ python /path/to/skill/scripts/replay_wait.py \
 
 The two wait cases check the returned JSON, exit code, original ID and error message. The two status cases check what the user sees for a pending preview and a failed render. If both wait cases pass but a status case fails, inspect the human-readable formatter. If the waiter returns after one lookup, inspect its early return. Patch the failing paths, add a test through a user-facing command and rerun the same replay and the project tests. Include the failing and passing case names in the result. If the command could not run, report that failure.
 
+Check the consumer's existing compatibility fixtures before changing its shared status predicate. For example, the historical Python CLI displays `completed` for a timestamped record with `response.data` and no `response.success`. Preserve that display when the project's tests require it. Keep the final track selection checks separate.
+
 For a different JSON waiter, pass its actual command after `--`. Use `--status-command` for a single-lookup command with English status labels. For a UI or a different display format, assert the visible status in the project's own tests. [Replay contract](references/consumer-regression.md)
 
 ## Diagnose the original request
