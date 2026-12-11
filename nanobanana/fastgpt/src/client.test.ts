@@ -26,6 +26,20 @@ test('retrieves the same task and its terminal media URL without generating', as
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ action: 'retrieve', id: 'task-1' });
 });
 
+test('completed layers retain base-to-foreground media order and the reported layer-set cost', () => {
+  const result = normalizeTask({
+    id: 'layer-task', finished_at: 123,
+    response: { success: true, cost: { amount: 0.71 }, data: [
+      { z_index: 0, image_url: 'https://example.com/base.png' },
+      { z_index: 1, image_url: 'https://example.com/subject.png' },
+      { z_index: 2, image_url: 'https://example.com/text.png' }
+    ] }
+  }, { lookup: true });
+  expect(result).toMatchObject({ status: 'succeeded', costCredits: 0.71, mediaUrls: [
+    'https://example.com/base.png', 'https://example.com/subject.png', 'https://example.com/text.png'
+  ] });
+});
+
 test('unfinished task is pending even when a partial response exists', () => {
   expect(normalizeTask({ id: 'task-1', finished_at: null, response: { success: true } }).status).toBe('pending');
 });

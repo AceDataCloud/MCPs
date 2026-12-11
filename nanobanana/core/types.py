@@ -42,4 +42,6 @@ AspectRatio = Literal[
 ]
 
 # Resolution options
-Resolution = Literal["1K", "2K", "4K"]
+Resolution = Literal["1K", "2K", "4K", "8K"]
+
+Background = Literal["auto", "opaque", "transparent"]

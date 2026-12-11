@@ -7,7 +7,7 @@ from pydantic import Field
 from core.client import client
 from core.server import mcp
 from core.tool_annotations import EXTERNAL_WRITE
-from core.types import AspectRatio, NanoBananaModel, Resolution
+from core.types import AspectRatio, Background, NanoBananaModel, Resolution
 from core.utils import format_image_result
 
 
@@ -22,7 +22,7 @@ async def nanobanana_generate_image(
     model: Annotated[
         NanoBananaModel,
         Field(
-            description="Model to use for generation. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' and 'nano-banana-3' support 1K/2K/4K generation and editing. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality and supports resolution parameter. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not."
+            description="Model to use for generation. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' supports 1K/2K/4K generation and editing; 'nano-banana-3' also supports 8K, transparent PNG backgrounds, and ordered raster layers. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality and supports resolution parameter. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not."
         ),
     ] = "nano-banana",
     aspect_ratio: Annotated[
@@ -34,7 +34,7 @@ async def nanobanana_generate_image(
     resolution: Annotated[
         Resolution | None,
         Field(
-            description="Resolution of the generated image. Options: '1K' (default), '2K', '4K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K; check current pricing."
+            description="Resolution of the generated image. Options: '1K' (default), '2K', '4K', '8K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Only nano-banana-3 supports 8K. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K, 0.44 at 4K, and 0.71 at 8K; check current pricing."
         ),
     ] = None,
     count: Annotated[
@@ -44,6 +44,18 @@ async def nanobanana_generate_image(
     callback_url: Annotated[
         str | None,
         Field(description="Optional callback URL to receive the result asynchronously."),
+    ] = None,
+    background: Annotated[
+        Background | None,
+        Field(
+            description="Nano Banana 3 only: 'auto' lets the model choose, 'opaque' uses an opaque background, and 'transparent' returns a PNG with an Alpha channel. Do not combine transparent with layers."
+        ),
+    ] = None,
+    layers: Annotated[
+        bool | None,
+        Field(
+            description="Nano Banana 3 only: return aligned raster layers with count=1 and background omitted, auto, or opaque. data contains an opaque base (z_index=0) followed by transparent PNG foregrounds; stack by ascending z_index. One successful layer set is billed once at the selected resolution. Defaults to false."
+        ),
     ] = None,
 ) -> str:
     """Generate an AI image from a text prompt using Google's Nano Banana model.
@@ -63,6 +75,15 @@ async def nanobanana_generate_image(
     Returns:
         Task ID, trace ID, and generated image URL.
     """
+    if resolution == "8K" and model != "nano-banana-3":
+        raise ValueError("Only nano-banana-3 supports 8K resolution.")
+    if (background is not None or layers) and model != "nano-banana-3":
+        raise ValueError("Only nano-banana-3 supports background and layers options.")
+    if layers and count not in (None, 1):
+        raise ValueError("Layer splitting requires count=1.")
+    if layers and background == "transparent":
+        raise ValueError("Layer splitting requires background omitted, auto, or opaque.")
+
     payload: dict = {
         "action": "generate",
         "prompt": prompt,
@@ -76,6 +97,10 @@ async def nanobanana_generate_image(
         payload["count"] = count
     if callback_url:
         payload["callback_url"] = callback_url
+    if background is not None:
+        payload["background"] = background
+    if layers is not None:
+        payload["layers"] = layers
 
     result = await client.generate_image_async(**payload)
     return format_image_result(result)
@@ -98,7 +123,7 @@ async def nanobanana_edit_image(
     model: Annotated[
         NanoBananaModel,
         Field(
-            description="Model to use for editing. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' and 'nano-banana-3' support 1K/2K/4K generation and editing. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not."
+            description="Model to use for editing. 'nano-banana' (default, alias of gemini-2.5-flash-image) is faster. 'nano-banana-2-lite' is a lightweight variant. 'nano-banana-2' (alias of gemini-3.1-flash-image) offers pro-level quality at flash speed. 'nano-banana-2.1' supports 1K/2K/4K generation and editing; 'nano-banana-3' also supports 8K, transparent PNG backgrounds, and ordered raster layers. 'nano-banana-pro' (alias of gemini-3-pro-image) offers highest quality. The existing nano-banana, 2-lite, 2, and pro models have ':official' variants; 2.1 and 3 do not."
         ),
     ] = "nano-banana",
     aspect_ratio: Annotated[
@@ -110,7 +135,7 @@ async def nanobanana_edit_image(
     resolution: Annotated[
         Resolution | None,
         Field(
-            description="Resolution of the edited image. Options: '1K', '2K', '4K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K; check current pricing."
+            description="Resolution of the edited image. Options: '1K' (default), '2K', '4K', '8K'. Supported by nano-banana-2, nano-banana-2.1, nano-banana-3, and nano-banana-pro. Only nano-banana-3 supports 8K. Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K, 0.44 at 4K, and 0.71 at 8K; check current pricing."
         ),
     ] = None,
     count: Annotated[
@@ -120,6 +145,18 @@ async def nanobanana_edit_image(
     callback_url: Annotated[
         str | None,
         Field(description="Optional callback URL to receive the result asynchronously."),
+    ] = None,
+    background: Annotated[
+        Background | None,
+        Field(
+            description="Nano Banana 3 only: 'auto' lets the model choose, 'opaque' uses an opaque background, and 'transparent' returns a PNG with an Alpha channel. Do not combine transparent with layers."
+        ),
+    ] = None,
+    layers: Annotated[
+        bool | None,
+        Field(
+            description="Nano Banana 3 only: return aligned raster layers with count=1 and background omitted, auto, or opaque. data contains an opaque base (z_index=0) followed by transparent PNG foregrounds; stack by ascending z_index. One successful layer set is billed once at the selected resolution. Defaults to false."
+        ),
     ] = None,
 ) -> str:
     """Edit or combine images using AI based on a text prompt.
@@ -145,6 +182,15 @@ async def nanobanana_edit_image(
     Returns:
         Task ID, trace ID, and edited image URL.
     """
+    if resolution == "8K" and model != "nano-banana-3":
+        raise ValueError("Only nano-banana-3 supports 8K resolution.")
+    if (background is not None or layers) and model != "nano-banana-3":
+        raise ValueError("Only nano-banana-3 supports background and layers options.")
+    if layers and count not in (None, 1):
+        raise ValueError("Layer splitting requires count=1.")
+    if layers and background == "transparent":
+        raise ValueError("Layer splitting requires background omitted, auto, or opaque.")
+
     payload: dict = {
         "action": "edit",
         "prompt": prompt,
@@ -160,6 +206,10 @@ async def nanobanana_edit_image(
         payload["count"] = count
     if callback_url:
         payload["callback_url"] = callback_url
+    if background is not None:
+        payload["background"] = background
+    if layers is not None:
+        payload["layers"] = layers
 
     result = await client.edit_image_async(**payload)
     return format_image_result(result)

@@ -14,6 +14,8 @@ export type GenerateInput = {
   resolution: string;
   aspect_ratio: string;
   count: number;
+  background?: 'auto' | 'opaque' | 'transparent' | undefined;
+  layers?: boolean | undefined;
 };
 
 export type EditInput = Omit<GenerateInput, 'aspect_ratio'> & { imageUrl: string; aspect_ratio?: string | undefined };
@@ -140,6 +142,18 @@ async function submitImage(input: GenerateInput | EditInput, apiKey: string): Pr
   if (oneKOnly.has(input.model) && resolution !== '1K') {
     throw new Error('The selected Nano Banana model only supports 1K resolution.');
   }
+  if (resolution === '8K' && input.model !== 'nano-banana-3') {
+    throw new Error('Only nano-banana-3 supports 8K resolution.');
+  }
+  if ((input.background !== undefined || input.layers) && input.model !== 'nano-banana-3') {
+    throw new Error('Only nano-banana-3 supports background and layers options.');
+  }
+  if (input.layers && input.count !== 1) {
+    throw new Error('Layer splitting requires count=1.');
+  }
+  if (input.layers && input.background === 'transparent') {
+    throw new Error('Layer splitting requires background omitted, auto, or opaque.');
+  }
   const edit = 'imageUrl' in input;
   const aspectRatio = input.aspect_ratio?.trim();
   const body = await post(GENERATE_PATH, apiKey, {
@@ -148,6 +162,8 @@ async function submitImage(input: GenerateInput | EditInput, apiKey: string): Pr
     resolution,
     ...(aspectRatio ? { aspect_ratio: aspectRatio } : {}),
     count: input.count,
+    ...(input.background !== undefined ? { background: input.background } : {}),
+    ...(input.layers !== undefined ? { layers: input.layers } : {}),
     action: edit ? 'edit' : 'generate',
     ...(edit ? { image_urls: [input.imageUrl] } : {}),
     async: true,
