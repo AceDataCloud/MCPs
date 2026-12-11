@@ -13,17 +13,21 @@ copilot plugin install suno@acedatacloud
 
 ## Reproduce an early download in your project
 
-In a checkout that uses Suno, ask Copilot:
+In the consuming repository, enter this slash command in Copilot CLI:
 
-> Our build runs `suno wait ID --json` and sometimes ships the preview. Use the suno-music skill to reproduce this through our wait command, fix it, and show that a failed render still exits unsuccessfully with the original error.
-
-The [replay tool](skills/suno-music/scripts/replay_wait.py) runs your wait command twice against a local HTTP server. The first job exposes a preview before the final track. The second exposes a preview before a render failure. With Python 3.10+ and the Suno CLI on PATH, run this from the installed skill directory:
-
-```sh
-python3 scripts/replay_wait.py -- suno wait '{task_id}' --json --interval 0 --timeout 5
+```text
+/suno:suno-music Our wait command sometimes ships a preview. Reproduce the failure, fix the waiter and its human-readable status, and rerun the checks.
 ```
 
-A client with the historical bug stops after one lookup and the replay exits 1. A working client retrieves each original ID twice, preserves the terminal JSON and reports the failed render on stderr. Both cases then show `"errors": []` and the replay exits 0. No account or media generation is needed. A different CLI can use the same test if it accepts the base URL override and raw JSON contract. [Historical bug and adapter contract](skills/suno-music/references/consumer-regression.md)
+For a manual check, run this from your project environment with the Suno CLI on PATH. Set `SUNO_SKILL` to the installed directory containing the skill's SKILL.md.
+
+```sh
+python3 "$SUNO_SKILL/scripts/replay_wait.py" \
+  --status-command 'suno task {task_id}' \
+  -- suno wait '{task_id}' --json --interval 0 --timeout 5
+```
+
+The two wait cases replay a preview followed by a final track or a failed render. The two status cases call the display command separately. An early return, a lost error or a misleading status exits 1 with the failing case. All four passing exits 0. No account is needed. [Using a source checkout or your own CLI](skills/suno-music/SKILL.md#reproduce-early-completion)
 
 ## Recover an existing song
 

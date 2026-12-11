@@ -1,6 +1,7 @@
 """Check the recovery replay through its public command line."""
 
 import json
+import shlex
 import subprocess
 import sys
 import unittest
@@ -18,6 +19,10 @@ body = json.dumps({"action": "retrieve", "id": task_id}).encode()
 while True:
     with urllib.request.urlopen(url, data=body) as response:
         receipt = json.load(response)
+    if mode in ("status", "broken-display"):
+        label = "processing" if receipt.get("finished_at") is None else "failed"
+        print("completed" if mode == "broken-display" else label)
+        sys.exit(0)
     if mode == "early" or receipt.get("finished_at") is not None:
         break
 print(json.dumps(receipt))
@@ -42,6 +47,34 @@ class SunoReplayTest(unittest.TestCase):
         self.assertEqual(set(reports), {"preview_then_success", "preview_then_failure"})
         for report in reports.values():
             self.assertEqual(report, {"lookups": 2, "errors": []})
+
+    def test_waiter_can_pass_while_status_display_is_wrong(self):
+        for mode, expected_code in (("broken-display", 1), ("status", 0)):
+            with self.subTest(mode=mode):
+                status = shlex.join([sys.executable, "-c", CONSUMER, mode, "{task_id}"])
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        SCRIPT,
+                        "--status-command",
+                        status,
+                        "--",
+                        sys.executable,
+                        "-c",
+                        CONSUMER,
+                        "wait",
+                        "{task_id}",
+                    ],
+                    capture_output=True,
+                    timeout=10,
+                )
+                self.assertEqual(result.returncode, expected_code)
+                reports = json.loads(result.stdout)
+                for name in ("preview_then_success", "preview_then_failure"):
+                    self.assertEqual(reports[name], {"lookups": 2, "errors": []})
+                for name in ("status_pending", "status_failed"):
+                    self.assertEqual(reports[name]["lookups"], 1)
+                    self.assertEqual(bool(reports[name]["errors"]), bool(expected_code))
 
     def test_one_lookup_cannot_pass_either_sequence(self):
         code, reports = self.run_consumer("-c", CONSUMER, "early", "{task_id}")

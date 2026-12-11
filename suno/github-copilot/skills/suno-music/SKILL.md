@@ -5,17 +5,21 @@ description: Debug a Suno consumer that plays a preview as a final track, loses 
 
 # Recover a Suno audio task in the consuming project
 
-Start at the failing user action: a download, an export, or a `wait` command returning early. Find where the application stores the original generation task ID, issues `POST /suno/tasks`, chooses a candidate track and publishes its URL. A task ID identifies a job; the IDs of candidate songs identify its outputs.
+When asked to fix a waiter or player, start in the **consumer checkout**. Run the project command that actually exhibits the problem. A task ID identifies the original job, while track IDs identify its outputs.
 
-## Start with the failing command
+## Reproduce early completion
 
-In the consumer checkout, run the bundled [wait replay](scripts/replay_wait.py) by its installed path. Use the actual command wired into the project. In a source checkout of the Python Suno CLI, use the project interpreter and replace `suno` below with `python -m suno_cli`.
+For a checkout of the Python Suno CLI, use the project's Python interpreter with its dependencies installed. In the following command, replace `/path/to/skill` with the directory containing this SKILL.md. Keep the current working directory in the consumer project.
 
 ```sh
-python3 <skill-directory>/scripts/replay_wait.py -- suno wait '{task_id}' --json --interval 0 --timeout 5
+python /path/to/skill/scripts/replay_wait.py \
+  --status-command 'python -m suno_cli task {task_id}' \
+  -- python -m suno_cli wait '{task_id}' --json --interval 0 --timeout 5
 ```
 
-The replay assigns two fresh task IDs, supplies a loopback service URL and a dummy key, and checks stdout, stderr, exit status and the HTTP lookups. A failure saying the consumer returned the preview locates the bug at the waiter's early exit. Follow the same decision into its human-readable task display. Run the same command after the patch and run the project's own tests. For a browser app or callback worker, use the two [sequences](references/consumer-regression.md) at the project's own transport boundary.
+The two wait cases check the returned JSON, exit code, original ID and error message. The two status cases check what the user sees for a pending preview and a failed render. If both wait cases pass but a status case fails, inspect the human-readable formatter. If the waiter returns after one lookup, inspect its early return. Patch the failing paths, add a test through a user-facing command and rerun the same replay and the project tests. Include the failing and passing case names in the result. If the command could not run, report that failure.
+
+For a different JSON waiter, pass its actual command after `--`. Use `--status-command` for a single-lookup command with English status labels. For a UI or a different display format, assert the visible status in the project's own tests. [Replay contract](references/consumer-regression.md)
 
 ## Diagnose the original request
 

@@ -11,17 +11,21 @@ copilot plugin install suno@acedatacloud
 
 ## 在自己的项目里复现提前下载
 
-打开使用 Suno 的仓库，让 Copilot 做这件事：
+在使用 Suno 的仓库打开 Copilot CLI，直接输入：
 
-> 我们的构建脚本用 `suno wait ID --json` 获取音轨，有时会发布预览。用 suno-music 技能跑我们的命令，复现并修复。再证明渲染失败时，命令会返回失败退出码，并保留服务给出的错误。
-
-[本地回放工具](skills/suno-music/scripts/replay_wait.py) 会调用你的等待命令两次。第一份任务先返回预览，再返回成品；第二份先返回预览，再返回渲染失败。装好 Python 3.10+ 和 Suno CLI 后，在插件的技能目录运行：
-
-```sh
-python3 scripts/replay_wait.py -- suno wait '{task_id}' --json --interval 0 --timeout 5
+```text
+/suno:suno-music 我们的等待命令偶尔把预览当成品。请复现，修好等待命令和用户看到的状态，再跑一遍验收。
 ```
 
-旧版 CLI 在第一次查询就结束，回放工具会指出它交付了预览，并以 1 退出。修复后，每个任务都查询原 ID 两次，保留终态 JSON，并在标准错误输出中给出失败原因。两项均显示 `"errors": []`，回放工具以 0 退出。整个示例无须账号，可离线运行。自有 CLI 若支持覆盖服务地址并输出原始 JSON，也可以接入。[复现来源与命令约定](skills/suno-music/references/consumer-regression.md)
+也可以在项目环境里手动执行。先把 `SUNO_SKILL` 设成插件安装后存放 SKILL.md 的目录，确认当前环境可以运行 Suno CLI。
+
+```sh
+python3 "$SUNO_SKILL/scripts/replay_wait.py" \
+  --status-command 'suno task {task_id}' \
+  -- suno wait '{task_id}' --json --interval 0 --timeout 5
+```
+
+前两项检查预览之后成功或失败时，等待命令交付什么；后两项单独检查用户看到的状态。提前交付、丢失错误或错误显示“已完成”都会以 1 退出，并列出失败项。四项都通过才以 0 退出。全程无须账号。[从源码或自有 CLI 运行](skills/suno-music/SKILL.md#reproduce-early-completion)
 
 ## 找回已有歌曲
 

@@ -4,7 +4,7 @@ In the December 1 snapshot of Ace's Python CLI, `suno wait` treated a nonempty `
 
 ### Run a different consumer
 
-Pass an executable and its arguments after `--` to [the replay tool](../scripts/replay_wait.py). The consumer must read `ACEDATACLOUD_API_BASE_URL` for its service root. The script replaces `{task_id}` in its arguments with a fresh ID, sets a dummy API token and serves only lookups on loopback. Use a short polling interval. The wait command must write the full terminal receipt as JSON to stdout and exit successfully on a successful render. On render failure it must write the terminal JSON, include the service's error message on stderr, and exit unsuccessfully. Use your own project's assertions for other output formats.
+Pass an executable and its arguments after `--` to [the replay tool](../scripts/replay_wait.py). The consumer must read `ACEDATACLOUD_API_BASE_URL` for its service root. The script replaces `{task_id}` in its arguments with a fresh ID, sets a dummy API token and serves only lookups on loopback. Use a short polling interval. The wait command must write the full terminal receipt as JSON to stdout and exit successfully on a successful render. On render failure it must write the terminal JSON, include the service's error message on stderr, and exit unsuccessfully. To check the CLI table too, pass `--status-command 'suno task {task_id}'` before `--`. The two independent lookups expect a pending label and a failed label on stdout. The checker accepts English labels; for localized status displays, use assertions in your UI tests.
 
 ### Reproduce a callback or UI bug
 
