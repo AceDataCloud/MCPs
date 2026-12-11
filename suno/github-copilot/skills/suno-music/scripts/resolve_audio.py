@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import sys
 from urllib.parse import urlsplit
 
@@ -18,8 +19,14 @@ def resolve(receipt, task_id, track_id=None):
         return {**result, "status": "invalid_record"}
     if receipt.get("id") != task_id:
         return {**result, "status": "unmatched_task"}
-    if receipt.get("finished_at") is None:
+    finished = receipt.get("finished_at")
+    if finished is None:
         return {**result, "status": "pending"}
+    # The Tasks API publishes a numeric Unix timestamp. Booleans are JSON flags.
+    if type(finished) not in (int, float) or (
+        isinstance(finished, float) and not math.isfinite(finished)
+    ):
+        return {**result, "status": "invalid_record"}
     response = receipt.get("response")
     if not isinstance(response, dict):
         return {**result, "status": "incomplete_result"}

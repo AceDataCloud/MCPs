@@ -102,6 +102,20 @@ class SunoAudioReceiptTest(unittest.TestCase):
             "unmatched_task",
         )
 
+    def test_invalid_completion_timestamp_never_releases_audio(self):
+        track = {"id": "a", "audio_url": "https://example.invalid/preview"}
+        for timestamp in (False, True, "", "later", [], {}, float("inf")):
+            with self.subTest(timestamp=timestamp):
+                receipt = {
+                    "id": "original",
+                    "finished_at": timestamp,
+                    "response": {"success": True, "data": [track]},
+                }
+                self.assertEqual(
+                    self.resolve(receipt),
+                    (1, {"task_id": "original", "status": "invalid_record"}),
+                )
+
     def test_failed_or_absent_audio_cannot_return_a_delivery_url(self):
         error = {"code": "render_failed", "message": "original failure"}
         task = {

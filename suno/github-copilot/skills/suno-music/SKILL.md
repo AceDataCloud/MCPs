@@ -32,8 +32,9 @@ With a supplied task ID and an application key, call `suno_get_task` once first.
 | Raw single-task observation | Consumer action |
 | --- | --- |
 | A nonempty task record with absent or null `finished_at` | Keep waiting even if the body contains `response.success: true`, candidate audio or a playback URL. Treat any such URL as a possible preview. |
-| A completion timestamp and `response.success: false` | Stop and surface the original `response.error`, including nested code and message. A successful HTTP lookup can contain a failed job. |
-| A completion timestamp and `response.success: true` | Resolve the desired candidate from `response.data`. Hand audio to the player only when that candidate supplies its final audio URL. If the track is absent, report the incomplete result with its task ID. A cover image or a video URL cannot fulfill an audio download. |
+| A numeric completion timestamp and `response.success: false` | Stop and surface the original `response.error`, including nested code and message. A successful HTTP lookup can contain a failed job. |
+| A numeric completion timestamp and `response.success: true` | Resolve the desired candidate from `response.data`. Hand audio to the player only when that candidate supplies its final audio URL. If the track is absent, report the incomplete result with its task ID. A cover image or a video URL cannot fulfill an audio download. |
+| A malformed completion timestamp in a saved record | Report the invalid record and keep the original ID. The resolver withholds the URL. |
 | Null/empty lookup or `task_not_returned` | Keep the requested ID, explain it was unavailable to this application, and check its ID and credential scope. |
 | Transport failure, rate limit or expired poll budget | Retain the task and trace ID. Respect retry timing where supplied; let the caller resume lookup. A new generation is a separate user action. |
 
