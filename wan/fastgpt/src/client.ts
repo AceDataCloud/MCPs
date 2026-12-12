@@ -13,9 +13,9 @@ export type TaskResult = {
 
 export type GenerateInput = {
   prompt: string;
-  referenceTaskType?: string;
-  returnLastFrame?: boolean;
-  outputFormat?: string;
+  referenceTaskType?: string | undefined;
+  returnLastFrame?: boolean | undefined;
+  outputFormat?: string | undefined;
   model: string;
   duration: number;
   resolution: string;
