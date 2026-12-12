@@ -165,3 +165,19 @@ async def test_text_to_video_forwards_shot_type_through_mcp_schema():
         await mcp.call_tool("wan_generate_video", {"prompt": "Two scenes", "shot_type": "multi"})
     assert call.await_args.kwargs["action"] == "text2video"
     assert call.await_args.kwargs["shot_type"] == "multi"
+
+
+async def test_happywan_all_in_one_dispatch(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from tools import video_tools
+
+    generate = AsyncMock(return_value={"task_id": "test-task"})
+    monkeypatch.setattr(video_tools.client, "generate_video", generate)
+    await video_tools.wan_generate_video_all_in_one(
+        model="happywan", duration=45, prompt="boat", output_format="mov", return_last_frame=True
+    )
+    assert generate.await_args.kwargs["model"] == "happywan"
+    assert generate.await_args.kwargs["duration"] == 45
+    assert generate.await_args.kwargs["output_format"] == "mov"
+    assert generate.await_args.kwargs["return_last_frame"] is True
