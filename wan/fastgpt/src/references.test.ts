@@ -23,7 +23,7 @@ for (const model of MODELS) test(`preserves ${model} and its required references
   const values = model === 'wan2.6-r2v' ? { action: 'image2video', referenceVideoUrls: [video] } : model.includes('i2v') ? { action: 'image2video', imageUrl: image } : { action: 'text2video' };
   const body = await capture({ model, ...values });
   expect(body.model).toBe(model);
-  expect(body.action).toBe(values.action);
+  expect(body.action).toBe(model === 'happywan' ? undefined : values.action);
   if ('imageUrl' in values) expect(body.image_url).toBe(image);
   if ('referenceVideoUrls' in values) expect(body.reference_video_urls).toEqual([video]);
 });

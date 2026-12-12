@@ -13,7 +13,6 @@ async def wan_list_models() -> str:
     Returns:
         Table of all models with descriptions and constraints.
     """
-    # Last updated: 2026-04-05
     return """Available Wan Models:
 
 | Model            | Action       | Description                              | Use Case                     |
@@ -23,6 +22,7 @@ async def wan_list_models() -> str:
 | wan2.6-r2v       | image2video  | Reference video-to-video                 | Character/timbre extraction  |
 | wan2.6-i2v-flash | image2video  | Fast image-to-video                      | Quick image animation        |
 | wan3.0-video     | text2video   | Video generation with optional media     | Advanced video generation    |
+| happywan | all-in-one | Text, frames, references, editing and extension | Use wan_generate_video_all_in_one with model=happywan; 2–45s or -1 |
 
 Model Constraints:
 - wan2.6-t2v can ONLY be used with action=text2video (no image input)
@@ -44,7 +44,6 @@ async def wan_list_resolutions() -> str:
     Returns:
         Table of resolutions with descriptions.
     """
-    # Last updated: 2026-04-05
     return """Available Wan Resolutions:
 
 | Resolution | Description      | Use Case                        |
@@ -68,7 +67,6 @@ async def wan_list_actions() -> str:
     Returns:
         Categorized list of all actions and their corresponding tools.
     """
-    # Last updated: 2026-04-05
     return """Available Wan Actions and Tools:
 
 Video Generation:

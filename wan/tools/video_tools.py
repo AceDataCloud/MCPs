@@ -1,7 +1,7 @@
 """Video generation tools for Wan API."""
 
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field
 
@@ -302,7 +302,12 @@ async def wan_generate_video_all_in_one(
         ),
     ] = None,
     duration: Annotated[
-        int, Field(description="Output seconds: 2-30, or -1 for automatic duration.", ge=-1, le=30)
+        int,
+        Field(
+            description="Wan 3: 2–30 seconds. HappyWan: 2–45 seconds. Use -1 for automatic duration.",
+            ge=-1,
+            le=45,
+        ),
     ] = 5,
     resolution: Annotated[str, Field(description="480P, 720P, or 1080P.")] = "1080P",
     ratio: Annotated[
@@ -312,12 +317,23 @@ async def wan_generate_video_all_in_one(
     seed: Annotated[int | None, Field(ge=0, le=2147483647)] = None,
     watermark: bool = False,
     callback_url: str | None = None,
+    model: Literal["wan3.0-video", "happywan"] = "wan3.0-video",
+    reference_task_type: Literal["auto", "reference", "edit", "extend"] | None = None,
+    output_format: Literal["mp4", "mov"] | None = None,
+    return_last_frame: bool = False,
 ) -> str:
-    """Generate a Wan 3 video from text, frames, reference media, a file, or a public link."""
-    if duration == 0 or duration == 1:
-        raise ValueError("duration must be -1 or 2-30")
+    """Generate Wan 3 or HappyWan from text, frames or reference media. HappyWan can edit and extend videos."""
+    maximum = 45 if model == "happywan" else 30
+    if duration != -1 and not 2 <= duration <= maximum:
+        raise ValueError(f"duration must be -1 or 2-{maximum}")
+    if model == "happywan" and seed is not None:
+        raise ValueError("HappyWan does not support seed.")
+    if model != "happywan" and (
+        reference_task_type or output_format or return_last_frame or ratio == "21:9"
+    ):
+        raise ValueError("These options require model=happywan.")
     payload: dict = {
-        "model": "wan3.0-video",
+        "model": model,
         "prompt": prompt,
         "duration": duration,
         "resolution": resolution,
@@ -325,6 +341,12 @@ async def wan_generate_video_all_in_one(
         "audio": audio,
         "watermark": watermark,
     }
+    if reference_task_type:
+        payload["reference_task_type"] = reference_task_type
+    if output_format:
+        payload["output_format"] = output_format
+    if return_last_frame:
+        payload["return_last_frame"] = True
     if media is not None:
         payload["media"] = media
     if seed is not None:

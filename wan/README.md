@@ -374,3 +374,8 @@ Made with love by [AceDataCloud](https://platform.acedata.cloud?utm_source=githu
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
+
+## HappyWan Standard
+
+Call `wan_generate_video_all_in_one` with `model="happywan"`, `prompt`, `resolution="480P"` and `duration=2`.
+Use `reference_task_type` for editing or extension, `output_format` for MOV, and `return_last_frame` for the final image. Supply frame or reference assets through `media`. Retrieve the returned ID using `wan_get_task`.
