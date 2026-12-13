@@ -317,21 +317,24 @@ async def wan_generate_video_all_in_one(
     seed: Annotated[int | None, Field(ge=0, le=2147483647)] = None,
     watermark: bool = False,
     callback_url: str | None = None,
-    model: Literal["wan3.0-video", "happywan"] = "wan3.0-video",
+    model: Literal[
+        "wan3.0-video", "wan3.0-video-prime", "happywan", "happywan-prime"
+    ] = "wan3.0-video",
     reference_task_type: Literal["auto", "reference", "edit", "extend"] | None = None,
     output_format: Literal["mp4", "mov"] | None = None,
     return_last_frame: bool = False,
 ) -> str:
     """Generate Wan 3 or HappyWan from text, frames or reference media. HappyWan can edit and extend videos."""
-    maximum = 45 if model == "happywan" else 30
+    happywan = model in ("happywan", "happywan-prime")
+    maximum = 45 if happywan else 30
     if duration != -1 and not 2 <= duration <= maximum:
         raise ValueError(f"duration must be -1 or 2-{maximum}")
-    if model == "happywan" and seed is not None:
+    if happywan and seed is not None:
         raise ValueError("HappyWan does not support seed.")
-    if model != "happywan" and (
+    if not happywan and (
         reference_task_type or output_format or return_last_frame or ratio == "21:9"
     ):
-        raise ValueError("These options require model=happywan.")
+        raise ValueError("These options require happywan or happywan-prime.")
     payload: dict = {
         "model": model,
         "prompt": prompt,

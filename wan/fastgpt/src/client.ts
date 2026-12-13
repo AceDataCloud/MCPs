@@ -160,7 +160,7 @@ export async function submitGeneration(input: GenerateInput, apiKey: string): Pr
   if (['wan2.6-t2v', 'wan2.6-i2v', 'wan2.6-i2v-flash', 'wan2.6-r2v'].includes(input.model) && ![5, 10, 15].includes(input.duration)) {
     throw new Error('Wan 2.6 duration must be 5, 10, or 15 seconds.');
   }
-  if (input.model === 'wan3.0-video' && input.duration > 30) throw new Error('Wan 3 supports at most 30 seconds.');
+  if (['wan3.0-video','wan3.0-video-prime'].includes(input.model) && input.duration > 30) throw new Error('Wan 3 supports at most 30 seconds.');
   const payload: Record<string, unknown> = {
     prompt: input.prompt,
     model: input.model,
@@ -171,7 +171,7 @@ export async function submitGeneration(input: GenerateInput, apiKey: string): Pr
     ...referencePayload(input),
     async: true,
   };
-  if (input.model === 'happywan') {
+  if (['happywan','happywan-prime'].includes(input.model)) {
     if (input.referenceTaskType) payload.reference_task_type = input.referenceTaskType;
     if (input.outputFormat) payload.output_format = input.outputFormat;
     if (input.returnLastFrame !== undefined) payload.return_last_frame = input.returnLastFrame;

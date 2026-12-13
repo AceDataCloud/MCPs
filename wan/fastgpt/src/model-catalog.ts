@@ -5,7 +5,9 @@ export const MODELS = [
   "wan2.6-i2v-flash",
   "wan2.6-t2v",
   "wan3.0-video",
-  "happywan"
+  "happywan",
+  "happywan-prime",
+  "wan3.0-video-prime"
 ] as const;
 export const ACTIONS = [
   "text2video",
