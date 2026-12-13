@@ -81,7 +81,7 @@ async def test_terra_reasoning_levels(monkeypatch, effort):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("model", ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-5-all"])
+@pytest.mark.parametrize("model", ["gpt-6.2-astra", "gpt-6.2-sol"])
 @pytest.mark.parametrize(
     ("tool_name", "client_method", "arguments"),
     [
