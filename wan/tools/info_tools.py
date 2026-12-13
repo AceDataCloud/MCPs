@@ -24,6 +24,9 @@ async def wan_list_models() -> str:
 | wan3.0-video     | text2video   | Video generation with optional media     | Advanced video generation    |
 | happywan | all-in-one | Text, frames, references, editing and extension | Use wan_generate_video_all_in_one with model=happywan; 2–45s or -1 |
 
+| happywan-prime | all-in-one | HappyWan accelerated, editing and extension | 2–45s or -1 |
+| wan3.0-video-prime | all-in-one | Wan 3 accelerated, text/frames/media | 2–30s or -1 |
+
 Model Constraints:
 - wan2.6-t2v can ONLY be used with action=text2video (no image input)
 - wan2.6-i2v, wan2.6-r2v, wan2.6-i2v-flash can ONLY be used with action=image2video (requires image_url)

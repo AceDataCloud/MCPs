@@ -379,3 +379,5 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 Call `wan_generate_video_all_in_one` with `model="happywan"`, `prompt`, `resolution="480P"` and `duration=2`.
 Use `reference_task_type` for editing or extension, `output_format` for MOV, and `return_last_frame` for the final image. Supply frame or reference assets through `media`. Retrieve the returned ID using `wan_get_task`.
+
+The same tool accepts `happywan-prime` and `wan3.0-video-prime`. HappyWan Prime meters reference input and generated video separately. Wan 3 Prime reports the actual serving model in `usage.served_model`.

@@ -104,13 +104,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataWan',
-    version: '0.2.11',
+    version: '0.2.12',
     name: { en: 'Ace Data Cloud Wan', 'zh-CN': 'Ace Data Cloud Wan 视频' },
     description: {
       en: 'Generate video with Wan through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud Wan 视频生成并查询同一任务。'
     },
-    versionDescription: { en: 'Illustrated installation, API key setup and first workflow in English and Chinese', 'zh-CN': '中英文图文指南：安装、配置应用密钥及运行第一个工作流' },
+    versionDescription: { en: 'Adds HappyWan Prime and Wan 3.0 Video Prime to video generation workflows', 'zh-CN': '视频生成工作流新增 HappyWan Prime 和 Wan 3.0 Video Prime' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/wan/fastgpt',
     tutorialUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/wan/fastgpt#quick-start',
