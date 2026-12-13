@@ -45,9 +45,7 @@ async def veo_text_to_video(
     ] = False,
     resolution: Annotated[
         VideoResolution | None,
-        Field(
-            description="Output resolution, 720p (default) or 1080p."
-        ),
+        Field(description="Output resolution, 720p (default) or 1080p."),
     ] = None,
     callback_url: Annotated[
         str,
@@ -123,15 +121,15 @@ async def veo_image_to_video(
     ] = False,
     resolution: Annotated[
         VideoResolution | None,
-        Field(
-            description="Output resolution, 720p (default) or 1080p."
-        ),
+        Field(description="Output resolution, 720p (default) or 1080p."),
     ] = None,
     callback_url: Annotated[
         str,
         Field(description="Optional URL to receive a POST callback when generation completes."),
     ] = "",
-    ingredients: Annotated[bool, Field(description="Use 1–3 images as ingredients with Veo 3.1 Lite.")] = False,
+    ingredients: Annotated[
+        bool, Field(description="Use 1–3 images as ingredients with Veo 3.1 Lite.")
+    ] = False,
 ) -> str:
     """Generate AI video from one or more reference images using Veo.
 
@@ -153,7 +151,9 @@ async def veo_image_to_video(
     Returns:
         Task ID and generated video information including URLs and state.
     """
-    action = "ingredients2video" if ingredients or model == "veo31-fast-ingredients" else "image2video"
+    action = (
+        "ingredients2video" if ingredients or model == "veo31-fast-ingredients" else "image2video"
+    )
     payload: dict = {
         "action": action,
         "prompt": prompt,
