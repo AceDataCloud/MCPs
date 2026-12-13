@@ -7,14 +7,13 @@ from pydantic import Field
 
 from core.client import client
 from core.exceptions import AiChatAPIError, AiChatAuthError
+from core.model_inputs import AiChatModelInput, AiChatV2ModelInput
 from core.server import mcp
 from core.types import (
     DEFAULT_MODEL,
     DEFAULT_V2_MODEL,
     AiChatAction,
-    AiChatModel,
     AiChatV2Action,
-    AiChatV2Model,
     AiChatV2ModelGroup,
 )
 
@@ -26,11 +25,11 @@ async def aichat_create_conversation(
         Field(description="Prompt to answer. Required for chat; omit for free management actions."),
     ] = None,
     model: Annotated[
-        AiChatModel,
+        AiChatModelInput,
         Field(
             description=(
                 "The model to use for generating the answer. Options include gpt-4.1, gpt-4o, "
-                "gpt-5, o1, o3, o4-mini, deepseek-v4.1-flash, deepseek-v4-pro, grok-3, glm-4.7, and many "
+                "gpt-6.2-sol, deepseek-v4.1-flash, deepseek-v4-pro, grok-4.7, glm-4.7, and many "
                 "more. Default is gpt-4.1."
             )
         ),
@@ -144,7 +143,7 @@ async def aichat_create_conversation(
 @mcp.tool()
 async def aichat_create_conversation_v2(
     model: Annotated[
-        AiChatV2Model | None,
+        AiChatV2ModelInput | None,
         Field(
             description="Chat model (defaults to gpt-4.1); optional model filter for retrieve_batch. Omit for other management actions."
         ),

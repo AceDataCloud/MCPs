@@ -7,6 +7,7 @@ from pydantic import Field
 
 from core.client import client
 from core.exceptions import OpenAIError, format_tool_error
+from core.model_inputs import ImageModelInput
 from core.server import mcp
 from core.types import (
     DEFAULT_IMAGE_MODEL,
@@ -20,7 +21,6 @@ from core.types import (
     ImageEditSize,
     ImageInputFidelity,
     ImageMarkup,
-    ImageModel,
     ImageModeration,
     ImageOutputFormat,
     ImageQuality,
@@ -65,19 +65,10 @@ async def openai_generate_image(
         ),
     ],
     model: Annotated[
-        ImageModel,
+        ImageModelInput,
         Field(
-            description=(
-                "The image model to use. Options: 'gpt-image-1' (default, versatile), "
-                "'gpt-image-1.5', 'gpt-image-2', 'gpt-image-2.5-flare', "
-                "'gpt-image-2.5-flare:reverse', 'gpt-image-2.5-flare:official', "
-                "'gpt-image-2.5-sunburst', 'gpt-image-2.5-sunburst:reverse', "
-                "'gpt-image-2.5-sunburst:official', 'gpt-image-2.6-flare', "
-                "'gpt-image-2.6-flare:reverse', 'gpt-image-2.6-flare:official', "
-                "'gpt-image-2.6-sunburst', 'gpt-image-2.6-sunburst:reverse', "
-                "'gpt-image-2.6-sunburst:official', 'dall-e-3', 'dall-e-2', "
-                "'nano-banana', 'nano-banana-2-lite', 'nano-banana-2', 'nano-banana-2.1', 'nano-banana-pro'. Nano Banana 2.1 has no ':official' variant. GPT Image ':official' variants use actual-token billing."
-            )
+            json_schema_extra=lambda schema: schema.pop("default", None),
+            description="Select a published image model, including nano-banana-2.1 (standard only).",
         ),
     ] = DEFAULT_IMAGE_MODEL,
     size: Annotated[
@@ -297,18 +288,10 @@ async def openai_edit_image(
         ),
     ],
     model: Annotated[
-        ImageModel,
+        ImageModelInput,
         Field(
-            description=(
-                "The image model to use for editing. Options: 'dall-e-3' (default), "
-                "'gpt-image-1.5', 'gpt-image-2', 'gpt-image-2.5-flare', "
-                "'gpt-image-2.5-flare:reverse', 'gpt-image-2.5-flare:official', "
-                "'gpt-image-2.5-sunburst', 'gpt-image-2.5-sunburst:reverse', "
-                "'gpt-image-2.5-sunburst:official', 'gpt-image-2.6-flare', "
-                "'gpt-image-2.6-flare:reverse', 'gpt-image-2.6-flare:official', "
-                "'gpt-image-2.6-sunburst', 'gpt-image-2.6-sunburst:reverse', "
-                "'gpt-image-2.6-sunburst:official', 'dall-e-3', and 'nano-banana' variants including 'nano-banana-2.1' (no ':official' variant)."
-            )
+            json_schema_extra=lambda schema: schema.pop("default", None),
+            description="Select a published image model, including nano-banana-2.1 (standard only).",
         ),
     ] = "dall-e-3",
     size: Annotated[

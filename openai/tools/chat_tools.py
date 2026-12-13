@@ -7,10 +7,10 @@ from pydantic import Field
 
 from core.client import client
 from core.exceptions import format_tool_error
+from core.model_inputs import ChatModelInput
 from core.server import mcp
 from core.types import (
     DEFAULT_CHAT_MODEL,
-    ChatModel,
     ReasoningEffort,
     ServiceTier,
 )
@@ -29,11 +29,11 @@ async def openai_chat_completion(
         ),
     ],
     model: Annotated[
-        ChatModel,
+        ChatModelInput,
         Field(
             description=(
                 "The model to use for chat completion. Options include gpt-4.1, gpt-4o, "
-                "gpt-5, o1, o3, o4-mini, and many more. Default is gpt-4.1."
+                "gpt-6.2-sol and other published models. Default is gpt-4.1."
             )
         ),
     ] = DEFAULT_CHAT_MODEL,

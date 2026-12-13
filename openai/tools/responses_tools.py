@@ -7,10 +7,10 @@ from pydantic import Field
 
 from core.client import client
 from core.exceptions import format_tool_error
+from core.model_inputs import ResponsesModelInput
 from core.server import mcp
 from core.types import (
     DEFAULT_RESPONSES_MODEL,
-    ResponsesModel,
 )
 
 
@@ -27,7 +27,7 @@ async def openai_create_response(
         ),
     ],
     model: Annotated[
-        ResponsesModel,
+        ResponsesModelInput,
         Field(
             description=(
                 "The public model alias to use, including GPT, o-series, Gemini 3.8 Flash "
@@ -121,7 +121,7 @@ async def openai_create_response(
     for a wider range of model variants and additional features like background processing.
 
     Use this when:
-    - You need access to model-specific dated variants (e.g., o3-2025-04-16)
+    - You need access to model-specific dated variants (e.g., gpt-4.1-2025-04-14)
     - You want background processing with a task ID
     - You need access to search-preview models
 

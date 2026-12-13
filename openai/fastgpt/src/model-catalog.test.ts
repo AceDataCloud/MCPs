@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import plugin from '../index.ts';
+import z from 'zod';
 import { GENERATION_MODELS, EDIT_MODELS } from './model-catalog.ts';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -42,5 +43,13 @@ test('operation-specific quality choices follow the API contracts', () => {
   expect(() => plugin.getToolHandler('editImage')!.inputSchema.parse({ prompt: 'Image', imageUrl: 'https://example.com/source.png', model: 'dall-e-3', quality: 'hd' })).toThrow();
   for (const child of ['generateImage', 'editImage']) {
     expect(plugin.getToolHandler(child)!.inputSchema.parse({ prompt: 'Image', imageUrl: 'https://example.com/source.png', model: 'gpt-image-2.6-flare', quality: 'max' }).quality).toBe('max');
+  }
+});
+
+
+test('saved legacy IDs are absent from the model choices shown to users', () => {
+  for (const [child, current] of [['generateImage', GENERATION_MODELS], ['editImage', EDIT_MODELS]] as const) {
+    const schema = z.toJSONSchema(plugin.getToolHandler(child)!.inputSchema);
+    expect(schema.properties?.model).toMatchObject({ enum: [...current] });
   }
 });
