@@ -83,6 +83,8 @@ Submit once and query the returned task ID with `openai_get_task` (or `gpt_image
 
 ## Chat and Responses billing
 
+`gpt-6.3-astra` is available in both `openai_chat_completion` and `openai_create_response`, alongside the existing public aliases. It accepts text and image input and produces text. Start with `reasoning_effort: "low"` for Chat Completions or `reasoning: {"effort":"low"}` for Responses; supported efforts are `low`, `medium`, `high`, `xhigh` and `max`, not `none` or `minimal`. Check [current model pricing](https://platform.acedata.cloud/services/openai?tab=pricing&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen): input plus cached tokens above 272,000 uses long-context rates for the entire request.
+
 Accepted compatible-model requests are billed by the selected model's input, output and cache usage, not a fixed fee per request or interface format. Chat Completions `prompt_tokens` and the Responses input total include reported cached tokens; the cached portion is charged at the corresponding cache price. Current model prices and the response's `usage.cost` are authoritative. Billing support does not expand the MCP tools' published model lists or grant account access.
 
 ## Available Tools

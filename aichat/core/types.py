@@ -4,6 +4,7 @@ from typing import Literal
 
 # All supported models from OpenAPI spec
 AiChatModel = Literal[
+    "gpt-6.3-astra",
     "gpt-6.2-astra",
     "gpt-6.2-sol",
     "mimo-v2.6-pro",
@@ -116,6 +117,7 @@ AiChatV2ModelGroup = Literal[
 ]
 
 AiChatV2Model = Literal[
+    "gpt-6.3-astra",
     "gpt-6.2-astra",
     "gpt-6.2-sol",
     "mimo-v2.6-pro",

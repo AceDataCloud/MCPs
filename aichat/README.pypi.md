@@ -113,6 +113,7 @@ authorization or other execution conditions.
 ## Supported Models
 
 ### OpenAI
+- GPT-6.3 Astra: `gpt-6.3-astra`, available in both conversation tools and `aichat_create_message`. Keep the tool's own input format: conversations use `question`; native Messages requires `messages` and `max_tokens`. Existing defaults are unchanged. See [current model pricing](https://platform.acedata.cloud/services/openai?tab=pricing&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 - GPT-5.6 Sol Fast: `gpt-5.6-sol-fast`, supported by both `aichat_create_conversation` and `aichat_create_conversation_v2`. Existing defaults are unchanged.
 - GPT-5 series: gpt-5.5, gpt-5.4, gpt-5.2, gpt-5.1, gpt-5, gpt-5-mini, gpt-5-nano
 - GPT-4.1 series: gpt-4.1, gpt-4.1-mini, gpt-4.1-nano

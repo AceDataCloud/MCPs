@@ -33,7 +33,7 @@ def text_result(result):
 
 @pytest.mark.asyncio
 @pytest.mark.usefixtures("native_token")
-@pytest.mark.parametrize("model", ["claude-opus-5-5", "claude-sonnet-5-5"])
+@pytest.mark.parametrize("model", ["gpt-6.3-astra", "claude-opus-5-5", "claude-sonnet-5-5"])
 async def test_native_messages_preserve_payload_and_response(model):
     payload = {
         "model": model,

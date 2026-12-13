@@ -1,7 +1,7 @@
 [project]
 name = "mcp-minimax"
 version = "2026.8.7.0"
-description = "MCP server for MiniMax H3 multimodal video generation via AceDataCloud"
+description = "MCP server for MiniMax M4 chat and H3 multimodal video generation via AceDataCloud"
 readme = "README.pypi.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"

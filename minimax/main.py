@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-MCP Minimax Server - AI Video Generation via AceDataCloud API.
+MCP Minimax Server - AI Chat and Video Generation via AceDataCloud API.
 
 A Model Context Protocol (MCP) server that provides tools for generating
-AI videos using MiniMax H3 through the AceDataCloud platform.
+MiniMax M4 chat and H3 videos through the AceDataCloud platform.
 """
 
 import argparse
@@ -52,7 +52,7 @@ def get_version() -> str:
 def main() -> None:
     """Run the MCP Minimax server."""
     parser = argparse.ArgumentParser(
-        description="MCP Minimax Server - AI Video Generation",
+        description="MCP Minimax Server - AI Chat and Video Generation",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -89,7 +89,7 @@ Environment Variables:
     # Print startup banner
     safe_print("")
     safe_print("=" * 50)
-    safe_print("  MCP Minimax Server - AI Video Generation")
+    safe_print("  MCP Minimax Server - AI Chat and Video Generation")
     safe_print("=" * 50)
     safe_print("")
     safe_print(f"  Version:      {get_version()}")
@@ -119,6 +119,7 @@ Environment Variables:
     safe_print("  [OK] Tools and prompts loaded")
     safe_print("")
     safe_print("  Available tools:")
+    safe_print("    - minimax_chat_completion")
     safe_print("    - minimax_generate_video_from_text")
     safe_print("    - minimax_generate_video_from_images")
     safe_print("    - minimax_generate_video_from_audio")

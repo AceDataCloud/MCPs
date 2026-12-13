@@ -285,6 +285,7 @@
             "default": "gpt-4.1",
             "description": "The model to use for chat completion. Options include gpt-4.1, gpt-4o, gpt-5, o1, o3, o4-mini, and many more. Default is gpt-4.1.",
             "enum": [
+              "gpt-6.3-astra",
               "gpt-6.2-astra",
               "gpt-6.2-sol",
               "gpt-6.1-sol",
@@ -1644,6 +1645,7 @@
             "default": "gpt-4.1",
             "description": "The public model alias to use, including GPT, o-series, Gemini 3.8 Flash and Gemini 4 Argon/Carbon/Hydrogen/Neon. Default is gpt-4.1.",
             "enum": [
+              "gpt-6.3-astra",
               "gpt-6.2-astra",
               "gpt-6.2-sol",
               "gpt-6.1-sol",

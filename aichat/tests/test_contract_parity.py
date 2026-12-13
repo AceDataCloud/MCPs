@@ -11,7 +11,7 @@ from tools import chat_tools, info_tools
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("model", ["gemini-3.8-flash", "glm-4.5", "glm-4.5v"])
+@pytest.mark.parametrize("model", ["gpt-6.3-astra", "gemini-3.8-flash", "glm-4.5", "glm-4.5v"])
 async def test_published_model_v1_dispatch(monkeypatch, model):
     request = AsyncMock(return_value={"answer": "hello"})
     monkeypatch.setattr(chat_tools.client, "create_conversation", request)
@@ -31,3 +31,13 @@ async def test_discovery_matches_both_endpoint_enums():
         get_args(AiChatV2Model)
     )
     assert "gpt-6-astra" in get_args(AiChatV2Model)
+
+
+@pytest.mark.asyncio
+async def test_astra_v2_dispatch_preserves_public_model(monkeypatch):
+    request = AsyncMock(return_value={"answer": "hello"})
+    monkeypatch.setattr(chat_tools.client, "create_conversation_v2", request)
+    await mcp.call_tool(
+        "aichat_create_conversation_v2", {"question": "hello", "model": "gpt-6.3-astra"}
+    )
+    assert request.await_args.kwargs["model"] == "gpt-6.3-astra"
