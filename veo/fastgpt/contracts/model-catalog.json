@@ -5,6 +5,7 @@
   },
   "catalog": {
     "models": [
+      "veo31-lite",
       "veo3",
       "veo3-fast",
       "veo31-fast",
