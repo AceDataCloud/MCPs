@@ -107,7 +107,7 @@ pagination metadata. GPT Image edit prompts allow up to 32000 characters (1000 f
 
 ## Supported Models
 
-`gpt-5-all` is available through both `openai_chat_completion` and `openai_create_response`. The Responses tool also accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`; these aliases are not added to the OpenAI Chat tool. For Gemini Responses, omit `store` or set it to `false` and supply conversation history in `input`. The MCP tool returns complete JSON, not a streaming connection. Check the [current Responses contract](https://platform.acedata.cloud/documents/openai-responses?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and account access before submitting.
+The Responses tool also accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`; these aliases are not added to the OpenAI Chat tool. For Gemini Responses, omit `store` or set it to `false` and supply conversation history in `input`. The MCP tool returns complete JSON, not a streaming connection. Check the [current Responses contract](https://platform.acedata.cloud/documents/openai-responses?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and account access before submitting.
 
 ### Chat Completion Models
 - **GPT-6.1 Terra**: `gpt-6.1-terra` works with `openai_chat_completion` and `openai_create_response`. Start with `reasoning_effort="low"` for Chat or `reasoning={"effort": "low"}` for Responses; supported levels are `low`, `medium`, `high`, `xhigh`, and `max`, not `none` or `minimal`. Inputs above 272,000 tokens use long-context pricing; check current account access and prices.
@@ -124,7 +124,7 @@ pagination metadata. GPT Image edit prompts allow up to 32000 characters (1000 f
 
 ### Embedding Models
 - text-embedding-3-small, text-embedding-3-large
-- `text-embedding-ada-002` is retired. Re-embed documents and rebuild existing indexes
+- Re-embed documents and rebuild existing indexes
   when migrating; do not mix old-model vectors with text-embedding-3 vectors.
 
 ### Audio Transcription Models
