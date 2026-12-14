@@ -1,6 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import plugin from '../index.ts';
-import z from 'zod';
 import { GENERATION_MODELS, EDIT_MODELS } from './model-catalog.ts';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -22,7 +21,7 @@ for (const [child, models, path] of [
     const body = JSON.parse(request.body);
     expect(body).toMatchObject({ model, size: '1024x1024', n: 1, async: true });
     expect(request.headers.Authorization).toBe('Bearer fixture-key');
-    if (['gpt-image-1', 'gpt-image-1.5', 'gpt-image-2'].includes(model)) expect(body.quality).toBe('low');
+    if (model === 'gpt-image-2') expect(body.quality).toBe('low');
     else expect(body).not.toHaveProperty('quality');
     if (child === 'editImage') expect(body.image).toBe('https://example.com/source.png');
   });
@@ -39,17 +38,9 @@ test('existing omitted model and explicit quality keep their behavior', async ()
 });
 
 test('operation-specific quality choices follow the API contracts', () => {
-  expect(plugin.getToolHandler('generateImage')!.inputSchema.parse({ prompt: 'Image', model: 'dall-e-3', quality: 'hd' }).quality).toBe('hd');
+  expect(() => plugin.getToolHandler('generateImage')!.inputSchema.parse({ prompt: 'Image', model: 'dall-e-3', quality: 'hd' })).toThrow();
   expect(() => plugin.getToolHandler('editImage')!.inputSchema.parse({ prompt: 'Image', imageUrl: 'https://example.com/source.png', model: 'dall-e-3', quality: 'hd' })).toThrow();
   for (const child of ['generateImage', 'editImage']) {
     expect(plugin.getToolHandler(child)!.inputSchema.parse({ prompt: 'Image', imageUrl: 'https://example.com/source.png', model: 'gpt-image-2.6-flare', quality: 'max' }).quality).toBe('max');
-  }
-});
-
-
-test('saved legacy IDs are absent from the model choices shown to users', () => {
-  for (const [child, current] of [['generateImage', GENERATION_MODELS], ['editImage', EDIT_MODELS]] as const) {
-    const schema = z.toJSONSchema(plugin.getToolHandler(child)!.inputSchema);
-    expect(schema.properties?.model).toMatchObject({ enum: [...current] });
   }
 });

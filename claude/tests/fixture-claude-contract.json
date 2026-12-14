@@ -17,6 +17,8 @@
               "gpt-6-astra",
               "grok-4.7",
               "grok-4.5",
+              "grok-4",
+              "grok-3",
               "glm-5.3",
               "glm-5.2",
               "glm-5.1",

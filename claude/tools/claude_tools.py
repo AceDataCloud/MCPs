@@ -7,7 +7,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import post
-from core.model_inputs import ChatModelInput, CountTokensModelInput, MessagesModelInput
+from core.models import ChatModel, CountTokensModel, MessagesModel
 from core.server import mcp
 
 
@@ -25,7 +25,7 @@ def payload(model: str, messages: list[dict[str, Any]], options: dict[str, Any])
     )
 )
 async def claude_create_message(
-    model: MessagesModelInput,
+    model: MessagesModel,
     messages: Annotated[list[dict[str, Any]], Field(min_length=1, max_length=100000)],
     max_tokens: Annotated[int, Field(gt=0)],
     system: str | list[dict[str, Any]] | None = None,
@@ -54,7 +54,7 @@ async def claude_create_message(
     )
 )
 async def claude_count_tokens(
-    model: CountTokensModelInput,
+    model: CountTokensModel,
     messages: Annotated[list[dict[str, Any]], Field(min_length=1, max_length=100000)],
     system: str | list[dict[str, Any]] | None = None,
     thinking: dict[str, Any] | None = None,
@@ -76,7 +76,7 @@ async def claude_count_tokens(
     )
 )
 async def claude_chat_completion(
-    model: ChatModelInput,
+    model: ChatModel,
     messages: Annotated[list[dict[str, Any]], Field(min_length=1)],
     max_tokens: Annotated[int | None, Field(gt=0)] = None,
     temperature: Annotated[float | None, Field(ge=0, le=2)] = None,

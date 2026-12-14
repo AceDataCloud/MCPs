@@ -7,7 +7,6 @@ from pydantic import Field
 
 from core.client import client
 from core.exceptions import OpenAIError, format_tool_error
-from core.model_inputs import ImageModelInput
 from core.server import mcp
 from core.types import (
     DEFAULT_IMAGE_MODEL,
@@ -21,6 +20,7 @@ from core.types import (
     ImageEditSize,
     ImageInputFidelity,
     ImageMarkup,
+    ImageModel,
     ImageModeration,
     ImageOutputFormat,
     ImageQuality,
@@ -65,9 +65,8 @@ async def openai_generate_image(
         ),
     ],
     model: Annotated[
-        ImageModelInput,
+        ImageModel,
         Field(
-            json_schema_extra=lambda schema: schema.pop("default", None),
             description="Select a published image model, including nano-banana-2.1 (standard only).",
         ),
     ] = DEFAULT_IMAGE_MODEL,
@@ -288,12 +287,11 @@ async def openai_edit_image(
         ),
     ],
     model: Annotated[
-        ImageModelInput,
+        ImageModel,
         Field(
-            json_schema_extra=lambda schema: schema.pop("default", None),
             description="Select a published image model, including nano-banana-2.1 (standard only).",
         ),
-    ] = "dall-e-3",
+    ] = DEFAULT_IMAGE_MODEL,
     size: Annotated[
         ImageEditSize,
         Field(

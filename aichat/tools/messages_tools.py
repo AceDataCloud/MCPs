@@ -6,14 +6,14 @@ from typing import Annotated, Any
 from pydantic import Field
 
 from core.client import client
-from core.model_inputs import MessagesModelInput
+from core.messages_models import MessagesModel
 from core.server import mcp
 
 
 @mcp.tool()
 async def aichat_create_message(
     model: Annotated[
-        MessagesModelInput,
+        MessagesModel,
         Field(description="Choose a model from the native Messages list in aichat_list_models."),
     ],
     messages: Annotated[

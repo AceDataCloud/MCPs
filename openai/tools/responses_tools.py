@@ -7,10 +7,10 @@ from pydantic import Field
 
 from core.client import client
 from core.exceptions import format_tool_error
-from core.model_inputs import ResponsesModelInput
 from core.server import mcp
 from core.types import (
     DEFAULT_RESPONSES_MODEL,
+    ResponsesModel,
 )
 
 
@@ -27,7 +27,7 @@ async def openai_create_response(
         ),
     ],
     model: Annotated[
-        ResponsesModelInput,
+        ResponsesModel,
         Field(
             description=(
                 "The public model alias to use, including GPT, o-series, Gemini 3.8 Flash "

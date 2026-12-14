@@ -122,7 +122,7 @@ authorization or other execution conditions.
 - deepseek-v4.1-flash-1017, deepseek-v4.1-flash, deepseek-v4-flash, deepseek-flash, deepseek-v4-pro, deepseek-v3.2
 
 ### xAI
-- grok-4.7, grok-4.5
+- grok-3, grok-4, grok-4.5, grok-4.7
 
 ### Zhipu AI
 - glm-5.1, glm-4.7, glm-4.6, glm-3-turbo

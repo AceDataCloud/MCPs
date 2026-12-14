@@ -11,9 +11,6 @@ import type { TaskResult } from './src/client.ts';
 import { editImage, generateImage, retrieveTask, retrieveTasks } from './src/client.ts';
 import { GENERATION_MODELS, GENERATION_QUALITIES, EDIT_MODELS, EDIT_QUALITIES } from './src/model-catalog.ts';
 
-// Saved workflows may contain these IDs. Only current models appear in the host schema.
-const legacyImageModels = ['dall-e-2', 'dall-e-3', 'gpt-image-1', 'gpt-image-1.5'] as const;
-
 const secretSchema = z.object({
   apiKey: z.string().min(1).meta({
     title: 'Ace Data Cloud API key',
@@ -40,11 +37,10 @@ const generateInput = z.object({
     description: 'Describe one image to generate.',
     isToolParam: true
   } satisfies InputSchemaMetaType),
-  model: z.enum([...GENERATION_MODELS, ...legacyImageModels]).default('gpt-image-2').meta({
+  model: z.enum(GENERATION_MODELS).default('gpt-image-2').meta({
     title: 'Model',
-    enum: [...GENERATION_MODELS],
     description: 'Check access and current price before switching models.'
-  }),
+  } satisfies InputSchemaMetaType),
   size: z.enum(['1024x1024', '1024x1536', '1536x1024']).default('1024x1024').meta({
     title: 'Size'
   } satisfies InputSchemaMetaType),
@@ -72,7 +68,7 @@ const editInput = z.object({
     description: 'An accessible HTTPS image that you may edit.'
   } satisfies InputSchemaMetaType),
   prompt: z.string().trim().min(1).max(32000).meta({ title: 'Edit prompt', isToolParam: true } satisfies InputSchemaMetaType),
-  model: z.enum([...EDIT_MODELS, ...legacyImageModels]).default('gpt-image-2').meta({ title: 'Model', enum: [...EDIT_MODELS] }),
+  model: z.enum(EDIT_MODELS).default('gpt-image-2').meta({ title: 'Model' } satisfies InputSchemaMetaType),
   size: z.enum(['1024x1024', '1024x1536', '1536x1024']).default('1024x1024').meta({ title: 'Size' } satisfies InputSchemaMetaType),
   quality: z.enum(EDIT_QUALITIES).optional().meta({ title: 'Quality' } satisfies InputSchemaMetaType),
   count: z.number().int().min(1).max(10).default(1).meta({ title: 'Image count' } satisfies InputSchemaMetaType)
