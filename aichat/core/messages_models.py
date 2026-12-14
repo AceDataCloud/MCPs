@@ -1,4 +1,4 @@
-"""Native Messages model choices synced with PlatformBackend 677b7ae8c22ad7012952487921c77b1a40c6aea8."""
+"""Native Messages model choices from the public Claude Messages contract."""
 
 from typing import Literal
 
@@ -12,6 +12,9 @@ MessagesModel = Literal[
     "gpt-6-luna",
     "claude-opus-5-5",
     "gpt-6-astra",
+    "glm-5.4",
+    "glm-5.3-flash",
+    "glm-5.3-flashx",
     "glm-5.3",
     "glm-5.2",
     "glm-5.1",
@@ -32,14 +35,4 @@ MessagesModel = Literal[
     "claude-opus-4-6",
     "claude-opus-4-5-20251101",
     "claude-haiku-4-5-20251001",
-    "claude-sonnet-4-5-20250929",
-    "claude-opus-4-1-20250805",
-    "claude-sonnet-4-20250514",
-    "claude-opus-4-20250514",
-    "claude-3-7-sonnet-20250219",
-    "claude-3-5-sonnet-20241022",
-    "claude-3-5-haiku-20241022",
-    "claude-3-5-sonnet-20240620",
-    "claude-3-haiku-20240307",
-    "claude-3-sonnet-20240229",
 ]

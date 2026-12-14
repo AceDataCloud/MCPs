@@ -25,7 +25,22 @@ class PlatformContractTests(unittest.TestCase):
             for node in ast.parse((root / relative).read_text()).body:
                 if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") in names:
                     choices.update(ast.literal_eval(node.value.slice))
+        minimax = ast.parse((root / "minimax/tools/chat_tools.py").read_text())
+        tool = next(node for node in minimax.body if isinstance(node, ast.AsyncFunctionDef) and node.name == "minimax_chat_completion")
+        model = next(argument for argument in tool.args.args if argument.arg == "model")
+        choices.add(ast.literal_eval(model.annotation.slice))
         self.assertFalse(expected - choices, f"Published models missing from MCP tools: {sorted(expected - choices)}")
+
+    def test_retired_models_are_not_exposed_by_typed_tools(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        retired = set(json.loads((root / "scripts/fixtures/published_chat_models.json").read_text())["retired_model_ids"])
+        for relative in ("aichat/core/types.py", "aichat/core/messages_models.py", "openai/core/types.py", "claude/core/models.py"):
+            with self.subTest(relative=relative):
+                choices = set()
+                for node in ast.walk(ast.parse((root / relative).read_text())):
+                    if isinstance(node, ast.Subscript) and getattr(node.value, "id", "") == "Literal":
+                        choices.update(ast.literal_eval(node.slice))
+                self.assertFalse(retired & choices, f"Retired models still exposed: {sorted(retired & choices)}")
 
     def test_alias_and_group_targets_are_scoped(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

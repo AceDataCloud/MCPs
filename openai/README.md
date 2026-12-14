@@ -37,16 +37,16 @@ Use the [GPT Image guide](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GP
 
 ## Features
 
-- **Chat Completions** — Access GPT-4, GPT-4o, GPT-5, o1, o3, o4-mini, and many more models
+- **Chat Completions** — Access current GPT models, including GPT-6.3 Astra, GPT-5.5, GPT-4.1 and GPT-4o
 - **Responses API** — Extended model variants, including Gemini 3.8 Flash and Gemini 4 Argon/Carbon/Hydrogen/Neon with text/image input and client-executed function tools
-- **Image Generation** — Create images with gpt-image-1, gpt-image-2, GPT Image 2.5/2.6 Flare/Sunburst standard, reverse or official variants, dall-e-3, and nano-banana models
+- **Image Generation** — Create images with gpt-image-2 (default), GPT Image 2.5/2.6 Flare/Sunburst standard, reverse or official variants, and nano-banana models
 - **Image Editing** — Modify existing images with AI
 - **Text Embeddings** — Generate vector representations with text-embedding-3 models
 - **Audio** — Convert text to speech and transcribe audio with whisper-1 or gpt-transcribe
 
 ## Image quality
 
-For generation and editing, GPT Image models accept `quality: "auto"`, `"low"`, `"medium"` or `"high"`. GPT Image 2.5 and 2.6 Flare/Sunburst, including their `:reverse` and `:official` variants, additionally accept `"xhigh"` and `"max"`. Official variants bill actual token usage; check current pricing and usage rather than treating a pre-request estimate as the final charge. DALL-E 3 generation accepts `"hd"` or `"standard"`; DALL-E 2 accepts only `"standard"`.
+For generation and editing, GPT Image models accept `quality: "auto"`, `"low"`, `"medium"` or `"high"`. GPT Image 2.5 and 2.6 Flare/Sunburst, including their `:reverse` and `:official` variants, additionally accept `"xhigh"` and `"max"`. Official variants bill actual token usage; check current pricing and usage rather than treating a pre-request estimate as the final charge.
 
 `gpt-image-2.5-flare:reverse` and `gpt-image-2.5-sunburst:reverse` are explicit aliases of their unsuffixed models for both generation and editing. Keep the full requested name. GPT Image 2/2.5 unsuffixed and `:reverse` models bill per successful image at a base price of **0.19 Credits/image**; account discounts and final charges follow current pricing and usage records. During recovery, 2.0/2.5 reverse requests may be fulfilled by compatible GPT Image 2.5 Flare without changing the requested model or per-image billing.
 
@@ -104,7 +104,7 @@ Accepted compatible-model requests are billed by the selected model's input, out
 
 `openai_list_tasks` accepts `count_mode: "none"` (default) or `"exact"`. Exact counting
 has a two-second server budget and may fall back to a lower bound; inspect the returned
-pagination metadata. GPT Image edit prompts allow up to 32000 characters (1000 for dall-e-2).
+pagination metadata. GPT Image edit prompts allow up to 32000 characters.
 
 ## Supported Models
 
@@ -114,12 +114,12 @@ The Responses tool also accepts `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-
 - **GPT-6.1 Terra**: `gpt-6.1-terra` works with `openai_chat_completion` and `openai_create_response`. Start with `reasoning_effort="low"` for Chat or `reasoning={"effort": "low"}` for Responses; supported levels are `low`, `medium`, `high`, `xhigh`, and `max`, not `none` or `minimal`. Inputs above 272,000 tokens use long-context pricing; check current account access and prices.
 - **MiMo**: `mimo-v2.6-pro` and `mimo-v2.6-flash` are available through `openai_chat_completion` with the corresponding service permission. This release covers text Chat Completions only, not images, audio, video, web search, Responses or Messages. Set `thinking={"type": "enabled"}` or `{"type": "disabled"}` and use `max_completion_tokens` for the total reasoning/output budget. Tools must be `type="function"` with `tool_choice="auto"`; execute tools in your application and preserve assistant `reasoning_content`, `tool_calls` and matching `tool_call_id` when continuing. The MCP tool returns complete JSON and rejects `stream=true` before calling the API. Reported cached input is included in `prompt_tokens`, and reasoning output is included in `completion_tokens`; do not count either twice.
 - **GPT-5.6 Sol Fast**: `gpt-5.6-sol-fast`, supported by both `openai_chat_completion` and `openai_create_response`. Existing defaults are unchanged.
-- **GPT-5 Series**: gpt-5.5, gpt-5.5-pro, gpt-5.4, gpt-5.4-pro, gpt-5.2, gpt-5.1, gpt-5, gpt-5-mini, gpt-5-nano
-- **GPT-4 Series**: gpt-4.1, gpt-4.1-mini, gpt-4.1-nano, gpt-4o, gpt-4o-mini, gpt-4
-- **Reasoning**: o4-mini, o3, o3-mini, o3-pro, o1, o1-mini, o1-pro
+- **GPT-5 Series**: gpt-5.5, gpt-5.5-pro, gpt-5.4, gpt-5.4-mini, gpt-5.4-nano, gpt-5.4-pro, gpt-5.2, gpt-5.1
+- **GPT-4 Series**: gpt-4.1, gpt-4.1-mini, gpt-4o, gpt-4o-mini
+- **Responses reasoning aliases**: use the exact published IDs from `openai_list_chat_models`, such as `o3-all` or `o4-mini-all`, with `openai_create_response`; they are not Chat Completions models.
 
 ### Image Models
-- gpt-image-1, gpt-image-1.5, gpt-image-2, gpt-image-2:reverse, gpt-image-2:official, gpt-image-2.5-flare, gpt-image-2.5-flare:reverse, gpt-image-2.5-flare:official, gpt-image-2.5-sunburst, gpt-image-2.5-sunburst:reverse, gpt-image-2.5-sunburst:official, gpt-image-2.6-flare, gpt-image-2.6-flare:reverse, gpt-image-2.6-flare:official, gpt-image-2.6-sunburst, gpt-image-2.6-sunburst:reverse, gpt-image-2.6-sunburst:official, dall-e-3, dall-e-2, nano-banana, nano-banana-2-lite, nano-banana-2, nano-banana-2.1, nano-banana-pro
+- gpt-image-2, gpt-image-2:reverse, gpt-image-2:official, gpt-image-2.5-flare, gpt-image-2.5-flare:reverse, gpt-image-2.5-flare:official, gpt-image-2.5-sunburst, gpt-image-2.5-sunburst:reverse, gpt-image-2.5-sunburst:official, gpt-image-2.6-flare, gpt-image-2.6-flare:reverse, gpt-image-2.6-flare:official, gpt-image-2.6-sunburst, gpt-image-2.6-sunburst:reverse, gpt-image-2.6-sunburst:official, nano-banana, nano-banana-2-lite, nano-banana-2, nano-banana-2.1, nano-banana-pro
 - GPT Image `:official` variants settle from actual text-input, image-input, and image-output tokens.
 - Nano Banana 2.1 supports generation and editing using exactly `nano-banana-2.1`; there is no `nano-banana-2.1:official` variant. For multiple images use `n` with the default URL response; `b64_json` requires `n=1`. These tools use OpenAI's `size` parameter, not the dedicated NanoBanana tools' `resolution` parameter.
 
@@ -153,7 +153,7 @@ streaming, use the HTTP API directly.
 ```
 openai_generate_image(
     prompt="A serene Japanese garden with cherry blossoms at sunset, photorealistic",
-    model="gpt-image-1",
+    model="gpt-image-2",
     size="1024x1024"
 )
 ```

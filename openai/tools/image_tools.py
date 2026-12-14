@@ -68,14 +68,13 @@ async def openai_generate_image(
         ImageModel,
         Field(
             description=(
-                "The image model to use. Options: 'gpt-image-1' (default, versatile), "
-                "'gpt-image-1.5', 'gpt-image-2', 'gpt-image-2.5-flare', "
+                "The image model to use. Options: 'gpt-image-2' (default), 'gpt-image-2.5-flare', "
                 "'gpt-image-2.5-flare:reverse', 'gpt-image-2.5-flare:official', "
                 "'gpt-image-2.5-sunburst', 'gpt-image-2.5-sunburst:reverse', "
                 "'gpt-image-2.5-sunburst:official', 'gpt-image-2.6-flare', "
                 "'gpt-image-2.6-flare:reverse', 'gpt-image-2.6-flare:official', "
                 "'gpt-image-2.6-sunburst', 'gpt-image-2.6-sunburst:reverse', "
-                "'gpt-image-2.6-sunburst:official', 'dall-e-3', 'dall-e-2', "
+                "'gpt-image-2.6-sunburst:official', "
                 "'nano-banana', 'nano-banana-2-lite', 'nano-banana-2', 'nano-banana-2.1', 'nano-banana-pro'. Nano Banana 2.1 has no ':official' variant. GPT Image ':official' variants use actual-token billing."
             )
         ),
@@ -92,8 +91,6 @@ async def openai_generate_image(
                 "'1792x1024', '1024x1792'; 2K: '2048x2048', '2048x1536', "
                 "'1536x2048', '2048x1152', '1152x2048'; 4K: '2880x2880', "
                 "'3264x2448', '2448x3264', '3840x2160', '2160x3840'. "
-                "dall-e-2: '256x256', '512x512', '1024x1024'. "
-                "dall-e-3: '1024x1024', '1792x1024', '1024x1792'. "
                 "These GPT Image limits apply to static images. GIF uses a 512x512 preview "
                 "when size is auto; size, frame count and n share a separate model pixel budget."
             )
@@ -105,8 +102,7 @@ async def openai_generate_image(
             description=(
                 "Image quality. GPT Image: 'auto' (default), 'high', 'medium', 'low'. "
                 "GPT Image 2.5 and 2.6 Flare/Sunburst (including ':reverse' and ':official') "
-                "also support 'xhigh' and 'max'. Official variants bill actual token usage. "
-                "dall-e-3: 'hd' or 'standard'; dall-e-2: 'standard' only."
+                "also support 'xhigh' and 'max'. Official variants bill actual token usage."
             )
         ),
     ] = DEFAULT_IMAGE_QUALITY,
@@ -151,10 +147,7 @@ async def openai_generate_image(
     style: Annotated[
         ImageStyle | None,
         Field(
-            description=(
-                "Image style for dall-e-3. 'vivid' generates hyper-real and dramatic images, "
-                "'natural' produces more natural, less hyper-real looking images."
-            )
+            description=("Compatibility style field; omit for currently published image models.")
         ),
     ] = None,
     background: Annotated[
@@ -209,7 +202,7 @@ async def openai_generate_image(
     """Generate images using OpenAI image models via AceDataCloud.
 
     Creates AI-generated images from text descriptions using models like
-    gpt-image-1, dall-e-3, and nano-banana variants.
+    gpt-image-2, GPT Image 2.6, and nano-banana variants.
 
     Use this when:
     - You want to create an image from a text description
@@ -300,17 +293,17 @@ async def openai_edit_image(
         ImageModel,
         Field(
             description=(
-                "The image model to use for editing. Options: 'dall-e-3' (default), "
-                "'gpt-image-1.5', 'gpt-image-2', 'gpt-image-2.5-flare', "
+                "The image model to use for editing. Options: 'gpt-image-2' (default), "
+                "'gpt-image-2.5-flare', "
                 "'gpt-image-2.5-flare:reverse', 'gpt-image-2.5-flare:official', "
                 "'gpt-image-2.5-sunburst', 'gpt-image-2.5-sunburst:reverse', "
                 "'gpt-image-2.5-sunburst:official', 'gpt-image-2.6-flare', "
                 "'gpt-image-2.6-flare:reverse', 'gpt-image-2.6-flare:official', "
                 "'gpt-image-2.6-sunburst', 'gpt-image-2.6-sunburst:reverse', "
-                "'gpt-image-2.6-sunburst:official', 'dall-e-3', and 'nano-banana' variants including 'nano-banana-2.1' (no ':official' variant)."
+                "'gpt-image-2.6-sunburst:official', and 'nano-banana' variants including 'nano-banana-2.1' (no ':official' variant)."
             )
         ),
-    ] = "dall-e-3",
+    ] = DEFAULT_IMAGE_MODEL,
     size: Annotated[
         ImageEditSize,
         Field(
@@ -321,7 +314,6 @@ async def openai_edit_image(
                 "'1024x1536', '1792x1024', '1024x1792'; 2K: '2048x2048', "
                 "'2048x1536', '1536x2048', '2048x1152', '1152x2048'; 4K: "
                 "'2880x2880', '3264x2448', '2448x3264', '3840x2160', '2160x3840'. "
-                "dall-e-2: '256x256', '512x512', '1024x1024'. "
                 "These GPT Image limits apply to static images. GIF uses a 512x512 preview "
                 "when size is auto; size, frame count and n share a separate model pixel budget."
             )
@@ -333,8 +325,7 @@ async def openai_edit_image(
             description=(
                 "Output quality. GPT Image: 'auto' (default), 'high', 'medium', 'low'. "
                 "GPT Image 2.5 and 2.6 Flare/Sunburst (including ':reverse' and ':official') "
-                "also support 'xhigh' and 'max'. Official variants bill actual token usage. "
-                "dall-e-2: 'standard' only."
+                "also support 'xhigh' and 'max'. Official variants bill actual token usage."
             )
         ),
     ] = "auto",

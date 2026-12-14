@@ -30,10 +30,10 @@ When the user wants to have a conversation with an AI model or ask a question, u
 Use `gpt-4.1` (default) or `gpt-4o` — fast and capable
 
 ### For complex reasoning / math / coding
-Use `o3-mini`, `o3`, `o4-mini`, or `o1` — reasoning-optimized models
+Use the exact published v1 aliases `o3-mini-all`, `o3-all`, `o4-mini-all`, or `o1-all`.
 
 ### For latest capabilities
-Use `gpt-5`, `gpt-5.5` — most advanced models
+Use `gpt-6.3-astra` or `gpt-5.5`; check current account access and pricing.
 
 ### For DeepSeek models
 Use `deepseek-v4.1-flash` for everyday tasks or `deepseek-v4-pro` for complex reasoning.
@@ -77,7 +77,7 @@ def aichat_workflow_examples() -> str:
 
 ## Workflow 3: Complex Reasoning
 1. User: "Solve this math problem step by step: ..."
-2. Call `aichat_create_conversation(question=..., model="o3-mini")`
+2. Call `aichat_create_conversation(question=..., model="o3-mini-all")`
 3. Return the step-by-step solution
 
 ## Workflow 4: Code Generation
@@ -87,6 +87,6 @@ def aichat_workflow_examples() -> str:
 
 ## Tips:
 - Use o-series models for complex reasoning tasks
-- Use search-preview models when the question requires up-to-date information
+- Check aichat_list_models before selecting an endpoint-specific model
 - Save the conversation `id` to enable multi-turn conversations
 """

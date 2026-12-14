@@ -11,7 +11,7 @@ A Model Context Protocol (MCP) server for Zhipu GLM chat completions via the Ace
 
 ## Features
 
-- **GLM chat completions**: Call Zhipu GLM models through a uniform MCP tool
+- **GLM chat completions**: Call Zhipu GLM models through a uniform MCP tool, including `glm-5.4`, `glm-5.3-flash` and `glm-5.3-flashx`. The default remains `glm-5.2`; check [current pricing](https://platform.acedata.cloud/models?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and account access.
 - **Model discovery**: List the GLM models exposed by AceDataCloud
 - **Usage guide**: Inline tool returning the API usage guide
 

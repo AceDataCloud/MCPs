@@ -81,9 +81,9 @@ FastGPT 截图为 2026-10-09 的自建 4.15.8 实例，显示旧名称和 0.1.0 
 
 ## 完整图像模型目录
 
-生成与编辑各自提供对应公开 API 合同中的全部 24 个型号，包括 GPT Image 2.6、reverse/official 变体，以及 DALL-E、Nano Banana 兼容型号。模型和各操作的质量选项由[合同快照](https://github.com/AceDataCloud/MCPs/blob/main/openai/fastgpt/contracts/image-models.json)生成，不再单独维护手写列表。
+生成与编辑各自提供对应公开 API 合同中的全部 20 个型号，包括 GPT Image 2.6、reverse/official 变体，以及 Nano Banana 兼容型号。已退役的 DALL-E 2/3 和 GPT Image 1/1.5 型号会在提交前被拒绝。模型和各操作的质量选项由[合同快照](https://github.com/AceDataCloud/MCPs/blob/main/openai/fastgpt/contracts/image-models.json)生成，不再单独维护手写列表。
 
-原有工具 ID 和工作流字段保持兼容。默认仍为 `gpt-image-2`、`1024x1024`、1 张图片。省略质量时，原有 GPT Image 1/1.5/2 保持以前的 `low`；新增型号不发送质量字段，采用 API 对该型号的默认值，避免把 GPT 的 low 强加给 DALL-E。显式质量保持原值，请选择该型号支持的质量与尺寸。共同的方形默认尺寸和 1 张图片适用于 DALL-E 2/3。
+原有工具 ID 和工作流字段保持兼容。默认仍为 `gpt-image-2`、`1024x1024`、1 张图片。省略质量时，`gpt-image-2` 保持以前的 `low`；其他公开型号不发送质量字段，采用 API 对该型号的默认值。显式质量保持原值，请选择该型号支持的质量与尺寸。
 
 ### 同步模型目录
 

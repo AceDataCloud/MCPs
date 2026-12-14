@@ -27,11 +27,11 @@ test('host generation applies declared defaults and legacy quality once', async 
 test('host generation preserves explicit model, size, quality and count', async () => {
   const fetch = mockAcceptedTask();
   await plugin.getToolHandler('generateImage')!.handler({
-    prompt: 'Two spheres', model: 'gpt-image-1.5', size: '1536x1024', quality: 'high', count: 2
+    prompt: 'Two spheres', model: 'gpt-image-2.5-flare', size: '1536x1024', quality: 'high', count: 2
   } as never, context);
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
-    model: 'gpt-image-1.5', size: '1536x1024', quality: 'high', n: 2
+    model: 'gpt-image-2.5-flare', size: '1536x1024', quality: 'high', n: 2
   });
 });
 
@@ -51,10 +51,10 @@ test('host edit applies defaults while preserving the reference image', async ()
 test('host edit leaves quality unspecified for a non-legacy model', async () => {
   const fetch = mockAcceptedTask();
   await plugin.getToolHandler('editImage')!.handler({
-    prompt: 'Edit', imageUrl: 'https://example.com/image.png', model: 'dall-e-2', count: 2
+    prompt: 'Edit', imageUrl: 'https://example.com/image.png', model: 'gpt-image-2.5-flare', count: 2
   } as never, context);
   const body = JSON.parse(fetch.mock.calls[0][1].body);
-  expect(body).toMatchObject({ model: 'dall-e-2', size: '1024x1024', n: 2 });
+  expect(body).toMatchObject({ model: 'gpt-image-2.5-flare', size: '1024x1024', n: 2 });
   expect(body).not.toHaveProperty('quality');
 });
 
