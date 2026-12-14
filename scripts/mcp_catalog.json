@@ -452,7 +452,7 @@
     "magi": {
       "status": "active",
       "type": "document",
-      "alias": "magi",
+      "alias": "magi-mcp",
       "runtime_icon": "registry",
       "registry": {
         "title": "MAGI Video",

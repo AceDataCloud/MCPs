@@ -4,7 +4,7 @@
 Generate a 4–30 second 1080p video using MAGI-2 from text, frames, or reference media. Existing tasks can be retrieved individually or in batches.
 
 <!-- canonical-documentation -->
-[Documentation](https://platform.acedata.cloud/documents/magi?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen)
+[Documentation](https://platform.acedata.cloud/documents/magi-mcp?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen)
 
 ## Run locally
 

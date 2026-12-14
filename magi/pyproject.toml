@@ -15,7 +15,7 @@ test = ["pytest","pytest-cov","pytest-asyncio","respx"]
 mcp-magi = "main:main"
 
 [project.urls]
-Documentation = "https://platform.acedata.cloud/documents/magi?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen"
+Documentation = "https://platform.acedata.cloud/documents/magi-mcp?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen"
 Repository = "https://github.com/AceDataCloud/MCPs"
 
 [build-system]
