@@ -11,11 +11,11 @@ copilot plugin marketplace add AceDataCloud/MCPs
 copilot plugin install wan@acedatacloud
 ```
 
-Install Python 3.10+ and [uv](https://docs.astral.sh/uv/). Set your application key as `ACEDATACLOUD_WAN_API_TOKEN` in the shell that starts Copilot. The plugin runs the published `mcp-wan==2026.12.6.4` MCP with a service-specific tool list. The metadata tool `wan_list_resolutions` displays options. Requested processing sends the selected input to Ace Data Cloud and may spend credits. [Application keys](https://platform.acedata.cloud/console/applications) · [Pricing](https://platform.acedata.cloud/models) · [Privacy](https://platform.acedata.cloud/privacy)
+Install Python 3.10+ and [uv](https://docs.astral.sh/uv/). Set your application key as `ACEDATACLOUD_WAN_API_TOKEN` in the shell that starts Copilot. The plugin runs the published `mcp-wan==2026.12.13.0` MCP. Requested processing sends the selected input to Ace Data Cloud and may spend credits. [Application keys](https://platform.acedata.cloud/console/applications) · [Pricing](https://platform.acedata.cloud/models) · [Privacy](https://platform.acedata.cloud/privacy)
 
 ## Use in Copilot
 
-Choose a supported resolution before submitting a prompt or starting frame. For a pipeline fixture, use the completed video and verify media properties locally before adding assertions. [Skill and tools](skills/wan-fixture-review/SKILL.md)
+Check the model and resolution with `wan_list_models` and `wan_list_resolutions`. Use `wan_generate_video_all_in_one` for `happywan-prime` or `wan3.0-video-prime`. For a pipeline fixture, use the completed video and verify media properties locally before adding assertions. [Skill and tools](skills/wan-fixture-review/SKILL.md)
 
 ## Existing installations
 

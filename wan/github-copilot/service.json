@@ -1,12 +1,13 @@
 {
   "id": "wan",
   "package": "mcp-wan",
-  "version": "2026.12.6.4",
+  "version": "2026.12.13.0",
   "tools": [
     "wan_list_resolutions",
     "wan_list_models",
     "wan_generate_video",
     "wan_generate_video_from_image",
+    "wan_generate_video_all_in_one",
     "wan_get_task"
   ]
 }
