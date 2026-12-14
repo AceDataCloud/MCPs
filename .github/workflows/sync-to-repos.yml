@@ -108,6 +108,10 @@ jobs:
           DIR="${{ matrix.dir }}"
           REPO="${{ matrix.repo }}"
 
+          if [[ "$(awk -v key="$DIR:" '/^  [^ ]/{active=($1==key)} active && $1=="create_missing:"{print $2}' sync.yaml)" == true ]] && ! gh repo view "$REPO" --json name >/dev/null; then
+            gh repo create "$REPO" --public
+          fi
+
           # Clone target repo
           git clone "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" /tmp/target
           cd /tmp/target

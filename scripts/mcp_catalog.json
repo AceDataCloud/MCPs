@@ -448,6 +448,20 @@
           "mimeType": "image/png"
         }
       }
+    },
+    "magi": {
+      "status": "active",
+      "type": "document",
+      "alias": "magi",
+      "runtime_icon": "registry",
+      "registry": {
+        "title": "MAGI Video",
+        "description": "Generate MAGI-2 videos with optional audio and retrieve the original task through Ace Data Cloud.",
+        "icon": {
+          "src": "https://cdn.acedata.cloud/uploads/f11969c0-b842-52e6-a394-f75a85a46f07.png",
+          "mimeType": "image/png"
+        }
+      }
     }
   }
 }

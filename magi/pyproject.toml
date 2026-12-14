@@ -1,0 +1,35 @@
+[project]
+name = "mcp-magi"
+version = "0.1.0"
+description = "Generate MAGI-2 videos and retrieve tasks through Ace Data Cloud"
+requires-python = ">=3.10"
+readme = "README.pypi.md"
+license = {text = "MIT"}
+dependencies = ["mcp>=1.26,<2","httpx>=0.27","python-dotenv>=1","pydantic>=2","redis>=5,<7","cryptography>=42","uvicorn>=0.30","loguru>=0.7"]
+
+[project.optional-dependencies]
+dev = ["ruff","mypy"]
+test = ["pytest","pytest-cov","pytest-asyncio","respx"]
+
+[project.scripts]
+mcp-magi = "main:main"
+
+[project.urls]
+Documentation = "https://platform.acedata.cloud/documents/magi?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen"
+Repository = "https://github.com/AceDataCloud/MCPs"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["core","tools","main.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["core/","tools/","tests/","main.py","README.md","README.pypi.md","LICENSE","server.json"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.mypy]
+ignore_missing_imports = true
