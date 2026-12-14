@@ -16,12 +16,11 @@ const failed = new Set(['failed', 'failure', 'error', 'cancelled', 'canceled', '
 const pending = new Set(['pending', 'queued', 'processing', 'running', 'in_progress', 'accepted', 'submitted', 'waiting']);
 const mediaKeys = new Set(['url', 'image_url', 'media_url', 'file_url']);
 // Preserve the omitted-quality behavior of workflows created before catalog expansion.
-const legacyModels = new Set(['gpt-image-1', 'gpt-image-1.5', 'gpt-image-2']);
 
 type ImageInput = { prompt: string; model: string; size: string; quality?: string | undefined; count: number };
 
 function imagePayload(input: ImageInput): JsonObject {
-  const quality = input.quality ?? (legacyModels.has(input.model) ? 'low' : undefined);
+  const quality = input.quality ?? (input.model === 'gpt-image-2' ? 'low' : undefined);
   return {
     prompt: input.prompt,
     model: input.model,

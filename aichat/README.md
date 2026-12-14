@@ -45,7 +45,7 @@ For contract updates, the existing PlatformBackend bundle maps `claude` to `aich
 
 ## Features
 
-- **Multi-model support**: GPT-4.1, GPT-4o, GPT-5, o1, o3, o4-mini, DeepSeek, Grok, GLM, and more
+- **Multi-model support**: GPT-4.1, GPT-4o, GPT-5.5, DeepSeek, Grok, GLM, and more
 - **Multi-turn conversations**: Continue conversations using conversation IDs
 - **Stateful mode**: Optional server-side conversation state management
 - **Reference sources**: Include external references for context-aware responses
@@ -113,17 +113,15 @@ authorization or other execution conditions.
 
 ### OpenAI
 - GPT-5.6 Sol Fast: `gpt-5.6-sol-fast`, supported by both `aichat_create_conversation` and `aichat_create_conversation_v2`. Existing defaults are unchanged.
-- GPT-5 series: gpt-5.5, gpt-5.4, gpt-5.2, gpt-5.1, gpt-5, gpt-5-mini, gpt-5-nano
-- GPT-4.1 series: gpt-4.1, gpt-4.1-mini, gpt-4.1-nano
+- GPT-5 series: gpt-5.5, gpt-5.4, gpt-5.2, gpt-5.1
+- GPT-4.1 series: gpt-4.1, gpt-4.1-mini
 - GPT-4o series: gpt-4o, gpt-4o-mini
-- GPT-4 series: gpt-4, gpt-4-turbo, gpt-4-vision-preview
-- o-series: o1, o1-mini, o1-pro, o3, o3-mini, o3-pro, o4-mini
 
 ### DeepSeek
 - deepseek-v4.1-flash-1017, deepseek-v4.1-flash, deepseek-v4-flash, deepseek-flash, deepseek-v4-pro, deepseek-v3.2
 
 ### xAI
-- grok-3
+- grok-3, grok-4, grok-4.5, grok-4.7
 
 ### Zhipu AI
 - glm-5.1, glm-4.7, glm-4.6, glm-3-turbo

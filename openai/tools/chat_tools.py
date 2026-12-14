@@ -33,7 +33,7 @@ async def openai_chat_completion(
         Field(
             description=(
                 "The model to use for chat completion. Options include gpt-4.1, gpt-4o, "
-                "gpt-5, o1, o3, o4-mini, and many more. Default is gpt-4.1."
+                "gpt-6.2-sol and other published models. Default is gpt-4.1."
             )
         ),
     ] = DEFAULT_CHAT_MODEL,

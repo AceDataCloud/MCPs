@@ -3,10 +3,6 @@
   "source": "https://platform.acedata.cloud/api/v1/apis/8f01fe72-8a3e-4872-8d8d-330cde179b3a/",
   "api_path": "/openai/images/generations",
   "model_ids": [
-    "dall-e-2",
-    "dall-e-3",
-    "gpt-image-1",
-    "gpt-image-1.5",
     "gpt-image-2",
     "gpt-image-2.5-flare",
     "gpt-image-2.5-flare:reverse",
@@ -27,5 +23,6 @@
     "gpt-image-2.6-sunburst",
     "gpt-image-2.6-sunburst:reverse",
     "gpt-image-2.6-sunburst:official"
-  ]
+  ],
+  "catalog_update": "https://github.com/AceDataCloud/PlatformBackend/pull/2540"
 }

@@ -147,7 +147,7 @@ def test_openai_image_tools_expose_async_parameter():
     [
         (
             "openai_generate_image",
-            {"prompt": "a panda", "model": "gpt-image-1"},
+            {"prompt": "a panda", "model": "gpt-image-2"},
             "images_generations_async",
         ),
         (

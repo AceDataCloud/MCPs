@@ -30,7 +30,7 @@ async def aichat_create_conversation(
         Field(
             description=(
                 "The model to use for generating the answer. Options include gpt-4.1, gpt-4o, "
-                "gpt-5, o1, o3, o4-mini, deepseek-v4.1-flash, deepseek-v4-pro, grok-3, glm-4.7, and many "
+                "gpt-6.2-sol, deepseek-v4.1-flash, deepseek-v4-pro, grok-4.7, glm-4.7, and many "
                 "more. Default is gpt-4.1."
             )
         ),

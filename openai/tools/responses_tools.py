@@ -121,7 +121,7 @@ async def openai_create_response(
     for a wider range of model variants and additional features like background processing.
 
     Use this when:
-    - You need access to model-specific dated variants (e.g., o3-2025-04-16)
+    - You need access to model-specific dated variants (e.g., gpt-4.1-2025-04-14)
     - You want background processing with a task ID
     - You need access to search-preview models
 

@@ -1,15 +1,11 @@
 {
   "source": {
     "kind": "PlatformBackend bundle",
-    "revision": "1540845b79a47404a2ee550aff26391ed3379a24"
+    "revision": "ff3770e7bec367560aad9479ac42c6dd55789bfc"
   },
   "operations": {
     "generation": {
       "models": [
-        "dall-e-2",
-        "dall-e-3",
-        "gpt-image-1",
-        "gpt-image-1.5",
         "gpt-image-2",
         "gpt-image-2.5-flare",
         "gpt-image-2.5-flare:reverse",
@@ -44,10 +40,6 @@
     },
     "edit": {
       "models": [
-        "dall-e-2",
-        "dall-e-3",
-        "gpt-image-1",
-        "gpt-image-1.5",
         "gpt-image-2",
         "gpt-image-2.5-flare",
         "gpt-image-2.5-flare:reverse",

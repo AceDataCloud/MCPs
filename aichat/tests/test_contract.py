@@ -90,16 +90,6 @@ def test_v2_offers_claude_spec_models():
         "claude-opus-4-6",
         "claude-opus-4-5-20251101",
         "claude-haiku-4-5-20251001",
-        "claude-sonnet-4-5-20250929",
-        "claude-opus-4-1-20250805",
-        "claude-sonnet-4-20250514",
-        "claude-opus-4-20250514",
-        "claude-3-7-sonnet-20250219",
-        "claude-3-5-sonnet-20241022",
-        "claude-3-5-haiku-20241022",
-        "claude-3-5-sonnet-20240620",
-        "claude-3-haiku-20240307",
-        "claude-3-sonnet-20240229",
     }
     missing = spec_models - set(get_args(AiChatV2Model))
     assert not missing, f"AiChatV2Model is missing Claude spec models {sorted(missing)}"
