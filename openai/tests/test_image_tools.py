@@ -11,6 +11,44 @@ from core.server import mcp
 from tools import image_tools
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("model", ["dall-e-2", "dall-e-3", "gpt-image-1", "gpt-image-1.5"])
+@pytest.mark.parametrize("name", ["openai_generate_image", "openai_edit_image"])
+async def test_retired_image_models_are_rejected_before_submission(monkeypatch, model, name):
+    async def unexpected_request(**_kwargs):
+        pytest.fail("retired model reached the API")
+
+    monkeypatch.setattr(image_tools.client, "images_generations", unexpected_request)
+    monkeypatch.setattr(image_tools.client, "images_edits", unexpected_request)
+    with pytest.raises(ToolError, match="model"):
+        await mcp.call_tool(
+            name, {"model": model, "prompt": "A panda", "image": "https://example.com/base.png"}
+        )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("name", "method"),
+    [
+        ("openai_generate_image", "images_generations"),
+        ("openai_edit_image", "images_edits"),
+    ],
+)
+async def test_image_tools_use_public_default_when_model_is_omitted(monkeypatch, name, method):
+    calls = []
+
+    async def submit(**payload):
+        calls.append(payload)
+        return {"task_id": "fixture-task"}
+
+    monkeypatch.setattr(image_tools.client, method, submit)
+    tool = next(tool for tool in mcp._tool_manager.list_tools() if tool.name == name)
+    assert tool.parameters["properties"]["model"]["default"] == "gpt-image-2"
+    await mcp.call_tool(name, {"prompt": "A panda", "image": "https://example.com/base.png"})
+    assert len(calls) == 1
+    assert calls[0]["model"] == "gpt-image-2"
+
+
 def test_openai_edit_image_schema_accepts_single_or_multiple_images():
     """The MCP schema must expose the API's string-or-array contract."""
     tool = next(tool for tool in mcp._tool_manager.list_tools() if tool.name == "openai_edit_image")
@@ -85,7 +123,7 @@ async def test_openai_generate_image_submits_async(monkeypatch):
 
     monkeypatch.setattr(image_tools.client, "images_generations", mock_images_generations)
 
-    await image_tools.openai_generate_image(prompt="a panda", model="gpt-image-1")
+    await image_tools.openai_generate_image(prompt="a panda", model="gpt-image-2")
 
     assert captured_payload["async"] is True
 
@@ -101,7 +139,7 @@ async def test_openai_generate_image_uses_auto_size_by_default(monkeypatch):
 
     monkeypatch.setattr(image_tools.client, "images_generations", mock_images_generations)
 
-    await image_tools.openai_generate_image(prompt="a panda", model="gpt-image-1")
+    await image_tools.openai_generate_image(prompt="a panda", model="gpt-image-2")
 
     assert captured_payload["size"] == "auto"
 
@@ -125,7 +163,7 @@ async def test_openai_generate_image_defers_to_explicit_callback_url(monkeypatch
 
     await image_tools.openai_generate_image(
         prompt="a panda",
-        model="gpt-image-1",
+        model="gpt-image-2",
         callback_url="https://example.com/hook",
     )
 
@@ -147,7 +185,7 @@ def test_openai_image_tools_expose_async_parameter():
     [
         (
             "openai_generate_image",
-            {"prompt": "a panda", "model": "gpt-image-1"},
+            {"prompt": "a panda", "model": "gpt-image-2"},
             "images_generations_async",
         ),
         (
@@ -199,7 +237,7 @@ async def test_openai_generate_image_preserves_explicit_sync(monkeypatch):
 
     await image_tools.openai_generate_image(
         prompt="a panda",
-        model="gpt-image-1",
+        model="gpt-image-2",
         async_=False,
     )
 

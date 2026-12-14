@@ -45,7 +45,7 @@ For contract updates, the existing PlatformBackend bundle maps `claude` to `aich
 
 ## Features
 
-- **Multi-model support**: GPT-4.1, GPT-4o, GPT-5, o1, o3, o4-mini, DeepSeek, Grok, GLM, and more
+- **Multi-model support**: GPT-6.3 Astra, GPT-5.5, GPT-4.1, GPT-4o, DeepSeek, Grok, GLM, and public reasoning aliases
 - **Multi-turn conversations**: Continue conversations using conversation IDs
 - **Stateful mode**: Optional server-side conversation state management
 - **Reference sources**: Include external references for context-aware responses
@@ -112,12 +112,12 @@ authorization or other execution conditions.
 ## Supported Models
 
 ### OpenAI
+- GPT-6.3 Astra: `gpt-6.3-astra`, available in both conversation tools and `aichat_create_message`. Keep the tool's own input format: conversations use `question`; native Messages requires `messages` and `max_tokens`. Existing defaults are unchanged. See [current model pricing](https://platform.acedata.cloud/services/openai?tab=pricing&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 - GPT-5.6 Sol Fast: `gpt-5.6-sol-fast`, supported by both `aichat_create_conversation` and `aichat_create_conversation_v2`. Existing defaults are unchanged.
-- GPT-5 series: gpt-5.5, gpt-5.4, gpt-5.2, gpt-5.1, gpt-5, gpt-5-mini, gpt-5-nano
-- GPT-4.1 series: gpt-4.1, gpt-4.1-mini, gpt-4.1-nano
+- GPT-5 series: gpt-5.5, gpt-5.4, gpt-5.2, gpt-5.1
+- GPT-4.1 series: gpt-4.1, gpt-4.1-mini
 - GPT-4o series: gpt-4o, gpt-4o-mini
-- GPT-4 series: gpt-4, gpt-4-turbo, gpt-4-vision-preview
-- o-series: o1, o1-mini, o1-pro, o3, o3-mini, o3-pro, o4-mini
+- Public reasoning aliases such as `o3-all` and `o4-mini-all` require the v1 conversation tool. Use `aichat_list_models` for the exact choices per endpoint; do not strip alias suffixes.
 
 ### DeepSeek
 - deepseek-v4.1-flash-1017, deepseek-v4.1-flash, deepseek-v4-flash, deepseek-flash, deepseek-v4-pro, deepseek-v3.2
@@ -126,7 +126,8 @@ authorization or other execution conditions.
 - grok-3
 
 ### Zhipu AI
-- glm-5.1, glm-4.7, glm-4.6, glm-3-turbo
+- glm-5.4, glm-5.3-flash, glm-5.3-flashx, glm-5.3, glm-5.2, glm-5, glm-5-turbo, glm-5.1, glm-4.7, glm-4.6, glm-4.5, glm-4.5v, glm-3-turbo
+- The three newest IDs work in both conversation tools and `aichat_create_message`; keep each tool's own input format and check account access.
 
 ### Google Gemini
 

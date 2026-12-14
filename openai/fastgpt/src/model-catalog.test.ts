@@ -4,6 +4,15 @@ import { GENERATION_MODELS, EDIT_MODELS } from './model-catalog.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 
+for (const child of ['generateImage', 'editImage']) {
+  test.each(['dall-e-2', 'dall-e-3', 'gpt-image-1', 'gpt-image-1.5'])(`${child} rejects retired model %s before submission`, async (model) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(plugin.getToolHandler(child)!.handler({ prompt: 'Image', imageUrl: 'https://example.com/source.png', model } as never, { secrets: { apiKey: 'fixture-key' } } as never)).rejects.toThrow();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+}
+
 for (const [child, models, path] of [
   ['generateImage', GENERATION_MODELS, '/openai/images/generations'],
   ['editImage', EDIT_MODELS, '/openai/images/edits']
@@ -21,7 +30,7 @@ for (const [child, models, path] of [
     const body = JSON.parse(request.body);
     expect(body).toMatchObject({ model, size: '1024x1024', n: 1, async: true });
     expect(request.headers.Authorization).toBe('Bearer fixture-key');
-    if (['gpt-image-1', 'gpt-image-1.5', 'gpt-image-2'].includes(model)) expect(body.quality).toBe('low');
+    if (model === 'gpt-image-2') expect(body.quality).toBe('low');
     else expect(body).not.toHaveProperty('quality');
     if (child === 'editImage') expect(body.image).toBe('https://example.com/source.png');
   });
@@ -38,8 +47,8 @@ test('existing omitted model and explicit quality keep their behavior', async ()
 });
 
 test('operation-specific quality choices follow the API contracts', () => {
-  expect(plugin.getToolHandler('generateImage')!.inputSchema.parse({ prompt: 'Image', model: 'dall-e-3', quality: 'hd' }).quality).toBe('hd');
-  expect(() => plugin.getToolHandler('editImage')!.inputSchema.parse({ prompt: 'Image', imageUrl: 'https://example.com/source.png', model: 'dall-e-3', quality: 'hd' })).toThrow();
+  expect(plugin.getToolHandler('generateImage')!.inputSchema.parse({ prompt: 'Image', model: 'gpt-image-2', quality: 'high' }).quality).toBe('high');
+  expect(() => plugin.getToolHandler('editImage')!.inputSchema.parse({ prompt: 'Image', imageUrl: 'https://example.com/source.png', model: 'gpt-image-2', quality: 'hd' })).toThrow();
   for (const child of ['generateImage', 'editImage']) {
     expect(plugin.getToolHandler(child)!.inputSchema.parse({ prompt: 'Image', imageUrl: 'https://example.com/source.png', model: 'gpt-image-2.6-flare', quality: 'max' }).quality).toBe('max');
   }

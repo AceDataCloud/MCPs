@@ -74,7 +74,7 @@ async def openai_list_chat_models() -> str:
     """List all available chat completion models.
 
     Shows all models available for the chat completions and responses endpoints,
-    including GPT-4, GPT-4o, GPT-5, and o-series models.
+    including GPT-6.3 Astra and the endpoint-specific public reasoning aliases.
 
     Returns:
         Table of all chat models with descriptions.
@@ -102,9 +102,7 @@ async def openai_list_image_models() -> str:
 
 | Model                | Description                                        |
 |----------------------|----------------------------------------------------|
-| gpt-image-1          | GPT Image 1 - versatile image generation (default)|
-| gpt-image-1.5        | GPT Image 1.5 - improved quality                  |
-| gpt-image-2          | GPT Image 2 - established default                |
+| gpt-image-2          | GPT Image 2 - default for generation and editing |
 | gpt-image-2.5-flare  | GPT Image 2.5 Flare - faster generation           |
 | gpt-image-2.6-flare  | GPT Image 2.6 Flare - faster generation           |
 | gpt-image-2.5-flare:reverse | Explicit alias of gpt-image-2.5-flare      |
@@ -119,8 +117,6 @@ async def openai_list_image_models() -> str:
 | gpt-image-2.6-sunburst:official | GPT Image 2.6 Sunburst official mode   |
 | gpt-image-2:reverse  | GPT Image 2 reverse mode                          |
 | gpt-image-2:official | GPT Image 2 official mode                         |
-| dall-e-3             | DALL-E 3 - high quality artistic generation       |
-| dall-e-2             | DALL-E 2 - legacy image generation                |
 | nano-banana          | Nano Banana - fast, efficient generation          |
 | nano-banana-2-lite   | Nano Banana 2 Lite - lightweight version          |
 | nano-banana-2        | Nano Banana 2 - improved version                  |
@@ -146,8 +142,6 @@ async def openai_list_image_models() -> str:
 | 2448x3264   | 3:4             | 4K Tall           |
 | 3840x2160   | 16:9            | 4K Landscape      |
 | 2160x3840   | 9:16            | 4K Portrait       |
-| 256x256     | 1:1             | Small, legacy (dall-e-2)     |
-| 512x512     | 1:1             | Medium, legacy (dall-e-2)    |
 | auto        | Varies          | Model chooses                |
 | WIDTHxHEIGHT | Custom         | GPT Image 2/2.5/2.6: valid dims |
 
@@ -162,8 +156,6 @@ async def openai_list_image_models() -> str:
 | max       | GPT Image 2.5/2.6 Flare/Sunburst only (including :reverse and :official) |
 | medium    | Balanced quality/speed                         |
 | low       | Faster, lower quality                          |
-| hd        | High detail (dall-e-3 only)                    |
-| standard  | Standard detail (DALL-E; only option for dall-e-2) |
 
 GPT Image 2/2.5 unsuffixed models and their :reverse aliases bill per successful image
 (base price: 0.19 Credits/image; check current account pricing and usage).
@@ -253,17 +245,16 @@ Billing support does not expand the tools' published model lists or grant access
 ### Image Generation
 **openai_generate_image** - Create images from text descriptions (async: returns a task_id, poll openai_get_task)
 - prompt: Image description (required)
-- model: Image model (default: gpt-image-1)
+- model: Image model (default: gpt-image-2)
 - size: Image dimensions (default: auto)
 - quality: Output quality (default: auto)
 - n: Number of images (1-10)
-- style: vivid or natural (dall-e-3)
 
 ### Image Editing
 **openai_edit_image** - Modify existing images (async: returns a task_id, poll openai_get_task)
 - image: Reference image URL (required)
 - prompt: Edit description (required)
-- model: Image model (default: gpt-image-1)
+- model: Image model (default: gpt-image-2)
 - input_fidelity: How closely to follow reference
 
 ### Text Embeddings
@@ -340,7 +331,7 @@ openai_chat_completion(
 # Image work is asynchronous: this returns a task_id, not the image itself.
 result = openai_generate_image(
     prompt="A futuristic city with flying cars at sunset, photorealistic",
-    model="gpt-image-1",
+    model="gpt-image-2",
     size="1792x1024"
 )
 # Poll until the task reports finished_at, then read response.data[].url
@@ -352,7 +343,7 @@ openai_get_task(id=result["task_id"])
 result = openai_edit_image(
     image="https://example.com/photo.jpg",
     prompt="Add a rainbow in the sky",
-    model="gpt-image-1"
+    model="gpt-image-2"
 )
 openai_get_task(id=result["task_id"])
 ```
@@ -384,7 +375,7 @@ with open("speech.mp3", "wb") as f:
 # Every image call is async. Poll by the returned task_id...
 result = openai_generate_image(
     prompt="A watercolor cat on a desk",
-    model="gpt-image-1"
+    model="gpt-image-2"
 )
 openai_get_task(id=result["task_id"])
 
@@ -392,7 +383,7 @@ openai_get_task(id=result["task_id"])
 # Supplying callback_url additionally POSTs the result to your webhook.
 openai_generate_image(
     prompt="A watercolor cat on a desk",
-    model="gpt-image-1",
+    model="gpt-image-2",
     callback_url="https://webhook.site/your-uuid",
     trace_id="my-custom-trace-001"
 )
@@ -401,7 +392,7 @@ openai_get_task(trace_id="my-custom-trace-001")
 
 ## Best Practices
 
-1. **Model selection**: Use gpt-4.1 for general tasks, o4-mini for complex reasoning
+1. **Model selection**: Use gpt-4.1 for general tasks; use openai_list_chat_models for endpoint-specific reasoning choices
 2. **Temperature**: Lower (0.1-0.3) for factual tasks, higher (0.7-1.0) for creative tasks
 3. **Tokens**: Set max_tokens when you need predictable response lengths
 4. **Images**: Use 1024x1024 for general images, larger for detail-rich content

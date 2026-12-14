@@ -34,7 +34,7 @@ For **401**, check which auth route the client used and whether the token or OAu
 
 - **Text to Video** - Create AI-generated videos from text prompts
 - **Image to Video** - Generate videos using reference images
-- **Multiple Models** - Support for 5 Wan models (wan2.6-t2v, wan2.6-i2v, wan2.6-r2v, wan2.6-i2v-flash, wan3.0-video)
+- **Multiple Models** - Wan 2.6, Wan 3 and HappyWan, including Wan 3 Prime and HappyWan Prime
 - **Multiple Resolutions** - 480P (draft), 720P (default), 1080P (high quality)
 - **Audio Support** - Generate videos with sound
 - **Character Transfer** - Extract character appearance via reference videos (wan2.6-r2v)
@@ -46,6 +46,7 @@ For **401**, check which auth route the client used and whether the token or OAu
 |------|-------------|
 | `wan_generate_video` | Generate AI video from a text prompt using Wan. |
 | `wan_generate_video_from_image` | Generate AI video using a reference image as the starting frame. |
+| `wan_generate_video_all_in_one` | Generate Wan 3 or HappyWan from text, frames or reference media; supports Prime models. |
 | `wan_get_task` | Query the status and result of a video generation task. |
 | `wan_get_tasks_batch` | Query multiple video generation tasks at once. |
 | `wan_list_models` | List all available Wan models for video generation. |
@@ -60,11 +61,20 @@ For **401**, check which auth route the client used and whether the token or OAu
 | `wan2.6-i2v`       | Image to video            | Standard image-to-video generation      |
 | `wan2.6-r2v`       | Reference video-to-video  | Character extraction and transfer       |
 | `wan2.6-i2v-flash` | Fast image to video       | Quick preview, lower quality            |
-| `wan3.0-video`     | Text to video             | Video generation with optional media    |
+| `wan3.0-video`     | Text, frames or references | All-in-one generation with optional media |
+| `wan3.0-video-prime` | Accelerated Wan 3 | Same Wan 3 inputs and duration limits |
+| `happywan` | Text, frames, references, edit or extend | All-in-one HappyWan generation |
+| `happywan-prime` | Accelerated HappyWan | Same HappyWan inputs and duration limits |
 
 ## API parameter behavior
 
 `wan_generate_video` accepts `shot_type="single"` or `"multi"` for supported text-to-video models, matching the image tool and public API.
+
+Use `wan_generate_video_all_in_one` for Wan 3 or HappyWan, selecting the exact model ID above. Wan 3 accepts 2–30 seconds; HappyWan accepts 2–45 seconds; both accept `duration: -1` for automatic duration. Resolutions are `480P`, `720P` and `1080P`. Supply a nonempty prompt or media, and keep first/last frames separate from reference media.
+
+HappyWan supports up to 50 reference images, 10 reference videos and 10 reference audio clips; video and audio each have a 45-second combined input limit. It supports `21:9` in addition to the Wan 3 ratios, but not `seed`, `file` or `link` media. For editing, provide a reference video, `reference_task_type: "edit"`, `ratio: "adaptive"` and `duration: -1`. Extension uses `reference_task_type: "extend"`, a reference video and adaptive ratio. Set `return_last_frame: true` for a final-frame URL, or `output_format: "mov"` instead of MP4.
+
+Keep the original task ID and query `wan_get_task` to completion; for HappyWan read the finished video from `response.data.video_url` and the optional frame from `response.data.last_frame_url`. Reference-video billing uses input plus actual output seconds. Wan 3 Prime's `usage.served_model` identifies the public execution tier used for the final rate; check task `cost` and [current pricing](https://platform.acedata.cloud/services/wan?tab=pricing&utm_source=github&utm_medium=referral&utm_campaign=evergreen). See the [API guide](https://platform.acedata.cloud/documents/wan-videos?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) for model-specific constraints.
 
 ## Client setup
 

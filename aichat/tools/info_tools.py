@@ -129,7 +129,7 @@ aichat_create_conversation(
 ```
 aichat_create_conversation(
     question="Solve this step by step: If x^2 + 5x + 6 = 0, find x.",
-    model="o3-mini"
+    model="o3-mini-all"
 )
 ```
 
@@ -177,7 +177,7 @@ not `/kimi/chat/completions`; it does not expose `reasoning_effort`.
 
 ## Notes
 - The `conversation_id` from the response can be used to continue the conversation
-- Use reasoning models (o1, o3, o4-mini) for complex math or logic problems
+- Use the exact v1 reasoning aliases (for example o3-all or o4-mini-all) for complex math or logic problems
 - Use DeepSeek models for tasks requiring deep reasoning
 - Use search-preview models for questions requiring web search
 - Bearer token authentication is required

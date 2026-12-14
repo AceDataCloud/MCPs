@@ -6,8 +6,14 @@ from core.tool_annotations import READ
 
 @mcp.tool(annotations=READ)
 async def minimax_list_models() -> str:
-    """Describe the MiniMax H3 model and supported input modes."""
-    return """MiniMax H3 Video Model
+    """Describe MiniMax M4 chat and H3 video models and supported inputs."""
+    return """MiniMax Models
+
+MiniMax-M4: chat with text, image and video input, reasoning, and function tools.
+Use minimax_chat_completion; read choices[0].message.content, tool_calls and usage.
+Chat returns a complete response, not a video task ID.
+
+MiniMax H3 Video Model
 
 | Model | Inputs | Duration | Ratios |
 |---|---|---|---|
@@ -23,10 +29,13 @@ Mode inference:
 
 @mcp.tool(annotations=READ)
 async def minimax_list_actions() -> str:
-    """List MiniMax H3 generation and task tools."""
-    return """MiniMax H3 Tools
+    """List MiniMax chat, video generation and task tools."""
+    return """MiniMax Tools
 
-Generation:
+Chat:
+- minimax_chat_completion (MiniMax-M4, complete JSON response; no task polling)
+
+Video generation:
 - minimax_generate_video_from_text
 - minimax_generate_video_from_images
 - minimax_generate_video_from_audio

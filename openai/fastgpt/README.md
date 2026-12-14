@@ -58,9 +58,9 @@ Existing tasks created with `response_format: b64_json` return their images in `
 
 ## Published image model catalog
 
-Both generation and editing expose all 24 model IDs in their current public image API contracts, including GPT Image 2.6, reverse/official variants, DALL-E and Nano Banana compatibility IDs. The choices and operation-specific quality options are generated from [the contract snapshot](https://github.com/AceDataCloud/MCPs/blob/main/openai/fastgpt/contracts/image-models.json), not maintained as separate handwritten lists.
+Both generation and editing expose all 20 model IDs in their current public image API contracts, including GPT Image 2.6, reverse/official variants and Nano Banana compatibility IDs. Retired DALL-E 2/3 and GPT Image 1/1.5 IDs are rejected before submission. The choices and operation-specific quality options are generated from [the contract snapshot](https://github.com/AceDataCloud/MCPs/blob/main/openai/fastgpt/contracts/image-models.json), not maintained as separate handwritten lists.
 
-Existing tool IDs and workflow fields are unchanged. The default model remains `gpt-image-2`, size `1024x1024` and count `1`. When quality is omitted, the original GPT Image 1/1.5/2 models retain their previous `low` setting. Newly added models omit quality and use the API's model-specific default, so DALL-E is not forced to use an unsupported GPT quality. Explicit quality is preserved; select a quality and size supported by that model. The common default square size and one image are valid for DALL-E 2 and DALL-E 3.
+Existing tool IDs and workflow fields are unchanged. The default model remains `gpt-image-2`, size `1024x1024` and count `1`. When quality is omitted, `gpt-image-2` retains its previous `low` setting. Other published models omit quality and use the API's model-specific default. Explicit quality is preserved; select a quality and size supported by that model.
 
 ### Refreshing the source catalog
 

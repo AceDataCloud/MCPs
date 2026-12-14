@@ -137,7 +137,7 @@ class MinimaxClient:
                     data = result.get("data", [])
                     if data and isinstance(data, list) and data[0].get("video_url"):
                         logger.info(f"Video URL: {data[0].get('video_url')}")
-                else:
+                elif result.get("success") is False:
                     logger.warning(f"API returned success=false: {result.get('error', {})}")
 
                 return result  # type: ignore[no-any-return]
@@ -160,6 +160,10 @@ class MinimaxClient:
         """Generate video using the videos endpoint."""
         logger.info(f"Generating video with model: {kwargs.get('model', 'MiniMax-H3')}")
         return await self.request("/minimax/videos", kwargs)
+
+    async def chat_completions(self, **kwargs: Any) -> dict[str, Any]:
+        """Create a MiniMax chat completion."""
+        return await self.request("/minimax/chat/completions", kwargs)
 
     async def query_task(self, **kwargs: Any) -> dict[str, Any]:
         """Query task status using the tasks endpoint."""

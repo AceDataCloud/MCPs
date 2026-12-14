@@ -7,7 +7,7 @@ description: Preflight transparent UI icons for visible content and edge padding
 
 For an edit, start with the supplied image and describe the change. For a new image, select supported dimensions and quality from the tool schema. Return the image for the selected task.
 
-Start with `openai_list_image_models` for service options. Use the actual schema of the selected tool for its inputs. Media processing uses the user's Ace account when requested. For asynchronous operations, return the original task ID, query that task for completion and use the final result link. Retain upstream failures and pending states.
+Start with `openai_list_image_models` for currently published service options. Generation and editing default to `gpt-image-2`; preserve the exact selected public model ID and any `:reverse` or `:official` suffix. Use the actual schema of the selected tool for its inputs, rather than a retired model from an older workflow. Media processing uses the user's Ace account when requested. For asynchronous operations, return the original task ID, query that task for completion and use the final result link. Retain upstream failures and pending states.
 
 ## Offline repository workflow
 
