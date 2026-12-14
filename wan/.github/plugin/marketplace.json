@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "wan",
-      "version": "2026.1208.0",
+      "version": "2026.1214.0",
       "description": "Create Wan video and check original task results for media-pipeline fixtures.",
       "author": {
         "name": "Ace Data Cloud",
