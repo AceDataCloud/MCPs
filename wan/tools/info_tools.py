@@ -21,6 +21,11 @@ async def wan_list_models() -> str:
 | wan2.6-i2v       | image2video  | Standard image-to-video                  | Animate an image             |
 | wan2.6-r2v       | image2video  | Reference video-to-video                 | Character/timbre extraction  |
 | wan2.6-i2v-flash | image2video  | Fast image-to-video                      | Quick image animation        |
+| wan2.6-r2v-flash | reference | Fast image/video references, optional sound | wan_generate_video_2_7 |
+| wan2.7-t2v | text | Text to video with optional driving audio URL | wan_generate_video_2_7 |
+| wan2.7-i2v | frames | First/last frame or clip continuation | wan_generate_video_2_7 |
+| wan2.7-r2v | reference | Images, video, optional first frame and reference voice | wan_generate_video_2_7 |
+| wan2.7-videoedit | edit | One source video with optional reference images | wan_generate_video_2_7 |
 | wan3.0-video     | text2video   | Video generation with optional media     | Advanced video generation    |
 | happywan | all-in-one | Text, frames, references, editing and extension | Use wan_generate_video_all_in_one with model=happywan; 2–45s or -1 |
 
@@ -84,6 +89,8 @@ Information:
 - wan_list_models: Show available models and constraints
 - wan_list_resolutions: Show available resolutions
 - wan_list_actions: Show this action reference (you are here)
+
+Wan 2.7 and R2V Flash: wan_generate_video_2_7 -> wan_get_task. Both resolutions are 720P and 1080P.
 
 Workflow Examples:
 1. Text to video: wan_generate_video -> wan_get_task

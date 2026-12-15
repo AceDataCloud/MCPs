@@ -359,3 +359,65 @@ async def wan_generate_video_all_in_one(
     if callback_url:
         payload["callback_url"] = callback_url
     return format_video_result(await client.generate_video(**payload))
+
+
+@mcp.tool(
+    annotations=EXTERNAL_WRITE.model_copy(
+        update={"title": "Generate or edit a Wan 2.7 or reference Flash video"}
+    )
+)
+async def wan_generate_video_2_7(
+    model: Literal[
+        "wan2.7-t2v", "wan2.7-i2v", "wan2.7-r2v", "wan2.7-videoedit", "wan2.6-r2v-flash"
+    ],
+    prompt: str = "",
+    media: Annotated[
+        list[dict[str, str]] | None,
+        Field(
+            description="Typed input URLs. Use first_frame/last_frame/driving_audio or first_clip for I2V, reference_image/reference_video for R2V, and video plus optional reference images for editing."
+        ),
+    ] = None,
+    resolution: Literal["720P", "1080P"] = "720P",
+    duration: Annotated[
+        int | None,
+        Field(
+            ge=0,
+            le=15,
+            description="2–15s. With reference video or Flash: 2–10s. Edit: omit or use 0 to keep the source length.",
+        ),
+    ] = None,
+    ratio: Literal["16:9", "9:16", "1:1", "4:3", "3:4"] | None = None,
+    audio: Annotated[
+        bool | None,
+        Field(
+            description="Reference Flash sound, billed at the corresponding rate. Default false."
+        ),
+    ] = None,
+    audio_url: str | None = None,
+    audio_setting: Literal["auto", "origin"] | None = None,
+    negative_prompt: str | None = None,
+    prompt_extend: bool | None = None,
+    seed: Annotated[int | None, Field(ge=0, le=2147483647)] = None,
+    watermark: bool = False,
+    callback_url: str | None = None,
+) -> str:
+    """Generate from text, frames, or references, or edit a source video. Reference video and editing bill input and output time."""
+    payload = {
+        "model": model,
+        "prompt": prompt,
+        "media": media,
+        "resolution": resolution,
+        "duration": duration,
+        "ratio": ratio,
+        "audio": audio,
+        "audio_url": audio_url,
+        "audio_setting": audio_setting,
+        "negative_prompt": negative_prompt,
+        "prompt_extend": prompt_extend,
+        "seed": seed,
+        "watermark": watermark,
+        "callback_url": callback_url,
+    }
+    return format_video_result(
+        await client.generate_video(**{k: v for k, v in payload.items() if v is not None})
+    )

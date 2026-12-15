@@ -182,3 +182,19 @@ async def test_happywan_all_in_one_dispatch(monkeypatch, model):
     assert generate.await_args.kwargs["duration"] == 45
     assert generate.await_args.kwargs["output_format"] == "mov"
     assert generate.await_args.kwargs["return_last_frame"] is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "model", ["wan2.6-r2v-flash", "wan2.7-t2v", "wan2.7-i2v", "wan2.7-r2v", "wan2.7-videoedit"]
+)
+async def test_new_video_models_keep_exact_id_and_omit_unspecified_fields(model, monkeypatch):
+    captured = {}
+
+    async def generate_video(**fields):
+        captured.update(fields)
+        return {"success": True, "task_id": "test-task"}
+
+    monkeypatch.setattr(video_tools.client, "generate_video", generate_video)
+    await video_tools.wan_generate_video_2_7(model=model, prompt="boat")
+    assert captured == {"model": model, "prompt": "boat", "resolution": "720P", "watermark": False}
