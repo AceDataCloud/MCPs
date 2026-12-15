@@ -38,7 +38,7 @@ const outputSchema = z.object({
 
 const generateInput = z.object({
   prompt: z.string().trim().min(1).max(10000).meta({ title: 'Prompt', isToolParam: true } satisfies InputSchemaMetaType),
-  model: z.string().trim().min(1).max(256).default('chirp-v6').meta({ title: 'Model' } satisfies InputSchemaMetaType),
+  model: z.string().trim().min(1).max(256).default('chirp-v6').describe('Use chirp-v6.1 or chirp-v6.1-wild for Suno V6.1.').meta({ title: 'Model' } satisfies InputSchemaMetaType),
   instrumental: z.boolean().default(true).meta({ title: 'Instrumental' } satisfies InputSchemaMetaType),
   duration: z.number().int().min(10).max(360).default(10).meta({ title: 'Duration' } satisfies InputSchemaMetaType),
 });
@@ -126,7 +126,7 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataSuno',
-    version: '0.2.9',
+    version: '0.2.10',
     name: { en: 'Suno by Ace Data Cloud', 'zh-CN': 'Suno 音乐 · Ace Data Cloud' },
     description: {
       en: 'Generate Suno music and lyrics, refine style, extract a short vocal clip, and retrieve the original task.',

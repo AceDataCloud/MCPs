@@ -6,11 +6,11 @@ afterEach(() => vi.unstubAllGlobals());
 test('submits one generation to the fixed service endpoint', async () => {
   const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ task_id: 'task-1', status: 'pending' }), { status: 200 }));
   vi.stubGlobal('fetch', fetch);
-  const result = await submitGeneration({"prompt": "A short gentle instrumental piano melody for a sunrise, no vocals.", "model": "chirp-v6", "instrumental": true, "duration": 10}, 'test-key');
+  const result = await submitGeneration({"prompt": "A short gentle instrumental piano melody for a sunrise, no vocals.", "model": "chirp-v6.1-wild", "instrumental": true, "duration": 10}, 'test-key');
   expect(result).toMatchObject({ taskId: 'task-1', status: 'pending', success: false });
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch.mock.calls[0][0]).toBe('https://api.acedata.cloud/suno/audios');
-  expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({"prompt": "A short gentle instrumental piano melody for a sunrise, no vocals.", "model": "chirp-v6", "instrumental": true, "duration": 10, "action": "generate", "custom": false});
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({"prompt": "A short gentle instrumental piano melody for a sunrise, no vocals.", "model": "chirp-v6.1-wild", "instrumental": true, "duration": 10, "action": "generate", "custom": false});
 });
 
 test('retrieves the same task and its terminal media URL without generating', async () => {
