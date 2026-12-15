@@ -7,6 +7,7 @@ per-model credit pricing.
 
 from typing import Annotated, Any
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -20,7 +21,7 @@ async def _catalog() -> dict[str, Any]:
     return result if isinstance(result, dict) else {}
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List model catalog"))
 async def acedatacloud_list_model_catalog(
     modality: Annotated[
         str | None,
@@ -55,7 +56,7 @@ async def acedatacloud_list_model_catalog(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get model"))
 async def acedatacloud_get_model(
     model: Annotated[
         str,

@@ -3,6 +3,7 @@
 import json
 from typing import Annotated, Any
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -19,7 +20,7 @@ from core.types import (
 )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a conversation"))
 async def aichat_create_conversation(
     question: Annotated[
         str | None,
@@ -141,7 +142,7 @@ async def aichat_create_conversation(
         return json.dumps({"error": "Error creating conversation", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a v2 conversation"))
 async def aichat_create_conversation_v2(
     model: Annotated[
         AiChatV2Model | None,

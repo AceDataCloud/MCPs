@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -10,7 +11,7 @@ from core.server import mcp
 from core.utils import confirmation_required, dumps, error_json
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get translation capabilities"))
 async def acedatacloud_get_translation_capabilities() -> str:
     """List models and fields that support automatic translation."""
     try:
@@ -19,7 +20,7 @@ async def acedatacloud_get_translation_capabilities() -> str:
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Enable translation"))
 async def acedatacloud_enable_translation(
     model: Annotated[str, Field(description="Capability model alias.")],
     object_id: Annotated[str, Field(description="Target object UUID.")],
@@ -37,7 +38,7 @@ async def acedatacloud_enable_translation(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Disable translation"))
 async def acedatacloud_disable_translation(
     model: Annotated[str, Field(description="Capability model alias.")],
     object_id: Annotated[str, Field(description="Target object UUID.")],
@@ -59,7 +60,7 @@ async def acedatacloud_disable_translation(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List email preferences"))
 async def acedatacloud_list_email_preferences() -> str:
     """List the caller's product update, promotion, and newsletter preferences."""
     try:
@@ -68,7 +69,7 @@ async def acedatacloud_list_email_preferences() -> str:
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update email preference"))
 async def acedatacloud_update_email_preference(
     topic: Annotated[
         Literal["product_updates", "promotions", "newsletter"], Field(description="Email topic.")
@@ -89,7 +90,7 @@ async def acedatacloud_update_email_preference(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Report content"))
 async def acedatacloud_report_content(
     service: Annotated[str, Field(description="Service identifier.")],
     target_id: Annotated[str, Field(description="Reported content/task identifier.")],

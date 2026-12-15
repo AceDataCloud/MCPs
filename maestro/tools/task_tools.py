@@ -3,6 +3,7 @@
 import asyncio
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -43,7 +44,7 @@ def _compact_task(data: dict, *, include_output: bool = False) -> dict:
     return summary
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get a Maestro task result"))
 async def maestro_get_task(
     task_id: Annotated[
         str,
@@ -66,7 +67,7 @@ async def maestro_get_task(
     return format_task_result(_compact_task(data, include_output=True) if compact else data)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Maestro tasks"))
 async def maestro_list_tasks(
     limit: Annotated[
         int,

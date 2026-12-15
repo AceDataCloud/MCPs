@@ -28,7 +28,7 @@ class FishReference(BaseModel):
     text: str = Field(min_length=1, max_length=10_000)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Convert text to speech"}))
 async def fish_generate_audio(
     text: Annotated[
         str | None,

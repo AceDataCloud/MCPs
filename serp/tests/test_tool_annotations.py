@@ -17,6 +17,7 @@ async def test_catalog_distinguishes_local_reference_from_billable_search():
         public = tool.model_dump(by_alias=True, exclude_none=True)
         assert public["title"]
         hints = public["annotations"]
+        assert hints["title"] == public["title"]
         assert hints["readOnlyHint"] is True
         assert hints["destructiveHint"] is False
         is_search = tool.name.startswith("serp_google_")

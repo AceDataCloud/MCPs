@@ -4,7 +4,7 @@ from core.server import mcp
 from core.tool_annotations import READ
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List Wan models"}))
 async def wan_list_models() -> str:
     """List all available Wan video generation models.
 
@@ -38,7 +38,7 @@ Recommended: wan2.6-t2v for text-only, wan2.6-i2v for image animation.
 """
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List Wan video resolutions"}))
 async def wan_list_resolutions() -> str:
     """List all available resolutions for Wan video generation.
 
@@ -61,7 +61,7 @@ Recommended: 720P for most content, 1080P for final output.
 """
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List Wan actions"}))
 async def wan_list_actions() -> str:
     """List all available Wan API actions and corresponding tools.
 

@@ -4,7 +4,7 @@ from core.server import mcp
 from core.tool_annotations import READ
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List MiniMax models"}))
 async def minimax_list_models() -> str:
     """Describe MiniMax M4 chat and H3 video models and supported inputs."""
     return """MiniMax Models
@@ -27,7 +27,7 @@ Mode inference:
 """
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List MiniMax actions"}))
 async def minimax_list_actions() -> str:
     """List MiniMax chat, video generation and task tools."""
     return """MiniMax Tools

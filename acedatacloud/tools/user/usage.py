@@ -3,6 +3,7 @@
 import datetime as dt
 from typing import Annotated, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client, get_request_user_id
@@ -33,7 +34,7 @@ def _params(
     }
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List usage"))
 async def acedatacloud_list_usage(
     application_id: Annotated[
         str | list[str] | None, Field(description="Application UUID filters.")
@@ -88,7 +89,7 @@ async def acedatacloud_list_usage(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get usage"))
 async def acedatacloud_get_usage(
     usage_id: Annotated[str, Field(description="API usage UUID.")],
 ) -> str:
@@ -99,7 +100,7 @@ async def acedatacloud_get_usage(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List usage status codes"))
 async def acedatacloud_list_usage_status_codes(
     created_at_from: Annotated[str | None, Field(description="ISO-8601 lower time bound.")] = None,
     created_at_to: Annotated[str | None, Field(description="ISO-8601 upper time bound.")] = None,
@@ -123,7 +124,7 @@ async def acedatacloud_list_usage_status_codes(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Export usage"))
 async def acedatacloud_export_usage(
     application_id: Annotated[
         str | list[str] | None, Field(description="Application UUID filters.")

@@ -4,7 +4,7 @@ from core.server import mcp
 from core.tool_annotations import READ
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List Kling models"}))
 async def kling_list_models() -> str:
     """List all available Kling models for video generation.
 
@@ -34,7 +34,7 @@ Recommended: kling-v2-master for most video content, kling-v2-5-turbo for faster
 """
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List Kling actions"}))
 async def kling_list_actions() -> str:
     """List all available Kling API actions and corresponding tools.
 

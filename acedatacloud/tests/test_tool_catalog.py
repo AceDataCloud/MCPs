@@ -57,6 +57,7 @@ async def test_vscode_can_register_every_discovered_tool(profile, monkeypatch):
     monkeypatch.setattr("core.visibility.client.api_token", "")
     monkeypatch.setattr(settings, "tool_profile", profile)
     entries = await list_visible_tools()
+    assert all(tool.annotations and tool.annotations.title for tool in entries)
     names = [tool.name for tool in entries]
     assert set(names) == advertised_tools(profile)
     assert all(re.fullmatch(r"[a-z0-9_-]+", name) for name in names)

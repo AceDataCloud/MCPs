@@ -33,6 +33,7 @@ async def test_profile_only_discovers_image_and_task_tools():
         "gpt_image_list_models",
     }
     for tool in tools:
+        assert tool.annotations and tool.annotations.title
         if tool.name in {"gpt_image_generate", "gpt_image_edit"}:
             assert tool.inputSchema["properties"]["model"]["enum"] == list(GPT_IMAGE_MODELS)
             assert "model" in tool.inputSchema["required"]

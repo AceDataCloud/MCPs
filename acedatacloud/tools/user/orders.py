@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client, get_request_user_id
@@ -30,7 +31,7 @@ def _filters(
     }
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List orders"))
 async def acedatacloud_list_orders(
     state: Annotated[
         OrderState | list[OrderState] | None, Field(description="Filter by one or more states.")
@@ -66,7 +67,7 @@ async def acedatacloud_list_orders(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create order"))
 async def acedatacloud_create_order(
     application_id: Annotated[str | None, Field(description="Single application UUID.")] = None,
     package_id: Annotated[str | None, Field(description="Single package UUID.")] = None,
@@ -117,7 +118,7 @@ async def acedatacloud_create_order(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get order"))
 async def acedatacloud_get_order(order_id: Annotated[str, Field(description="Order UUID.")]) -> str:
     """Get one caller-owned order in its authenticated detail representation."""
     try:
@@ -129,7 +130,7 @@ async def acedatacloud_get_order(order_id: Annotated[str, Field(description="Ord
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get order summary"))
 async def acedatacloud_get_order_summary(
     state: Annotated[
         OrderState | list[OrderState] | None, Field(description="Optional state filters.")
@@ -153,7 +154,7 @@ async def acedatacloud_get_order_summary(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Export orders"))
 async def acedatacloud_export_orders(
     state: Annotated[
         OrderState | list[OrderState] | None, Field(description="Optional state filters.")
@@ -188,7 +189,7 @@ async def acedatacloud_export_orders(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Pay order"))
 async def acedatacloud_pay_order(
     order_id: Annotated[str, Field(description="Order UUID.")],
     pay_way: Annotated[PayWay, Field(description="Payment method.")] = "Stripe",
@@ -208,7 +209,7 @@ async def acedatacloud_pay_order(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Refresh order"))
 async def acedatacloud_refresh_order(
     order_id: Annotated[str, Field(description="Order UUID.")],
     payer_id: Annotated[str | None, Field(description="PayPal payer ID when applicable.")] = None,
@@ -227,7 +228,7 @@ async def acedatacloud_refresh_order(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Verify Apple order"))
 async def acedatacloud_verify_apple_order(
     order_id: Annotated[str, Field(description="Order UUID.")],
     transaction_id: Annotated[str, Field(description="StoreKit transaction ID.")],

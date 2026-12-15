@@ -3,6 +3,7 @@
 import json
 from typing import Annotated, Any
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -11,7 +12,7 @@ from core.server import mcp
 from core.types import DEFAULT_CHAT_MODEL, GrokChatModel, ReasoningEffort, ServiceTier
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a Grok chat completion"))
 async def grok_chat_completions(
     messages: Annotated[
         list[dict[str, Any]],

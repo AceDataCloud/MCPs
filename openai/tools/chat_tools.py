@@ -3,6 +3,7 @@
 import json
 from typing import Annotated, Any
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -16,7 +17,7 @@ from core.types import (
 )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a OpenAI chat completion"))
 async def openai_chat_completion(
     messages: Annotated[
         list[dict[str, Any]],

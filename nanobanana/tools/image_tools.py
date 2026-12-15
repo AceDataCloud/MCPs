@@ -11,7 +11,7 @@ from core.types import AspectRatio, Background, NanoBananaModel, Resolution
 from core.utils import format_image_result
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate an image"}))
 async def nanobanana_generate_image(
     prompt: Annotated[
         str,
@@ -106,7 +106,7 @@ async def nanobanana_generate_image(
     return format_image_result(result)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Edit an image"}))
 async def nanobanana_edit_image(
     prompt: Annotated[
         str,

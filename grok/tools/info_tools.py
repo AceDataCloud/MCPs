@@ -2,11 +2,13 @@
 
 from typing import get_args
 
+from mcp.types import ToolAnnotations
+
 from core.server import mcp
 from core.types import DEFAULT_CHAT_MODEL, DEFAULT_MODEL, GrokChatModel, GrokVideoModel
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Grok models"))
 async def grok_list_models() -> str:
     """List all available Grok models (chat + video) and their capabilities.
 
@@ -50,7 +52,7 @@ Duration:
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Grok actions"))
 async def grok_list_actions() -> str:
     """List all available Grok Imagine tools and workflows.
 
@@ -94,7 +96,7 @@ Tips:
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the Grok prompt guide"))
 async def grok_get_prompt_guide() -> str:
     """Get guidance on writing effective prompts for Grok Imagine video generation.
 

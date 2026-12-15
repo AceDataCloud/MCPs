@@ -10,6 +10,7 @@ import re
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Any
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -58,7 +59,7 @@ async def _resolve_service(ref: str) -> dict[str, Any] | None:
     return None
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get service"))
 async def acedatacloud_get_service(
     service: Annotated[
         str,
@@ -77,7 +78,7 @@ async def acedatacloud_get_service(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get pricing"))
 async def acedatacloud_get_pricing(
     service: Annotated[
         str,
@@ -120,7 +121,7 @@ async def acedatacloud_get_pricing(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get public usage packages"))
 async def acedatacloud_get_public_usage_packages(
     service: Annotated[
         str,
@@ -171,7 +172,7 @@ async def acedatacloud_get_public_usage_packages(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List APIs"))
 async def acedatacloud_list_apis(
     service: Annotated[
         str | None,
@@ -207,7 +208,7 @@ async def acedatacloud_list_apis(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the API specification"))
 async def acedatacloud_get_api_spec(
     path: Annotated[
         str,
@@ -239,7 +240,7 @@ async def acedatacloud_get_api_spec(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List datasets"))
 async def acedatacloud_list_datasets(
     limit: Annotated[int, Field(description="Max datasets to return.", ge=1, le=100)] = 50,
 ) -> str:
@@ -253,7 +254,7 @@ async def acedatacloud_list_datasets(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List integrations"))
 async def acedatacloud_list_integrations(
     limit: Annotated[int, Field(description="Max integrations to return.", ge=1, le=100)] = 50,
 ) -> str:

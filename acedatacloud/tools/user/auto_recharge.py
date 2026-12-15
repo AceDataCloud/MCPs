@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client, get_request_user_id
@@ -12,7 +13,7 @@ from core.utils import confirmation_required, dumps, error_json
 Status = Literal["Paused", "Active", "Disabled"]
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List auto recharges"))
 async def acedatacloud_list_auto_recharges(
     application_id: Annotated[
         str | list[str] | None, Field(description="Optional application UUID filters.")
@@ -42,7 +43,7 @@ async def acedatacloud_list_auto_recharges(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create auto recharge"))
 async def acedatacloud_create_auto_recharge(
     application_id: Annotated[str, Field(description="Application UUID.")],
     package_id: Annotated[str, Field(description="Recharge package UUID.")],
@@ -63,7 +64,7 @@ async def acedatacloud_create_auto_recharge(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get auto recharge"))
 async def acedatacloud_get_auto_recharge(
     config_id: Annotated[str, Field(description="Auto-recharge config UUID.")],
 ) -> str:
@@ -74,7 +75,7 @@ async def acedatacloud_get_auto_recharge(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update auto recharge"))
 async def acedatacloud_update_auto_recharge(
     config_id: Annotated[str, Field(description="Auto-recharge config UUID.")],
     package_id: Annotated[str | None, Field(description="New package UUID.")] = None,
@@ -101,7 +102,7 @@ async def acedatacloud_update_auto_recharge(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete auto recharge"))
 async def acedatacloud_delete_auto_recharge(
     config_id: Annotated[str, Field(description="Auto-recharge config UUID.")],
     confirm: Annotated[bool, Field(description="Must be true to delete the config.")] = False,
@@ -117,7 +118,7 @@ async def acedatacloud_delete_auto_recharge(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Quote auto recharge"))
 async def acedatacloud_quote_auto_recharge(
     application_id: Annotated[str, Field(description="Application UUID.")],
     package_ids: Annotated[
@@ -136,7 +137,7 @@ async def acedatacloud_quote_auto_recharge(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Set up auto-recharge"))
 async def acedatacloud_setup_auto_recharge(
     config_id: Annotated[str, Field(description="Auto-recharge config UUID.")],
     confirm: Annotated[
@@ -153,7 +154,7 @@ async def acedatacloud_setup_auto_recharge(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Confirm auto recharge setup"))
 async def acedatacloud_confirm_auto_recharge_setup(
     config_id: Annotated[str, Field(description="Auto-recharge config UUID.")],
     setup_intent_id: Annotated[str, Field(description="Completed setup intent ID.")],
@@ -172,7 +173,7 @@ async def acedatacloud_confirm_auto_recharge_setup(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Disable auto recharge"))
 async def acedatacloud_disable_auto_recharge(
     config_id: Annotated[str, Field(description="Auto-recharge config UUID.")],
     confirm: Annotated[bool, Field(description="Must be true to disable triggering.")] = False,

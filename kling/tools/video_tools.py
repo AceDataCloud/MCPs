@@ -31,7 +31,7 @@ def _dump_models(items: Sequence[BaseModel] | None) -> list[dict] | None:
     return [item.model_dump(mode="json", exclude_none=True) for item in items]
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a video"}))
 async def kling_generate_video(
     prompt: Annotated[
         str,
@@ -165,7 +165,7 @@ async def kling_generate_video(
     return format_video_result(result)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a video from an image"}))
 async def kling_generate_video_from_image(
     prompt: Annotated[
         str,
@@ -310,7 +310,7 @@ async def kling_generate_video_from_image(
     return format_video_result(result)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Extend a video"}))
 async def kling_extend_video(
     video_id: Annotated[
         str,

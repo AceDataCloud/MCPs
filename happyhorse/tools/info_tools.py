@@ -6,7 +6,7 @@ from core.server import mcp
 from core.tool_annotations import READ
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List HappyHorse models"}))
 async def happyhorse_list_models() -> str:
     """List Happy Horse actions, compatible models, and defaults."""
     return json.dumps(

@@ -1,9 +1,11 @@
 """Informational tools for WebExtrator API."""
 
+from mcp.types import ToolAnnotations
+
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the Web Extractor usage guide"))
 async def webextrator_get_usage_guide() -> str:
     """Get a comprehensive guide for using the WebExtrator tools.
 

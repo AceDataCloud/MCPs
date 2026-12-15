@@ -3,6 +3,7 @@
 import json
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -10,7 +11,7 @@ from core.exceptions import ShortURLAPIError, ShortURLAuthError
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a short URL"))
 async def shorturl_create(
     url: Annotated[
         str,
@@ -64,7 +65,7 @@ async def shorturl_create(
         return json.dumps({"error": "Error creating short URL", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create multiple short URLs"))
 async def shorturl_batch_create(
     urls: Annotated[
         list[str],

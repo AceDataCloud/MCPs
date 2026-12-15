@@ -12,7 +12,7 @@ from core.types import DEFAULT_MODEL, AceMusicModel, AssetType
 from core.utils import format_result
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate music"}))
 async def acemusic_generate_music(
     prompt: Annotated[
         str, Field(min_length=1, description="Describe the song theme and musical style.")
@@ -47,7 +47,9 @@ async def acemusic_generate_music(
     return format_result(result, submission=True)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(
+    annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate music with custom lyrics"})
+)
 async def acemusic_generate_custom_music(
     lyric: Annotated[
         str,
@@ -80,7 +82,7 @@ async def acemusic_generate_custom_music(
     return format_result(result, submission=True)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Upload audio"}))
 async def acemusic_upload_audio(
     audio_url: Annotated[
         str, Field(min_length=1, description="Public HTTPS URL of audio you own or may use.")
@@ -108,7 +110,7 @@ async def acemusic_upload_audio(
     return format_result(result, submission=True)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Create an audio cover"}))
 async def acemusic_cover_audio(
     audio_id: Annotated[
         str,
@@ -144,7 +146,7 @@ async def acemusic_cover_audio(
     return format_result(result, submission=True)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Create an audio mashup"}))
 async def acemusic_mashup_audio(
     mashup_audio_ids: Annotated[
         list[str],

@@ -11,7 +11,7 @@ from core.server import mcp
 from core.tool_annotations import READ, READ_EXTERNAL
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get the Fish Audio usage guide"}))
 async def fish_get_usage_guide() -> str:
     """Get a comprehensive guide for using the Fish TTS tools.
 
@@ -106,7 +106,7 @@ Poll fish_get_task until finished_at is set:
 """
 
 
-@mcp.tool(annotations=READ_EXTERNAL)
+@mcp.tool(annotations=READ_EXTERNAL.model_copy(update={"title": "List Fish Audio voices"}))
 async def fish_list_models(
     page_size: Annotated[
         int | None,
@@ -192,7 +192,7 @@ async def fish_list_models(
         return json.dumps({"error": "Error listing models", "message": str(e)})
 
 
-@mcp.tool(annotations=READ_EXTERNAL)
+@mcp.tool(annotations=READ_EXTERNAL.model_copy(update={"title": "Get a voice model"}))
 async def fish_get_model(
     model_id: Annotated[
         str,

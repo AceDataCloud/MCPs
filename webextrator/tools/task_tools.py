@@ -4,6 +4,7 @@ import asyncio
 import json
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -12,7 +13,7 @@ from core.server import mcp
 from core.utils import _task_outcome, format_task_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get a Web Extractor task result"))
 async def webextrator_get_task(
     task_id: Annotated[
         str | None,
@@ -79,7 +80,7 @@ async def webextrator_get_task(
         return json.dumps({"error": "Error retrieving task", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get multiple Web Extractor task results"))
 async def webextrator_get_tasks_batch(
     ids: Annotated[
         list[str] | None,

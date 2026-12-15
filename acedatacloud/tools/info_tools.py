@@ -1,5 +1,7 @@
 """Informational tools for the Platform MCP server."""
 
+from mcp.types import ToolAnnotations
+
 from contracts.render import render_usage_guide
 from core.client import get_request_subject
 from core.config import settings
@@ -8,7 +10,7 @@ from core.server import mcp
 from core.utils import dumps, error_json
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get user information"))
 async def acedatacloud_get_user_info() -> str:
     """Get the current authenticated AceDataCloud account's user profile.
 
@@ -22,7 +24,7 @@ async def acedatacloud_get_user_info() -> str:
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the Ace Data Cloud usage guide"))
 async def acedatacloud_get_usage_guide() -> str:
     """Get a guide for using the AceDataCloud platform management tools.
 

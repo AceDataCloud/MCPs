@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -16,7 +17,7 @@ from core.types import (
 from core.utils import format_submission_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a Maestro video"))
 async def maestro_create_video(
     prompt: Annotated[
         str,

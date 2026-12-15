@@ -6,6 +6,7 @@ Every tool here mutates account state, so each requires an explicit
 
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -26,7 +27,7 @@ __all__ = [
 ]
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create platform token"))
 async def acedatacloud_create_platform_token(
     confirm: Annotated[
         bool, Field(description="Must be true to actually create the token.")
@@ -45,7 +46,7 @@ async def acedatacloud_create_platform_token(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete platform token"))
 async def acedatacloud_delete_platform_token(
     token_id: Annotated[str, Field(description="UUID of the platform token to delete. Required.")],
     confirm: Annotated[

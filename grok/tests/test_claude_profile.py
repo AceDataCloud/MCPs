@@ -43,6 +43,7 @@ def test_scoped_connector_uses_service_oauth(monkeypatch):
         )
         headers["Authorization"] = "Bearer fixture-key"
         tools = http.post(endpoint, json=listing, headers=headers).json()["result"]["tools"]
+        assert all(t["annotations"]["title"] for t in tools)
         assert {t["name"] for t in tools} == {
             "grok_get_prompt_guide",
             "grok_get_task",

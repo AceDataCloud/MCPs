@@ -2,12 +2,14 @@
 
 from typing import get_args
 
+from mcp.types import ToolAnnotations
+
 from core.messages_models import MessagesModel
 from core.server import mcp
 from core.types import DEFAULT_MODEL, DEFAULT_V2_MODEL, AiChatModel, AiChatV2Model
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List AI Chat models"))
 async def aichat_list_models() -> str:
     """List all available AI models for the AiChat API.
 
@@ -33,7 +35,7 @@ async def aichat_list_models() -> str:
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the AI Chat usage guide"))
 async def aichat_get_usage_guide() -> str:
     """Get a comprehensive guide for using the AiChat tools.
 

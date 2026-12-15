@@ -21,7 +21,11 @@ def payload(model: str, messages: list[dict[str, Any]], options: dict[str, Any])
 
 @mcp.tool(
     annotations=ToolAnnotations(
-        readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+        title="Create a Claude message",
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
     )
 )
 async def claude_create_message(
@@ -50,7 +54,11 @@ async def claude_create_message(
 
 @mcp.tool(
     annotations=ToolAnnotations(
-        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True
+        title="Count tokens",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
     )
 )
 async def claude_count_tokens(
@@ -72,7 +80,11 @@ async def claude_count_tokens(
 
 @mcp.tool(
     annotations=ToolAnnotations(
-        readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+        title="Create a Claude chat completion",
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
     )
 )
 async def claude_chat_completion(

@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client, get_request_user_id
@@ -14,7 +15,7 @@ def _error(error: PlatformError) -> str:
     return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Initialize distribution"))
 async def acedatacloud_initialize_distribution(
     confirm: Annotated[
         bool, Field(description="Must be true to initialize or refresh status.")
@@ -29,7 +30,7 @@ async def acedatacloud_initialize_distribution(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List distribution levels"))
 async def acedatacloud_list_distribution_levels() -> str:
     """List public affiliate levels, thresholds, and reward percentages."""
     try:
@@ -38,7 +39,7 @@ async def acedatacloud_list_distribution_levels() -> str:
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get distribution rank"))
 async def acedatacloud_get_distribution_rank(
     ordering: Annotated[
         Literal["price", "-price", "reward", "-reward"], Field(description="Rank ordering.")
@@ -63,7 +64,7 @@ async def acedatacloud_get_distribution_rank(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get platform distribution rank"))
 async def acedatacloud_get_platform_distribution_rank(
     ordering: Annotated[
         Literal[
@@ -107,7 +108,7 @@ async def acedatacloud_get_platform_distribution_rank(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get distribution trend"))
 async def acedatacloud_get_distribution_trend(
     start_time: Annotated[
         str | None, Field(description="Optional ISO date/time lower bound.")
@@ -136,7 +137,7 @@ async def acedatacloud_get_distribution_trend(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List coin information"))
 async def acedatacloud_list_coin_info() -> str:
     """List the caller's verified ACE wallet information."""
     try:
@@ -145,7 +146,7 @@ async def acedatacloud_list_coin_info() -> str:
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Refresh coin information"))
 async def acedatacloud_refresh_coin_info(
     coin_info_id: Annotated[str, Field(description="CoinInfo UUID.")],
     confirm: Annotated[
@@ -162,7 +163,7 @@ async def acedatacloud_refresh_coin_info(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get wallet summary"))
 async def acedatacloud_get_wallet_summary() -> str:
     """Get wallet binding, balance freshness, discounts, and visible ACE services."""
     try:
@@ -171,7 +172,7 @@ async def acedatacloud_get_wallet_summary() -> str:
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create wallet challenge"))
 async def acedatacloud_create_wallet_challenge(
     operation: Annotated[Literal["bind", "unbind"], Field(description="Wallet binding operation.")],
     address: Annotated[str, Field(description="Solana wallet address.")],
@@ -189,7 +190,7 @@ async def acedatacloud_create_wallet_challenge(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Confirm wallet challenge"))
 async def acedatacloud_confirm_wallet_challenge(
     challenge_id: Annotated[str, Field(description="Wallet challenge UUID.")],
     signature: Annotated[str, Field(description="Wallet signature; never echoed.")],
@@ -205,7 +206,7 @@ async def acedatacloud_confirm_wallet_challenge(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List access requests"))
 async def acedatacloud_list_access_requests(
     mine: Annotated[bool, Field(description="Restrict to caller requests.")] = True,
     status: Annotated[str | None, Field(description="Optional request status.")] = None,
@@ -238,7 +239,7 @@ async def acedatacloud_list_access_requests(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create access request"))
 async def acedatacloud_create_access_request(
     service: Annotated[str | None, Field(description="Service UUID or alias.")] = None,
     policy: Annotated[str | None, Field(description="Policy UUID or alias.")] = None,
@@ -267,7 +268,7 @@ async def acedatacloud_create_access_request(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get access request"))
 async def acedatacloud_get_access_request(
     request_id: Annotated[str, Field(description="Access request UUID.")],
 ) -> str:
@@ -278,7 +279,7 @@ async def acedatacloud_get_access_request(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Cancel access request"))
 async def acedatacloud_cancel_access_request(
     request_id: Annotated[str, Field(description="Access request UUID.")],
     confirm: Annotated[bool, Field(description="Must be true to cancel the request.")] = False,
@@ -293,7 +294,7 @@ async def acedatacloud_cancel_access_request(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List surveys"))
 async def acedatacloud_list_surveys() -> str:
     """List active survey templates available to the caller."""
     try:
@@ -302,7 +303,7 @@ async def acedatacloud_list_surveys() -> str:
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get survey"))
 async def acedatacloud_get_survey(
     alias: Annotated[str, Field(description="Survey template alias.")],
 ) -> str:
@@ -313,7 +314,7 @@ async def acedatacloud_get_survey(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get survey response"))
 async def acedatacloud_get_survey_response(
     alias: Annotated[str, Field(description="Survey template alias.")],
 ) -> str:
@@ -324,7 +325,7 @@ async def acedatacloud_get_survey_response(
         return _error(error)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Submit survey"))
 async def acedatacloud_submit_survey(
     template: Annotated[str, Field(description="Survey template alias.")],
     answers: Annotated[dict[str, Any], Field(description="Answers matching the template schema.")],

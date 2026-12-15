@@ -56,4 +56,5 @@ def test_initialize_returns_catalog_icon_and_existing_tools(alias, count):
     assert len(data["tools"]) == count
     if alias == "nanobanana":
         assert "nanobanana_list_models" in {tool["name"] for tool in data["tools"]}
+    assert all(tool["annotations"]["title"].strip() for tool in data["tools"])
     assert all(tool["inputSchema"]["type"] == "object" for tool in data["tools"])

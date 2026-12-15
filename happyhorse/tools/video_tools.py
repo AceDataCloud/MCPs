@@ -50,7 +50,7 @@ def _generation_options(
     return payload
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a video"}))
 async def happyhorse_generate_video(
     prompt: Annotated[
         str,
@@ -106,7 +106,7 @@ async def happyhorse_generate_video(
     return format_video_result(await client.generate_video(payload))
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a video from an image"}))
 async def happyhorse_generate_video_from_image(
     image_url: Annotated[
         str,
@@ -163,7 +163,9 @@ async def happyhorse_generate_video_from_image(
     return format_video_result(await client.generate_video(payload))
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(
+    annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a video from references"})
+)
 async def happyhorse_generate_video_from_references(
     prompt: Annotated[
         str,
@@ -230,7 +232,7 @@ async def happyhorse_generate_video_from_references(
     return format_video_result(await client.generate_video(payload))
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Edit video"}))
 async def happyhorse_edit_video(
     prompt: Annotated[
         str,

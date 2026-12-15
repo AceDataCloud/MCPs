@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 from urllib.parse import quote
 
 from mcp.server.fastmcp.utilities.func_metadata import ArgModelBase
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from contracts.management_surface import SURFACE_TOOLS
@@ -227,8 +228,10 @@ def _supplied_arguments(self: ArgModelBase) -> dict[str, Any]:
 
 
 REGISTERED_TOOLS = {spec["name"]: build_tool(spec) for spec in SURFACE_TOOLS}
-for function in REGISTERED_TOOLS.values():
-    mcp.add_tool(function)
+for spec in SURFACE_TOOLS:
+    function = REGISTERED_TOOLS[spec["name"]]
+    title = spec["description"].partition(". ")[0].removesuffix(".")
+    mcp.add_tool(function, annotations=ToolAnnotations(title=title))
     registered = mcp._tool_manager.get_tool(function.__name__)
     assert registered is not None
     # This per-tool SDK adapter preserves aliases and input presence; native tools keep defaults.

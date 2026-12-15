@@ -5,6 +5,7 @@ import json
 from typing import Annotated
 
 import httpx
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -25,7 +26,7 @@ from core.types import (
 )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Convert text to speech"))
 async def openai_text_to_speech(
     input: Annotated[
         str,
@@ -113,7 +114,7 @@ async def openai_text_to_speech(
         return format_tool_error(e, "Error generating speech")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Transcribe audio"))
 async def openai_transcribe_audio(
     url: Annotated[
         str,

@@ -21,7 +21,9 @@ from core.types import (
 from core.utils import format_video_result
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(
+    annotations=EXTERNAL_WRITE.model_copy(update={"title": "Synchronize lip movements with audio"})
+)
 async def kling_lip_sync(
     mode: Annotated[
         LipSyncMode,
@@ -137,7 +139,7 @@ async def kling_lip_sync(
     return format_video_result(result)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Animate a talking portrait"}))
 async def kling_talking_photo(
     image_url: Annotated[
         str,

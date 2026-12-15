@@ -10,7 +10,7 @@ from core.tool_annotations import CREATE
 from core.utils import format_result
 
 
-@mcp.tool(annotations=CREATE)
+@mcp.tool(annotations=CREATE.model_copy(update={"title": "Generate lyrics"}))
 async def acemusic_generate_lyrics(
     prompt: Annotated[str, Field(min_length=1, description="Theme and story for the lyrics.")],
     style: str = "",

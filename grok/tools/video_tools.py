@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -18,7 +19,7 @@ from core.types import (
 from core.utils import format_video_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate a video from text"))
 async def grok_text_to_video(
     prompt: Annotated[
         str,
@@ -91,7 +92,7 @@ async def grok_text_to_video(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate a video from an image"))
 async def grok_image_to_video(
     image_url: Annotated[
         str,

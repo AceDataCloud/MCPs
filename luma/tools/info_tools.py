@@ -1,9 +1,11 @@
 """Informational tools for Luma API."""
 
+from mcp.types import ToolAnnotations
+
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List video aspect ratios"))
 async def luma_list_aspect_ratios() -> str:
     """List all available aspect ratios for Luma video generation.
 
@@ -30,7 +32,7 @@ Recommended: 16:9 for most video content, 9:16 for mobile-first platforms.
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Luma actions"))
 async def luma_list_actions() -> str:
     """List all available Luma API actions and corresponding tools.
 

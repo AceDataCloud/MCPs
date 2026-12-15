@@ -3,6 +3,7 @@
 import json
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -10,7 +11,7 @@ from core.exceptions import DiscordBotAPIError, DiscordBotAuthError
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the connected Discord account"))
 async def discord_whoami() -> str:
     """Get information about the currently proxied Discord account.
 
@@ -31,7 +32,7 @@ async def discord_whoami() -> str:
         return json.dumps({"error": "Error fetching account info", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Discord servers"))
 async def discord_list_guilds() -> str:
     """List all Discord servers (guilds) the proxied account has joined.
 
@@ -51,7 +52,7 @@ async def discord_list_guilds() -> str:
         return json.dumps({"error": "Error listing guilds", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List channels"))
 async def discord_list_channels(
     guild_id: Annotated[
         str,
@@ -82,7 +83,7 @@ async def discord_list_channels(
         return json.dumps({"error": "Error listing channels", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create text channel"))
 async def discord_create_text_channel(
     guild_id: Annotated[
         str,
@@ -120,7 +121,7 @@ async def discord_create_text_channel(
         return json.dumps({"error": "Error creating channel", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List members"))
 async def discord_list_members(
     guild_id: Annotated[
         str,
@@ -154,7 +155,7 @@ async def discord_list_members(
         return json.dumps({"error": "Error listing members", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Send message"))
 async def discord_send_message(
     channel_id: Annotated[
         str,
@@ -197,7 +198,7 @@ async def discord_send_message(
         return json.dumps({"error": "Error sending message", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Read messages"))
 async def discord_read_messages(
     channel_id: Annotated[
         str,
@@ -233,7 +234,7 @@ async def discord_read_messages(
         return json.dumps({"error": "Error reading messages", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Edit message"))
 async def discord_edit_message(
     channel_id: Annotated[
         str,
@@ -280,7 +281,7 @@ async def discord_edit_message(
         return json.dumps({"error": "Error editing message", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete message"))
 async def discord_delete_message(
     channel_id: Annotated[
         str,
@@ -316,7 +317,7 @@ async def discord_delete_message(
         return json.dumps({"error": "Error deleting message", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Search messages"))
 async def discord_search_messages(
     channel_id: Annotated[
         str,
@@ -357,7 +358,7 @@ async def discord_search_messages(
         return json.dumps({"error": "Error searching messages", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Add a message reaction"))
 async def discord_add_reaction(
     channel_id: Annotated[
         str,
@@ -407,7 +408,7 @@ async def discord_add_reaction(
         return json.dumps({"error": "Error adding reaction", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Pin message"))
 async def discord_pin_message(
     channel_id: Annotated[
         str,
@@ -443,7 +444,7 @@ async def discord_pin_message(
         return json.dumps({"error": "Error pinning message", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a direct message channel"))
 async def discord_create_dm(
     recipient_id: Annotated[
         str,
@@ -474,7 +475,7 @@ async def discord_create_dm(
         return json.dumps({"error": "Error creating DM channel", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Send a direct message"))
 async def discord_send_dm(
     recipient_id: Annotated[
         str,
