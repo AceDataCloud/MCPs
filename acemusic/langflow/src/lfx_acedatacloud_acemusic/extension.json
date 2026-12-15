@@ -1,7 +1,7 @@
 {
   "$schema": "https://schemas.langflow.org/extension/v1.json",
   "id": "lfx-acedatacloud-acemusic",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "name": "ACE Music by Ace Data Cloud",
   "description": "ACE Music generation, task retrieval and asset management for Langflow",
   "lfx": {
