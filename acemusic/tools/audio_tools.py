@@ -79,7 +79,7 @@ async def acemusic_generate_custom_music(
         lyric=lyric,
         style=style,
         title=title,
-        **({"style_influence": style_influence} if style_influence is not None else {}),
+        style_influence=style_influence,
         **({"callback_url": callback_url} if callback_url else {}),
     )
     return format_result(result, submission=True)
@@ -145,7 +145,7 @@ async def acemusic_cover_audio(
         style=style,
         audio_influence=audio_influence,
         **({"title": title} if title else {}),
-        **({"style_influence": style_influence} if style_influence is not None else {}),
+        style_influence=style_influence,
         **({"callback_url": callback_url} if callback_url else {}),
     )
     return format_result(result, submission=True)
@@ -169,7 +169,7 @@ async def acemusic_mashup_audio(
     callback_url: str | None = None,
     style_influence: Annotated[int | None, Field(strict=True, ge=1, le=100)] = None,
 ) -> str:
-    """Submit one paid mashup with two or three references task targeting two songs.
+    """Generate two songs from two or three compatible reference tracks.
 
     All selected public audio IDs must be caller-owned and compatible references.
     The service rejects incompatible sources; never substitute references or
@@ -191,7 +191,7 @@ async def acemusic_mashup_audio(
         style=style,
         audio_influence=audio_influence,
         **({"title": title} if title else {}),
-        **({"style_influence": style_influence} if style_influence is not None else {}),
+        style_influence=style_influence,
         **({"callback_url": callback_url} if callback_url else {}),
     )
     return format_result(result, submission=True)

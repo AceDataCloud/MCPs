@@ -127,6 +127,7 @@ async def test_reference_tools_map_public_ids_without_implicit_work():
             lyric="words",
             style="folk",
             audio_influence=60,
+            style_influence=None,
         )
         await acemusic_mashup_audio(["audio-a", "audio-b"], "words", "folk")
         mock.assert_awaited_with(
@@ -136,6 +137,7 @@ async def test_reference_tools_map_public_ids_without_implicit_work():
             lyric="words",
             style="folk",
             audio_influence=60,
+            style_influence=None,
         )
         assert mock.await_count == 3
         await acemusic_mashup_audio(["a", "b", "c"], "words", "folk", style_influence=47)
