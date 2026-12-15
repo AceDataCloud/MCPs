@@ -174,6 +174,8 @@ class AceMusicClient:
     ) -> dict[str, Any]:
         """Generate audio using the audios endpoint."""
         logger.info(f"Generating audio with action: {kwargs.get('action', 'generate')}")
+        if kwargs.get("style_influence") is None:
+            kwargs.pop("style_influence", None)
         return await self.request(
             "/acemusic/audios", self._with_async_callback(kwargs), idempotency_key=idempotency_key
         )

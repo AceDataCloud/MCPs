@@ -16,7 +16,7 @@
   "tools": [
     {
       "name": "acemusic_cover_audio",
-      "description": "Submit one paid cover task targeting two songs from an owned reference.\n\n    Use a public audio ID returned by a successful task. Reference compatibility\n    is checked by the service; do not upload again or generate a replacement on\n    rejection. Save the original task_id and query it instead of resubmitting.\n    ",
+      "description": "Submit one paid cover task targeting two songs from an owned reference.\n\n    Use a public audio ID returned by a successful task. Reference compatibility\n    is checked by the service; do not upload again or generate a replacement on\n    rejection. Save the original task_id and query it instead of resubmitting.",
       "inputSchema": {
         "properties": {
           "audio_id": {
@@ -73,6 +73,20 @@
             ],
             "default": null,
             "title": "Callback Url"
+          },
+          "style_influence": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Style Influence"
           }
         },
         "required": [
@@ -99,7 +113,7 @@
     },
     {
       "name": "acemusic_generate_custom_music",
-      "description": "Submit one paid ACE Music task using the user's lyrics and style.\n\n    Lyrics are sent as the singular platform field lyric. This creates a new\n    song group; it does not upload, cover, extend or separate existing audio.\n    ",
+      "description": "Submit one paid ACE Music task using the user's lyrics and style.\n\n    Lyrics are sent as the singular platform field lyric. This creates a new\n    song group; it does not upload, cover, extend or separate existing audio.",
       "inputSchema": {
         "properties": {
           "lyric": {
@@ -140,6 +154,20 @@
             ],
             "default": null,
             "title": "Callback Url"
+          },
+          "style_influence": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Style Influence"
           }
         },
         "required": [
@@ -203,7 +231,7 @@
     },
     {
       "name": "acemusic_generate_music",
-      "description": "Submit one ACE Music task from an idea, targeting two song candidates.\n\n    This is a paid generation. Save the returned task ID and use acemusic_get_task\n    until the group reaches a terminal state. Never resubmit to check progress.\n    For reference generation, provide the ID and type of one available owned asset\n    with acemusic-v1.1. Use the same idempotency key for recovery.\n    ",
+      "description": "Submit one ACE Music task from an idea, targeting two song candidates.\n\n    This is a paid generation. Save the returned task ID and use acemusic_get_task\n    until the group reaches a terminal state. Never resubmit to check progress.\n    For reference generation, provide the ID and type of one available owned asset\n    with acemusic-v1.1. MIDI, image and video references are available. Use the same idempotency key for recovery.",
       "inputSchema": {
         "properties": {
           "prompt": {
@@ -445,15 +473,15 @@
     },
     {
       "name": "acemusic_mashup_audio",
-      "description": "Submit one paid two-reference mashup task targeting two songs.\n\n    Both public audio IDs must be caller-owned and compatible references.\n    The service rejects incompatible sources; never substitute references or\n    perform an extra paid upload automatically. Poll the returned task_id.\n    ",
+      "description": "Submit one paid mashup with two or three references task targeting two songs.\n\n    All selected public audio IDs must be caller-owned and compatible references.\n    The service rejects incompatible sources; never substitute references or\n    perform an extra paid upload automatically. Poll the returned task_id.",
       "inputSchema": {
         "properties": {
           "mashup_audio_ids": {
-            "description": "Exactly two distinct successful caller-owned platform audio IDs.",
+            "description": "Two or three distinct successful caller-owned platform audio IDs.",
             "items": {
               "type": "string"
             },
-            "maxItems": 2,
+            "maxItems": 3,
             "minItems": 2,
             "title": "Mashup Audio Ids",
             "type": "array"
@@ -506,6 +534,20 @@
             ],
             "default": null,
             "title": "Callback Url"
+          },
+          "style_influence": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Style Influence"
           }
         },
         "required": [
@@ -600,7 +642,7 @@
     },
     {
       "name": "acemusic_upload_asset",
-      "description": "Import one MIDI, image or video as a separately priced reference where enabled.\n\n    Query the returned task_id using acemusic_get_task. The completed import\n    provides data.id and data.type for subsequent v1.1 idea generation.\n    ",
+      "description": "Import one MIDI, image or video as a separately priced reusable reference.\n\n    Query the returned task_id using acemusic_get_task. The completed import\n    provides data.id and data.type for subsequent v1.1 idea generation.",
       "inputSchema": {
         "properties": {
           "type": {

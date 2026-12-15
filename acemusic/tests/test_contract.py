@@ -127,6 +127,7 @@ async def test_reference_tools_map_public_ids_without_implicit_work():
             lyric="words",
             style="folk",
             audio_influence=60,
+            style_influence=None,
         )
         await acemusic_mashup_audio(["audio-a", "audio-b"], "words", "folk")
         mock.assert_awaited_with(
@@ -136,8 +137,12 @@ async def test_reference_tools_map_public_ids_without_implicit_work():
             lyric="words",
             style="folk",
             audio_influence=60,
+            style_influence=None,
         )
         assert mock.await_count == 3
+        await acemusic_mashup_audio(["a", "b", "c"], "words", "folk", style_influence=47)
+        assert mock.await_args.kwargs["mashup_audio_ids"] == ["a", "b", "c"]
+        assert mock.await_args.kwargs["style_influence"] == 47
 
 
 @pytest.mark.asyncio
@@ -166,7 +171,7 @@ async def test_reference_schema_and_capability_discovery_agree():
         "acemusic_mashup_audio",
     } <= tools.keys()
     schema = tools["acemusic_mashup_audio"].inputSchema["properties"]["mashup_audio_ids"]
-    assert schema["minItems"] == schema["maxItems"] == 2
+    assert (schema["minItems"], schema["maxItems"]) == (2, 3)
     capabilities = json.loads(acemusic_get_capabilities())
     assert capabilities["actions"] == ["generate", "upload", "cover", "mashup"]
     assert not {"upload", "cover", "mashup"} & set(capabilities["unsupported"])

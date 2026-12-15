@@ -102,6 +102,7 @@ export default defineToolSet({
         inputSchema: z.object({
           lyric: z.string().trim().min(1).max(20000).meta({ title: 'Lyrics', isToolParam: true }),
           style: z.string().trim().min(1).max(20000).meta({ title: 'Musical style', isToolParam: true }),
+          style_influence: z.number().int().min(1).max(100).optional().meta({ title: 'Style influence (v1.1, 1–100)', isToolParam: true }),
           title: z.string().trim().min(1).max(20000).meta({ title: 'Title', isToolParam: true }),
           model: z.enum(['acemusic-v1.1', 'acemusic-v1']).optional().meta({ title: 'Model', isToolParam: true }),
         }),
@@ -134,6 +135,7 @@ export default defineToolSet({
           audio_id: z.string().trim().min(1).max(20000).meta({ title: 'Owned track ID', isToolParam: true }),
           lyric: z.string().trim().min(1).max(20000).meta({ title: 'Lyrics', isToolParam: true }),
           style: z.string().trim().min(1).max(20000).meta({ title: 'Musical style', isToolParam: true }),
+          style_influence: z.number().int().min(1).max(100).optional().meta({ title: 'Style influence (v1.1, 1–100)', isToolParam: true }),
           title: z.string().trim().min(1).max(20000).optional().meta({ title: 'Title', isToolParam: true }),
           audio_influence: z.number().min(1).max(100).optional().meta({ title: 'Audio influence (1–100)', isToolParam: true }),
         }),
@@ -142,16 +144,18 @@ export default defineToolSet({
     },
     {
       id: 'mashup',
-      name: { en: 'Blend two tracks', 'zh-CN': '融合两首音轨' },
-      description: { en: 'Submit one paid mashup with two distinct, compatible caller-owned track IDs.', 'zh-CN': '融合两首音轨' },
-      toolDescription: 'Submit one paid mashup with two distinct, compatible caller-owned track IDs.',
+      name: { en: 'Blend tracks', 'zh-CN': '融合两至三首音轨' },
+      description: { en: 'Submit one paid mashup with two or three distinct, compatible caller-owned track IDs.', 'zh-CN': '融合两至三首音轨' },
+      toolDescription: 'Submit one paid mashup with two or three distinct, compatible caller-owned track IDs.',
       handler: createToolHandler({
         secretSchema, outputSchema: resultSchema,
         inputSchema: z.object({
           first_audio_id: z.string().trim().min(1).max(20000).meta({ title: 'First owned track ID', isToolParam: true }),
           second_audio_id: z.string().trim().min(1).max(20000).meta({ title: 'Second owned track ID', isToolParam: true }),
+          third_audio_id: z.string().trim().min(1).max(20000).optional().meta({ title: 'Third owned track ID', isToolParam: true }),
           lyric: z.string().trim().min(1).max(20000).meta({ title: 'Lyrics', isToolParam: true }),
           style: z.string().trim().min(1).max(20000).meta({ title: 'Musical style', isToolParam: true }),
+          style_influence: z.number().int().min(1).max(100).optional().meta({ title: 'Style influence (v1.1, 1–100)', isToolParam: true }),
           title: z.string().trim().min(1).max(20000).optional().meta({ title: 'Title', isToolParam: true }),
           audio_influence: z.number().min(1).max(100).optional().meta({ title: 'Audio influence (1–100)', isToolParam: true }),
         }),

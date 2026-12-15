@@ -28,8 +28,7 @@ async def acemusic_generate_music(
     This is a paid generation. Save the returned task ID and use acemusic_get_task
     until the group reaches a terminal state. Never resubmit to check progress.
     For reference generation, provide the ID and type of one available owned asset
-    with acemusic-v1.1. MIDI and video references are available. Generating from an
-    image currently returns HTTP 503. Use the same idempotency key for recovery.
+    with acemusic-v1.1. MIDI, image and video references are available. Use the same idempotency key for recovery.
     """
     if (asset_id is None) != (asset_type is None):
         raise ValueError("Provide asset_id and asset_type together")
@@ -64,12 +63,15 @@ async def acemusic_generate_custom_music(
     title: Annotated[str, Field(min_length=1, description="Title for the custom song.")],
     model: AceMusicModel = DEFAULT_MODEL,
     callback_url: str | None = None,
+    style_influence: Annotated[int | None, Field(strict=True, ge=1, le=100)] = None,
 ) -> str:
     """Submit one paid ACE Music task using the user's lyrics and style.
 
     Lyrics are sent as the singular platform field lyric. This creates a new
     song group; it does not upload, cover, extend or separate existing audio.
     """
+    if style_influence is not None and model != "acemusic-v1.1":
+        raise ValueError("style_influence requires acemusic-v1.1")
     result = await client.generate_audio(
         action="generate",
         model=model,
@@ -77,6 +79,7 @@ async def acemusic_generate_custom_music(
         lyric=lyric,
         style=style,
         title=title,
+        style_influence=style_influence,
         **({"callback_url": callback_url} if callback_url else {}),
     )
     return format_result(result, submission=True)
@@ -124,6 +127,7 @@ async def acemusic_cover_audio(
     audio_influence: Annotated[float, Field(ge=1, le=100)] = 60,
     model: Literal["acemusic-v1.1"] = "acemusic-v1.1",
     callback_url: str | None = None,
+    style_influence: Annotated[int | None, Field(strict=True, ge=1, le=100)] = None,
 ) -> str:
     """Submit one paid cover task targeting two songs from an owned reference.
 
@@ -141,6 +145,7 @@ async def acemusic_cover_audio(
         style=style,
         audio_influence=audio_influence,
         **({"title": title} if title else {}),
+        style_influence=style_influence,
         **({"callback_url": callback_url} if callback_url else {}),
     )
     return format_result(result, submission=True)
@@ -152,8 +157,8 @@ async def acemusic_mashup_audio(
         list[str],
         Field(
             min_length=2,
-            max_length=2,
-            description="Exactly two distinct successful caller-owned platform audio IDs.",
+            max_length=3,
+            description="Two or three distinct successful caller-owned platform audio IDs.",
         ),
     ],
     lyric: Annotated[str, Field(min_length=1, description="Lyrics for the new mashup.")],
@@ -162,19 +167,20 @@ async def acemusic_mashup_audio(
     audio_influence: Annotated[float, Field(ge=1, le=100)] = 60,
     model: Literal["acemusic-v1.1"] = "acemusic-v1.1",
     callback_url: str | None = None,
+    style_influence: Annotated[int | None, Field(strict=True, ge=1, le=100)] = None,
 ) -> str:
-    """Submit one paid two-reference mashup task targeting two songs.
+    """Generate two songs from two or three compatible reference tracks.
 
-    Both public audio IDs must be caller-owned and compatible references.
+    All selected public audio IDs must be caller-owned and compatible references.
     The service rejects incompatible sources; never substitute references or
     perform an extra paid upload automatically. Poll the returned task_id.
     """
     if (
-        len(mashup_audio_ids) != 2
-        or len(set(mashup_audio_ids)) != 2
+        not 2 <= len(mashup_audio_ids) <= 3
+        or len(set(mashup_audio_ids)) != len(mashup_audio_ids)
         or any(not item.strip() for item in mashup_audio_ids)
     ):
-        raise ValueError("Mashup requires exactly two distinct platform audio IDs")
+        raise ValueError("Mashup requires two or three distinct platform audio IDs")
     if model != "acemusic-v1.1" or not 1 <= audio_influence <= 100:
         raise ValueError("Mashup requires acemusic-v1.1 and audio_influence between 1 and 100")
     result = await client.generate_audio(
@@ -185,6 +191,7 @@ async def acemusic_mashup_audio(
         style=style,
         audio_influence=audio_influence,
         **({"title": title} if title else {}),
+        style_influence=style_influence,
         **({"callback_url": callback_url} if callback_url else {}),
     )
     return format_result(result, submission=True)

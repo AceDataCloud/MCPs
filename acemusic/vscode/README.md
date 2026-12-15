@@ -31,8 +31,8 @@ Check pricing before generating. If a request returns a task ID, keep it and que
 | `acemusic_list_assets` | List owned assets with optional type filtering. This authenticated lookup is free. |
 | `acemusic_list_models` | List supported public ACE Music model IDs and the default. |
 | `acemusic_list_tasks` | List the caller's ACE Music task history with bounded pagination. |
-| `acemusic_mashup_audio` | Submit one paid two-reference mashup task targeting two songs. |
-| `acemusic_upload_asset` | Import one MIDI or video as a separately priced reference. |
+| `acemusic_mashup_audio` | Generate two songs from two or three compatible reference tracks. |
+| `acemusic_upload_asset` | Import one MIDI, image or video as a separately priced reusable reference. |
 | `acemusic_upload_audio` | Import one reference track as a separate priced operation. |
 
 ### Alternative: manual `mcp.json`
