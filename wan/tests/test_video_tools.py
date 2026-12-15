@@ -182,3 +182,114 @@ async def test_happywan_all_in_one_dispatch(monkeypatch, model):
     assert generate.await_args.kwargs["duration"] == 45
     assert generate.await_args.kwargs["output_format"] == "mov"
     assert generate.await_args.kwargs["return_last_frame"] is True
+
+
+@pytest.mark.parametrize(
+    ("model", "options", "expected"),
+    [
+        (
+            "wan2.7-t2v",
+            {"prompt": "A boat", "audio_url": "https://example.com/ocean.mp3"},
+            {"prompt": "A boat", "audio_url": "https://example.com/ocean.mp3"},
+        ),
+        (
+            "wan2.7-i2v",
+            {"media": [{"type": "first_clip", "url": "https://example.com/intro.mp4"}]},
+            {},
+        ),
+        (
+            "wan2.7-r2v",
+            {
+                "prompt": "A boat",
+                "media": [
+                    {
+                        "type": "reference_image",
+                        "url": "https://example.com/frame.jpg",
+                        "reference_voice": "https://example.com/voice.mp3",
+                    }
+                ],
+                "duration": 15,
+            },
+            {"prompt": "A boat", "duration": 15},
+        ),
+        (
+            "wan2.6-r2v-flash",
+            {
+                "prompt": "A boat",
+                "media": [{"type": "reference_video", "url": "https://example.com/intro.mp4"}],
+                "audio": True,
+            },
+            {"prompt": "A boat", "audio": True},
+        ),
+        (
+            "wan2.7-videoedit",
+            {
+                "media": [{"type": "video", "url": "https://example.com/intro.mp4"}],
+                "duration": 0,
+                "audio_setting": "origin",
+            },
+            {"duration": 0, "audio_setting": "origin"},
+        ),
+        (
+            "wan2.7-videoedit",
+            {"media": [{"type": "video", "url": "https://example.com/intro.mp4"}]},
+            {},
+        ),
+    ],
+)
+async def test_new_models_forward_model_specific_payload(monkeypatch, model, options, expected):
+    from unittest.mock import AsyncMock
+
+    request = AsyncMock(return_value={"task_id": "test-task"})
+    monkeypatch.setattr(video_tools.client, "request", request)
+    await mcp.call_tool("wan_generate_video_all_in_one", {"model": model, **options})
+    payload = {"model": model, "resolution": "720P", "watermark": False, "async": True, **expected}
+    if "media" in options:
+        payload["media"] = options["media"]
+    request.assert_awaited_once_with("/wan/videos", payload)
+
+
+@pytest.mark.parametrize(
+    ("model", "options", "message"),
+    [
+        ("wan2.7-t2v", {"prompt": "   "}, "requires a prompt"),
+        ("wan2.7-t2v", {"prompt": "A boat", "resolution": "480P"}, "requires resolution"),
+        ("wan2.7-t2v", {"prompt": "A boat", "duration": 0}, "duration must be"),
+        (
+            "wan2.7-i2v",
+            {"media": [{"type": "last_frame", "url": "https://example.com/end.jpg"}]},
+            "one first_frame",
+        ),
+        (
+            "wan2.7-r2v",
+            {
+                "prompt": "A boat",
+                "duration": 11,
+                "media": [{"type": "reference_video", "url": "https://example.com/intro.mp4"}],
+            },
+            "duration must be",
+        ),
+        (
+            "wan2.6-r2v-flash",
+            {
+                "prompt": "A boat",
+                "media": [{"type": "reference_video", "url": "https://example.com/intro.mp4"}] * 4,
+            },
+            "at most three",
+        ),
+        (
+            "wan2.7-videoedit",
+            {"media": [{"type": "reference_video", "url": "https://example.com/intro.mp4"}]},
+            "one video",
+        ),
+        ("wan3.0-video", {"prompt": "A boat", "duration": 0}, "duration must be"),
+    ],
+)
+async def test_model_constraints_fail_before_submission(monkeypatch, model, options, message):
+    from unittest.mock import AsyncMock
+
+    request = AsyncMock()
+    monkeypatch.setattr(video_tools.client, "request", request)
+    with pytest.raises(Exception, match=message):
+        await mcp.call_tool("wan_generate_video_all_in_one", {"model": model, **options})
+    request.assert_not_awaited()

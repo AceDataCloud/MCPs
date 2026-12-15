@@ -49,13 +49,15 @@ status=succeeded 且 success=true 后从 mediaUrls 播放成片。API 提供视�
 
 ## 模型与参考输入
 
-Wan 2.6 i2v/i2v-flash 使用 image2video 模式并提供首帧图；r2v 使用 image2video 模式和最多三个参考视频 URL。默认的 Wan 3 模型应在带类型的 **Wan 3 reference media** 中提供素材：图片首帧用 `first_frame`，参考视频用 `reference_video`，参考音频用 `reference_audio`。Wan 3 根据 `media` 自动识别模式，不使用 Wan 2.6 的参考素材字段；首尾帧不能与参考素材混用。模型仍可自由输入；请按所选模型使用对应模式、分辨率、时长和参考素材。Wan 2.6 时长为 5、10 或 15 秒。
+Wan 2.6 i2v/i2v-flash 使用 image2video 模式并提供首帧图；r2v 使用 image2video 模式和最多三个参考视频 URL。默认的 Wan 3 模型应在带类型的 **Typed media** 中提供素材：图片首帧用 `first_frame`，参考视频用 `reference_video`，参考音频用 `reference_audio`。Wan 3 根据 `media` 自动识别模式，不使用 Wan 2.6 的参考素材字段；首尾帧不能与参考素材混用。模型仍可自由输入；请按所选模型使用对应模式、分辨率、时长和参考素材。Wan 2.6 时长为 5、10 或 15 秒。
+
+使用 Wan 2.7 或 Wan 2.6 参考视频 Flash 时，填写精确模型 ID，分辨率选择 720P 或 1080P。通过 **Typed media** 提供帧、续写片段、参考或待编辑视频，不使用旧版 Mode 字段。各型号要求参见 [Wan 视频指南](https://platform.acedata.cloud/documents/wan-videos?lang=zh-cn)。`wan2.7-videoedit` 需要一个 `video` 素材；时长留空或设为 `0` 保留原长，在 **Wan 2.7 edit audio** 中选择 `origin` 保留原声。
 
 模型字段的说明列出当前公开模型，支持自由输入精确模型 ID。目录由公开 API 契约生成，每日任务提出源码更新草稿，供审核。
 
 ## 本地调试
 
-[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/wan/fastgpt/examples/generate.json) 不含密钥。把真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/wan/fastgpt/examples/generate.json) 使用 `wan2.7-t2v`（需要插件 v0.2.13 或更新版本），不含密钥。把真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
 
 ~~~sh
 pnpm install --frozen-lockfile

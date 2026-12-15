@@ -36,12 +36,12 @@ const outputSchema = z.object({
 
 const generateInput = z.object({
   ...referenceInputs,
-  prompt: z.string().trim().min(1).max(10000).meta({ title: 'Prompt', isToolParam: true } satisfies InputSchemaMetaType),
+  prompt: z.string().trim().min(1).max(10000).optional().meta({ title: 'Prompt', description: 'Required except for Wan 2.7 frame animation, continuation or video editing.', isToolParam: true } satisfies InputSchemaMetaType),
   model: z.string().trim().min(1).max(256).default('wan3.0-video').meta({ title: 'Model', description: MODEL_HELP } satisfies InputSchemaMetaType),
   referenceTaskType: z.enum(['auto','reference','edit','extend']).optional().meta({ title: 'HappyWan task type' } satisfies InputSchemaMetaType),
   outputFormat: z.enum(['mp4','mov']).optional().meta({ title: 'HappyWan output format' } satisfies InputSchemaMetaType),
   returnLastFrame: z.boolean().optional().meta({ title: 'Return last frame (HappyWan)' } satisfies InputSchemaMetaType),
-  duration: z.union([z.literal(-1), z.number().int().min(2).max(45)]).default(5).meta({ title: 'Duration' } satisfies InputSchemaMetaType),
+  duration: z.union([z.literal(-1), z.literal(0), z.number().int().min(2).max(45)]).optional().meta({ title: 'Duration', description: 'Defaults to 5 seconds except Wan 2.7 video editing, where omission or 0 keeps the source length.' } satisfies InputSchemaMetaType),
   resolution: z.string().trim().min(1).max(256).default('720P').meta({ title: 'Resolution' } satisfies InputSchemaMetaType),
   ratio: z.string().trim().min(1).max(256).default('16:9').meta({ title: 'Ratio' } satisfies InputSchemaMetaType),
   audio: z.boolean().default(false).meta({ title: 'Audio' } satisfies InputSchemaMetaType),
@@ -104,13 +104,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataWan',
-    version: '0.2.12',
+    version: '0.2.13',
     name: { en: 'Ace Data Cloud Wan', 'zh-CN': 'Ace Data Cloud Wan 视频' },
     description: {
       en: 'Generate video with Wan through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud Wan 视频生成并查询同一任务。'
     },
-    versionDescription: { en: 'Adds HappyWan Prime and Wan 3.0 Video Prime to video generation workflows', 'zh-CN': '视频生成工作流新增 HappyWan Prime 和 Wan 3.0 Video Prime' },
+    versionDescription: { en: 'Adds Wan 2.7 and Wan 2.6 Reference Flash workflows', 'zh-CN': '新增 Wan 2.7 和 Wan 2.6 参考视频 Flash 工作流' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/wan/fastgpt',
     tutorialUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/wan/fastgpt#quick-start',

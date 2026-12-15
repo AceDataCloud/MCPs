@@ -36,7 +36,7 @@ Get an application API key in [Applications](https://platform.acedata.cloud/cons
 | `acemusic_list_models` | Local model discovery |
 | `acemusic_get_capabilities` | Supported workflows and recovery boundaries |
 
-MIDI, image and video are available for import and reference generation. v1.1 custom generation, cover and mashup accept optional integer `style_influence` (1–100, default 80). Import each new reference once. Read the completed import with `acemusic_get_task`, then pass its `response.data.id` and `response.data.type` as `asset_id` and `asset_type` to `acemusic_generate_music` in v1.1 idea mode. Asset details and history use the free asset tools. Each new generation is separately priced.
+MIDI, image and video are available for import and reference generation. v1.1 custom generation, cover and mashup accept optional integer `style_influence` (1–100, default 80). Import each new reference once. Read the completed import with `acemusic_get_task`, then pass its `response.data.id` and `response.data.type` as `asset_id` and `asset_type` to `acemusic_generate_music` in v1.1 idea mode. Asset details and history use the free asset tools. Reuse an image's asset ID while its status is `available`; if it expires, re-import the original image and use the new ID. Each new generation is separately priced.
 
 
 Models: `acemusic-v1.1` (default), `acemusic-v1`. A music task targets two MP3 candidates. Use lyrics section markers such as `[Verse]` and `[Chorus]`; the platform request field is `lyric`, not `lyrics`.

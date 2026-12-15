@@ -81,6 +81,33 @@ test.each([
   expect(fetch).not.toHaveBeenCalled();
 });
 
+test.each([undefined, 0])('Wan 2.7 edit keeps source length with duration %s', async (duration) => {
+  const fetch = mockTransport();
+  const media = [{ type: 'video', url: video }];
+  await invoke('generate', { model: 'wan2.7-videoedit', media, duration, audioSetting: 'origin' });
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+    model: 'wan2.7-videoedit', media, resolution: '720P', audio_setting: 'origin', async: true,
+    ...(duration === 0 ? { duration: 0 } : {})
+  });
+});
+
+test('forwards Wan 2.7 reference voice without legacy action', async () => {
+  const fetch = mockTransport();
+  const media = [{ type: 'reference_image', url: image, reference_voice: 'https://example.com/voice.mp3' }];
+  await invoke('generate', { model: 'wan2.7-r2v', prompt: 'A slow orbit', media, duration: 15 });
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+    model: 'wan2.7-r2v', prompt: 'A slow orbit', media, resolution: '720P', duration: 15, async: true
+  });
+});
+
+test('rejects Wan 2.7 reference video durations over ten seconds before submitting', async () => {
+  const fetch = mockTransport();
+  await expect(invoke('generate', {
+    model: 'wan2.7-r2v', prompt: 'A slow orbit', media: [{ type: 'reference_video', url: video }], duration: 11
+  })).rejects.toThrow(/Duration/);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 test('trims task IDs and rejects invalid lookups without generating', async () => {
   const fetch = vi.fn().mockResolvedValue(Response.json({ id: 'task-1' }));
   vi.stubGlobal('fetch', fetch);

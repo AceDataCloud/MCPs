@@ -7,7 +7,12 @@ export const MODELS = [
   "wan3.0-video",
   "happywan",
   "happywan-prime",
-  "wan3.0-video-prime"
+  "wan3.0-video-prime",
+  "wan2.6-r2v-flash",
+  "wan2.7-t2v",
+  "wan2.7-i2v",
+  "wan2.7-r2v",
+  "wan2.7-videoedit"
 ] as const;
 export const ACTIONS = [
   "text2video",
@@ -20,6 +25,9 @@ export const MEDIA_TYPES = [
   "reference_video",
   "reference_audio",
   "file",
-  "link"
+  "link",
+  "driving_audio",
+  "first_clip",
+  "video"
 ] as const;
 export const MODEL_HELP = 'Current published models: ' + MODELS.join(', ') + '. Choose a mode and reference inputs supported by the model.';
