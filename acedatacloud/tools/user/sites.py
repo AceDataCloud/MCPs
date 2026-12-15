@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -36,7 +37,7 @@ async def _mutate(method: str, path: str, body: dict, confirm: bool) -> str:
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Initialize site"))
 async def acedatacloud_initialize_site(
     origin: Annotated[str, Field(description="Site origin URL.")],
     confirm: Annotated[bool, Field(description="Must be true to initialize.")] = False,
@@ -45,7 +46,7 @@ async def acedatacloud_initialize_site(
     return await _mutate("POST", "/sites/initialize/", {"origin": origin}, confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List sites"))
 async def acedatacloud_list_sites(
     limit: Annotated[int, Field(ge=1, le=100)] = 50, offset: Annotated[int, Field(ge=0)] = 0
 ) -> str:
@@ -53,13 +54,13 @@ async def acedatacloud_list_sites(
     return await _get("/sites/", {"limit": limit, "offset": offset})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get site"))
 async def acedatacloud_get_site(site_id: Annotated[str, Field(description="Site UUID.")]) -> str:
     """Get one site."""
     return await _get(f"/sites/{site_id}")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update site"))
 async def acedatacloud_update_site(
     site_id: Annotated[str, Field(description="Site UUID.")],
     title: Annotated[str | None, Field(description="Site title.")] = None,
@@ -103,7 +104,7 @@ async def acedatacloud_update_site(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Set site menu translation"))
 async def acedatacloud_set_site_menu_translation(
     site_id: Annotated[str, Field(description="Site UUID.")],
     scope: Annotated[Literal["nav", "console_nav"], Field(description="Menu scope.")],
@@ -121,7 +122,7 @@ async def acedatacloud_set_site_menu_translation(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List site domains"))
 async def acedatacloud_list_site_domains(
     site: Annotated[str | None, Field(description="Optional site UUID.")] = None,
     status: Annotated[str | None, Field(description="Optional status.")] = None,
@@ -131,7 +132,7 @@ async def acedatacloud_list_site_domains(
     return await _get("/site-domains/", {"site": site, "status": status, "kind": kind})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get site domain"))
 async def acedatacloud_get_site_domain(
     domain_id: Annotated[str, Field(description="Domain UUID.")],
 ) -> str:
@@ -139,7 +140,7 @@ async def acedatacloud_get_site_domain(
     return await _get(f"/site-domains/{domain_id}/")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create site domain"))
 async def acedatacloud_create_site_domain(
     site: Annotated[str, Field(description="Site UUID.")],
     hostname: Annotated[str, Field(description="Custom hostname.")],
@@ -157,7 +158,7 @@ async def acedatacloud_create_site_domain(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update site domain"))
 async def acedatacloud_update_site_domain(
     domain_id: Annotated[str, Field(description="Domain UUID.")],
     tags: Annotated[list[str] | None, Field(description="Replacement tags.")] = None,
@@ -170,7 +171,7 @@ async def acedatacloud_update_site_domain(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete site domain"))
 async def acedatacloud_delete_site_domain(
     domain_id: Annotated[str, Field(description="Domain UUID.")],
     confirm: Annotated[bool, Field(description="Must be true to unbind.")] = False,
@@ -179,7 +180,7 @@ async def acedatacloud_delete_site_domain(
     return await _mutate("DELETE", f"/site-domains/{domain_id}/", {"id": domain_id}, confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Verify site domain"))
 async def acedatacloud_verify_site_domain(
     domain_id: Annotated[str, Field(description="Domain UUID.")],
     confirm: Annotated[bool, Field(description="Must be true to run HTTPS probe.")] = False,
@@ -188,7 +189,7 @@ async def acedatacloud_verify_site_domain(
     return await _mutate("POST", f"/site-domains/{domain_id}/verify/", {}, confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Check site domain"))
 async def acedatacloud_check_site_domain(
     hostname: Annotated[str, Field(description="Hostname.")],
     kind: Annotated[Literal["Page", "Api"], Field(description="Domain kind.")] = "Page",
@@ -197,7 +198,7 @@ async def acedatacloud_check_site_domain(
     return await _get("/site-domains/check", {"hostname": hostname, "kind": kind})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Check an allowed frame ancestor"))
 async def acedatacloud_check_frame_ancestor(
     origin: Annotated[str, Field(description="Embedding origin or referer.")],
 ) -> str:
@@ -206,7 +207,7 @@ async def acedatacloud_check_frame_ancestor(
 
 
 # Banner CRUD
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List site banners"))
 async def acedatacloud_list_site_banners(
     site: Annotated[str | None, Field(description="Optional site UUID.")] = None,
     public: Annotated[bool, Field(description="Use the public active-banner view.")] = False,
@@ -214,14 +215,14 @@ async def acedatacloud_list_site_banners(
     return await _get("/site-banners/public/" if public else "/site-banners/", {"site": site})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get site banner"))
 async def acedatacloud_get_site_banner(
     banner_id: Annotated[str, Field(description="Banner UUID.")],
 ) -> str:
     return await _get(f"/site-banners/{banner_id}/")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create site banner"))
 async def acedatacloud_create_site_banner(
     site: Annotated[str, Field(description="Site UUID.")],
     image_url: Annotated[str | None, Field(description="Image URL.")] = None,
@@ -256,7 +257,7 @@ async def acedatacloud_create_site_banner(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update site banner"))
 async def acedatacloud_update_site_banner(
     banner_id: Annotated[str, Field(description="Banner UUID.")],
     image_url: Annotated[str | None, Field(description="Image URL.")] = None,
@@ -290,7 +291,7 @@ async def acedatacloud_update_site_banner(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete site banner"))
 async def acedatacloud_delete_site_banner(
     banner_id: Annotated[str, Field(description="Banner UUID.")],
     confirm: Annotated[bool, Field(description="Must be true to delete.")] = False,
@@ -303,21 +304,21 @@ async def _list_override(base: str, site: str | None) -> str:
     return await _get(base, {"site": site})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List site capability overrides"))
 async def acedatacloud_list_site_capability_overrides(
     site: Annotated[str | None, Field(description="Optional site UUID.")] = None,
 ) -> str:
     return await _list_override("/site-capability-overrides/", site)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get site capability override"))
 async def acedatacloud_get_site_capability_override(
     override_id: Annotated[str, Field(description="Override UUID.")],
 ) -> str:
     return await _get(f"/site-capability-overrides/{override_id}/")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create site capability override"))
 async def acedatacloud_create_site_capability_override(
     site: Annotated[str, Field(description="Site UUID.")],
     capability: Annotated[str, Field(description="Capability key.")],
@@ -333,7 +334,7 @@ async def acedatacloud_create_site_capability_override(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update site capability override"))
 async def acedatacloud_update_site_capability_override(
     override_id: Annotated[str, Field(description="Override UUID.")],
     display_name: Annotated[str | None, Field(description="Display name.")] = None,
@@ -348,7 +349,7 @@ async def acedatacloud_update_site_capability_override(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete site capability override"))
 async def acedatacloud_delete_site_capability_override(
     override_id: Annotated[str, Field(description="Override UUID.")], confirm: bool = False
 ) -> str:
@@ -357,21 +358,21 @@ async def acedatacloud_delete_site_capability_override(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List site service overrides"))
 async def acedatacloud_list_site_service_overrides(
     site: Annotated[str | None, Field(description="Optional site UUID.")] = None,
 ) -> str:
     return await _list_override("/site-service-overrides/", site)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get site service override"))
 async def acedatacloud_get_site_service_override(
     override_id: Annotated[str, Field(description="Override UUID.")],
 ) -> str:
     return await _get(f"/site-service-overrides/{override_id}/")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create site service override"))
 async def acedatacloud_create_site_service_override(
     site: Annotated[str, Field(description="Site UUID.")],
     service: Annotated[str, Field(description="Service UUID.")],
@@ -404,7 +405,7 @@ async def acedatacloud_create_site_service_override(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update site service override"))
 async def acedatacloud_update_site_service_override(
     override_id: Annotated[str, Field(description="Override UUID.")],
     visible: Annotated[bool | None, Field(description="Visibility.")] = None,
@@ -434,7 +435,7 @@ async def acedatacloud_update_site_service_override(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete site service override"))
 async def acedatacloud_delete_site_service_override(
     override_id: Annotated[str, Field(description="Override UUID.")],
     confirm: Annotated[bool, Field(description="Must be true to delete.")] = False,
@@ -444,21 +445,21 @@ async def acedatacloud_delete_site_service_override(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List site document overrides"))
 async def acedatacloud_list_site_document_overrides(
     site: Annotated[str | None, Field(description="Optional site UUID.")] = None,
 ) -> str:
     return await _list_override("/site-document-overrides/", site)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get site document override"))
 async def acedatacloud_get_site_document_override(
     override_id: Annotated[str, Field(description="Override UUID.")],
 ) -> str:
     return await _get(f"/site-document-overrides/{override_id}/")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create site document override"))
 async def acedatacloud_create_site_document_override(
     site: Annotated[str, Field(description="Site UUID.")],
     document: Annotated[str, Field(description="Document UUID.")],
@@ -493,7 +494,7 @@ async def acedatacloud_create_site_document_override(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update site document override"))
 async def acedatacloud_update_site_document_override(
     override_id: Annotated[str, Field(description="Override UUID.")],
     visible: Annotated[bool | None, Field(description="Visibility.")] = None,
@@ -525,7 +526,7 @@ async def acedatacloud_update_site_document_override(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete site document override"))
 async def acedatacloud_delete_site_document_override(
     override_id: Annotated[str, Field(description="Override UUID.")], confirm: bool = False
 ) -> str:

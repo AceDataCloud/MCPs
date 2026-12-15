@@ -2,6 +2,7 @@
 
 from typing import Annotated, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -16,7 +17,7 @@ InvoiceStatus = Literal[
 ]
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List billing profiles"))
 async def acedatacloud_list_billing_profiles(
     region: Annotated[Region | None, Field(description="Optional billing region.")] = None,
 ) -> str:
@@ -27,7 +28,7 @@ async def acedatacloud_list_billing_profiles(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Preview invoice"))
 async def acedatacloud_preview_invoice(
     order_ids: Annotated[list[str], Field(description="Non-empty order UUID list.", min_length=1)],
 ) -> str:
@@ -38,7 +39,7 @@ async def acedatacloud_preview_invoice(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List invoices"))
 async def acedatacloud_list_invoices(
     status: Annotated[InvoiceStatus | None, Field(description="Optional invoice status.")] = None,
     order_id: Annotated[str | None, Field(description="Optional linked order UUID.")] = None,
@@ -57,7 +58,7 @@ async def acedatacloud_list_invoices(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Request an invoice"))
 async def acedatacloud_apply_invoice(
     region: Annotated[Region, Field(description="Invoice region.")],
     billing_profile_id: Annotated[str, Field(description="Billing profile ID.")],
@@ -77,7 +78,7 @@ async def acedatacloud_apply_invoice(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get invoice"))
 async def acedatacloud_get_invoice(
     invoice_id: Annotated[str, Field(description="Invoice UUID.")],
 ) -> str:
@@ -88,7 +89,7 @@ async def acedatacloud_get_invoice(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get order invoice"))
 async def acedatacloud_get_order_invoice(
     order_id: Annotated[str, Field(description="Order UUID.")],
 ) -> str:
@@ -99,7 +100,7 @@ async def acedatacloud_get_order_invoice(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Cancel invoice"))
 async def acedatacloud_cancel_invoice(
     invoice_id: Annotated[str, Field(description="Invoice UUID.")],
     confirm: Annotated[bool, Field(description="Must be true to cancel the invoice.")] = False,
@@ -114,7 +115,7 @@ async def acedatacloud_cancel_invoice(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get an invoice download link"))
 async def acedatacloud_get_invoice_download(
     invoice_id: Annotated[str, Field(description="Issued invoice UUID.")],
 ) -> str:

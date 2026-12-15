@@ -132,18 +132,29 @@ def create_server(
     server.add_tool(
         image_function(image_tools.openai_generate_image),
         name="gpt_image_generate",
-        annotations=EXTERNAL_WRITE,
+        annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a GPT Image"}),
         description="Generate a GPT Image. If a task ID is returned, query the same ID with gpt_image_get_task "
         "until finished_at; a synchronous result may contain image data directly.",
     )
     server.add_tool(
         image_function(image_tools.openai_edit_image),
         name="gpt_image_edit",
-        annotations=EXTERNAL_WRITE,
+        annotations=EXTERNAL_WRITE.model_copy(update={"title": "Edit a GPT Image"}),
         description="Edit an image with GPT Image. If a task ID is returned, query the same ID with "
         "gpt_image_get_task until finished_at; a synchronous result may contain image data directly.",
     )
-    server.add_tool(gpt_image_get_task, name="gpt_image_get_task", annotations=READ)
-    server.add_tool(tasks_tools.openai_list_tasks, name="gpt_image_list_tasks", annotations=READ)
-    server.add_tool(gpt_image_list_models, annotations=READ)
+    server.add_tool(
+        gpt_image_get_task,
+        name="gpt_image_get_task",
+        annotations=READ.model_copy(update={"title": "Get a GPT Image task result"}),
+    )
+    server.add_tool(
+        tasks_tools.openai_list_tasks,
+        name="gpt_image_list_tasks",
+        annotations=READ.model_copy(update={"title": "List GPT Image tasks"}),
+    )
+    server.add_tool(
+        gpt_image_list_models,
+        annotations=READ.model_copy(update={"title": "List GPT Image models"}),
+    )
     return server

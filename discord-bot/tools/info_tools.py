@@ -1,9 +1,11 @@
 """Informational tools for Discord Bot MCP server."""
 
+from mcp.types import ToolAnnotations
+
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the Discord usage guide"))
 async def discord_get_usage_guide() -> str:
     """Get a comprehensive guide for using the Discord Bot tools.
 

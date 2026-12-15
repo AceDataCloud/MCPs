@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -10,7 +11,7 @@ from core.types import DEFAULT_MODEL, ProducerModel
 from core.utils import format_audio_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate music"))
 async def producer_generate_music(
     prompt: Annotated[
         str,
@@ -111,7 +112,7 @@ async def producer_generate_music(
     return format_audio_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate music with custom lyrics"))
 async def producer_generate_custom_music(
     lyric: Annotated[
         str,
@@ -227,7 +228,7 @@ async def producer_generate_custom_music(
     return format_audio_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Extend a song"))
 async def producer_extend_music(
     audio_id: Annotated[
         str,
@@ -311,7 +312,7 @@ async def producer_extend_music(
     return format_audio_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a song cover"))
 async def producer_cover_music(
     audio_id: Annotated[
         str,
@@ -369,7 +370,7 @@ async def producer_cover_music(
     return format_audio_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a song variation"))
 async def producer_variation_music(
     audio_id: Annotated[
         str,
@@ -425,7 +426,7 @@ async def producer_variation_music(
     return format_audio_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Swap vocals"))
 async def producer_swap_vocals(
     audio_id: Annotated[
         str,
@@ -463,7 +464,7 @@ async def producer_swap_vocals(
     return format_audio_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Swap instrumentals"))
 async def producer_swap_instrumentals(
     audio_id: Annotated[
         str,
@@ -501,7 +502,7 @@ async def producer_swap_instrumentals(
     return format_audio_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Replace a song section"))
 async def producer_replace_section(
     audio_id: Annotated[
         str,
@@ -575,7 +576,7 @@ async def producer_replace_section(
     return format_audio_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Separate a song into stems"))
 async def producer_stems_music(
     audio_id: Annotated[
         str,

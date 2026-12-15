@@ -6,6 +6,7 @@ mutating tools, they require an explicit ``confirm=True``.
 
 from typing import Annotated, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -18,7 +19,7 @@ InvoiceStatus = Literal[
 ]
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List admin invoices"))
 async def acedatacloud_list_admin_invoices(
     status: Annotated[InvoiceStatus | None, Field(description="Optional invoice status.")] = None,
     user_id: Annotated[str | None, Field(description="Optional customer user UUID.")] = None,
@@ -44,7 +45,7 @@ async def acedatacloud_list_admin_invoices(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create announcement"))
 async def acedatacloud_create_announcement(
     title: Annotated[str, Field(description="Announcement title. Required.")],
     content: Annotated[str, Field(description="Announcement body in Markdown. Required.")],

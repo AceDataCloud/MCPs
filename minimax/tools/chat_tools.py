@@ -10,7 +10,9 @@ from core.server import mcp
 from core.tool_annotations import EXTERNAL_WRITE
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(
+    annotations=EXTERNAL_WRITE.model_copy(update={"title": "Create a MiniMax chat completion"})
+)
 async def minimax_chat_completion(
     messages: Annotated[
         list[dict[str, Any]],

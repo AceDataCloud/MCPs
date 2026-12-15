@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -10,7 +11,7 @@ from core.types import DEFAULT_MODEL, HailuoModel
 from core.utils import format_video_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate a video"))
 async def hailuo_generate_video(
     prompt: Annotated[
         str,
@@ -59,7 +60,7 @@ async def hailuo_generate_video(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate a video from an image"))
 async def hailuo_generate_video_from_image(
     prompt: Annotated[
         str,

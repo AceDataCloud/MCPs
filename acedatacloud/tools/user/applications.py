@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client, get_request_user_id
@@ -19,7 +20,7 @@ def _body(**values: Any) -> dict[str, Any]:
     return {key: value for key, value in values.items() if value is not None}
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List applications"))
 async def acedatacloud_list_applications(
     service_id: Annotated[
         str | list[str] | None, Field(description="Filter by one or more service UUIDs.")
@@ -62,7 +63,7 @@ async def acedatacloud_list_applications(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create application"))
 async def acedatacloud_create_application(
     service_id: Annotated[
         str | None, Field(description="Service UUID; required for Individual scope.")
@@ -85,7 +86,7 @@ async def acedatacloud_create_application(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get application"))
 async def acedatacloud_get_application(
     application_id: Annotated[str, Field(description="Application UUID.")],
 ) -> str:
@@ -96,7 +97,7 @@ async def acedatacloud_get_application(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update application balance policy"))
 async def acedatacloud_update_application_balance_policy(
     application_id: Annotated[str, Field(description="Application UUID.")],
     allow_consume_global: Annotated[
@@ -115,7 +116,7 @@ async def acedatacloud_update_application_balance_policy(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Save deployment configuration"))
 async def acedatacloud_save_deployment_config(
     application_id: Annotated[str, Field(description="Deployment application UUID.")],
     config: Annotated[dict[str, Any], Field(description="Raw deployment wizard configuration.")],
@@ -135,7 +136,7 @@ async def acedatacloud_save_deployment_config(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Deploy application"))
 async def acedatacloud_deploy_application(
     application_id: Annotated[str, Field(description="Deployment application UUID.")],
     config: Annotated[
@@ -165,7 +166,7 @@ async def acedatacloud_deploy_application(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get deployment status"))
 async def acedatacloud_get_deployment_status(
     application_id: Annotated[str, Field(description="Deployment application UUID.")],
 ) -> str:
@@ -176,7 +177,7 @@ async def acedatacloud_get_deployment_status(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Control deployment"))
 async def acedatacloud_control_deployment(
     application_id: Annotated[str, Field(description="Deployment application UUID.")],
     action: Annotated[DeploymentAction, Field(description="Supported power action: restart.")],
@@ -195,7 +196,7 @@ async def acedatacloud_control_deployment(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Tear down a deployment"))
 async def acedatacloud_teardown_deployment(
     application_id: Annotated[str, Field(description="Deployment application UUID.")],
     force: Annotated[
@@ -216,7 +217,7 @@ async def acedatacloud_teardown_deployment(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get deployment logs"))
 async def acedatacloud_get_deployment_logs(
     application_id: Annotated[str, Field(description="Deployment application UUID.")],
     tail: Annotated[int, Field(description="Number of log lines.", ge=1, le=1000)] = 100,
@@ -237,7 +238,7 @@ async def acedatacloud_get_deployment_logs(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get deployment events"))
 async def acedatacloud_get_deployment_events(
     application_id: Annotated[str, Field(description="Deployment application UUID.")],
 ) -> str:

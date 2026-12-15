@@ -11,7 +11,7 @@ from core.tool_annotations import READ
 from core.utils import format_batch_task_result, format_task_result, is_task_settled
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get a HappyHorse task result"}))
 async def happyhorse_get_task(
     task_id: Annotated[
         str,
@@ -27,7 +27,7 @@ async def happyhorse_get_task(
     return format_task_result(data)
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get multiple HappyHorse task results"}))
 async def happyhorse_get_tasks_batch(
     task_ids: Annotated[
         list[str],

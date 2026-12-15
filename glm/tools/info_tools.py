@@ -1,9 +1,11 @@
 """Informational tools for GLM API."""
 
+from mcp.types import ToolAnnotations
+
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List GLM models"))
 async def glm_list_models() -> str:
     """List all available GLM models for the GLM API.
 
@@ -30,7 +32,7 @@ async def glm_list_models() -> str:
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the GLM usage guide"))
 async def glm_get_usage_guide() -> str:
     """Get a comprehensive guide for using the GLM tools.
 

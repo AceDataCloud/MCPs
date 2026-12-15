@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -9,7 +10,7 @@ from core.server import mcp
 from core.utils import format_upload_result, format_video_result, format_wav_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Upload audio"))
 async def producer_upload_audio(
     audio_url: Annotated[
         str,
@@ -37,7 +38,7 @@ async def producer_upload_audio(
     return format_upload_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create a music video"))
 async def producer_generate_video(
     audio_id: Annotated[
         str,
@@ -65,7 +66,7 @@ async def producer_generate_video(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Export a song as WAV"))
 async def producer_generate_wav(
     audio_id: Annotated[
         str,

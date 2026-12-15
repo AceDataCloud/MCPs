@@ -3,6 +3,7 @@
 import json
 from typing import Annotated, cast
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -12,7 +13,7 @@ from core.types import BlockResource, Cookie, ExpectedType, WaitUntil
 from core.utils import format_submission_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Extract content from a web page"))
 async def webextrator_extract(
     url: Annotated[
         str,
@@ -163,7 +164,7 @@ async def webextrator_extract(
         return json.dumps({"error": "Error extracting content", "message": str(e)})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Render a web page"))
 async def webextrator_render(
     url: Annotated[
         str,

@@ -35,7 +35,7 @@ ReferenceVideoURLs = Annotated[
 ]
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a video"}))
 async def wan_generate_video(
     prompt: Annotated[
         str,
@@ -153,7 +153,7 @@ async def wan_generate_video(
     return format_video_result(result)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a video from an image"}))
 async def wan_generate_video_from_image(
     prompt: Annotated[
         str,
@@ -289,7 +289,9 @@ async def wan_generate_video_from_image(
     return format_video_result(result)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(
+    annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a multimodal Wan video"})
+)
 async def wan_generate_video_all_in_one(
     prompt: Annotated[
         str,

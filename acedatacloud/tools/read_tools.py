@@ -3,6 +3,7 @@
 import datetime as dt
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client, get_request_user_id
@@ -36,7 +37,7 @@ def _wrap(result: object, reveal: bool = False) -> str:
     return dumps(result, reveal=reveal)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List services"))
 async def acedatacloud_list_services(
     search: Annotated[
         str | None,
@@ -89,7 +90,7 @@ async def acedatacloud_list_services(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get balance"))
 async def acedatacloud_get_balance(
     service_id: Annotated[
         str | None, Field(description="Optional service UUID to filter by.")
@@ -127,7 +128,7 @@ async def acedatacloud_get_balance(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get a usage summary"))
 async def acedatacloud_usage_summary(
     days: Annotated[
         int, Field(description="Aggregate spend over the last N days.", ge=1, le=365)
@@ -162,7 +163,7 @@ async def acedatacloud_usage_summary(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List platform tokens"))
 async def acedatacloud_list_platform_tokens(
     limit: Annotated[int, Field(description="Max tokens to return.", ge=1, le=100)] = 50,
 ) -> str:
@@ -176,7 +177,7 @@ async def acedatacloud_list_platform_tokens(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Ace Data Cloud models"))
 async def acedatacloud_list_models() -> str:
     """List the chat-completion models available on the platform (OpenAI-style)."""
     try:
@@ -186,7 +187,7 @@ async def acedatacloud_list_models() -> str:
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List announcements"))
 async def acedatacloud_list_announcements(
     limit: Annotated[int, Field(description="Max announcements to return.", ge=1, le=100)] = 20,
 ) -> str:
@@ -198,7 +199,7 @@ async def acedatacloud_list_announcements(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List distributions"))
 async def acedatacloud_list_distributions(
     limit: Annotated[
         int, Field(description="Max commission history records to return.", ge=1, le=100)

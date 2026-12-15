@@ -32,6 +32,7 @@ ResolveLinks = Annotated[
 @mcp.tool(
     title="Search Google",
     annotations=ToolAnnotations(
+        title="Search Google",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=False,
@@ -174,6 +175,7 @@ async def serp_google_search(
 @mcp.tool(
     title="Search Google Images",
     annotations=ToolAnnotations(
+        title="Search Google Images",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=False,
@@ -250,6 +252,7 @@ async def serp_google_images(
 @mcp.tool(
     title="Search Google News",
     annotations=ToolAnnotations(
+        title="Search Google News",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=False,
@@ -311,6 +314,7 @@ async def serp_google_news(
 @mcp.tool(
     title="Search Google Videos",
     annotations=ToolAnnotations(
+        title="Search Google Videos",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=False,
@@ -365,6 +369,7 @@ async def serp_google_videos(
 @mcp.tool(
     title="Search Google Places",
     annotations=ToolAnnotations(
+        title="Search Google Places",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=False,
@@ -419,6 +424,7 @@ async def serp_google_places(
 @mcp.tool(
     title="Search Google Maps",
     annotations=ToolAnnotations(
+        title="Search Google Maps",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=False,

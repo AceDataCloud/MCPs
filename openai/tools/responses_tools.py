@@ -3,6 +3,7 @@
 import json
 from typing import Annotated, Any
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -14,7 +15,7 @@ from core.types import (
 )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create response"))
 async def openai_create_response(
     input: Annotated[
         str | list[dict[str, Any]],

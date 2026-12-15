@@ -13,7 +13,7 @@ from core.tool_annotations import READ
 from core.utils import _task_outcome, format_task_result
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get a Fish Audio task result"}))
 async def fish_get_task(
     task_id: Annotated[
         str,
@@ -69,7 +69,7 @@ async def fish_get_task(
         return json.dumps({"error": "Error querying task", "message": str(e)})
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get multiple Fish Audio task results"}))
 async def fish_get_tasks_batch(
     task_ids: Annotated[
         list[str],

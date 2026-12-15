@@ -1,9 +1,11 @@
 """Informational tools for ShortURL API."""
 
+from mcp.types import ToolAnnotations
+
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the Short URL usage guide"))
 async def shorturl_get_usage_guide() -> str:
     """Get a comprehensive guide for using the ShortURL tools.
 
@@ -71,7 +73,7 @@ shorturl_batch_create(urls=[
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get Short URL API information"))
 async def shorturl_get_api_info() -> str:
     """Get information about the ShortURL API service.
 

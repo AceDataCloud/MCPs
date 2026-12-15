@@ -1,9 +1,11 @@
 """Informational tools for Hailuo API."""
 
+from mcp.types import ToolAnnotations
+
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Hailuo models"))
 async def hailuo_list_models() -> str:
     """List all available models for Hailuo video generation.
 
@@ -29,7 +31,7 @@ Recommended:
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Hailuo actions"))
 async def hailuo_list_actions() -> str:
     """List all available Hailuo API actions and corresponding tools.
 

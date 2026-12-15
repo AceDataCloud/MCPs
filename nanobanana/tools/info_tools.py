@@ -8,7 +8,7 @@ from core.tool_annotations import READ
 from core.types import NanoBananaModel
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List Nano Banana models"}))
 async def nanobanana_list_models() -> str:
     """List accepted model identifiers without an API request or image generation.
 

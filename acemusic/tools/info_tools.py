@@ -6,13 +6,13 @@ from core.server import mcp
 from core.tool_annotations import READ
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List ACE Music models"}))
 async def acemusic_list_models() -> str:
     """List supported public ACE Music model IDs and the default."""
     return json.dumps({"models": ["acemusic-v1.1", "acemusic-v1"], "default": "acemusic-v1.1"})
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get capabilities"}))
 def acemusic_get_capabilities() -> str:
     """Describe supported workflows, fees and task recovery boundaries."""
     return json.dumps(

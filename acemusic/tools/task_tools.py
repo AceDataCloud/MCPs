@@ -10,7 +10,7 @@ from core.tool_annotations import READ
 from core.utils import format_result
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get a ACE Music task result"}))
 async def acemusic_get_task(
     task_id: Annotated[str, Field(min_length=1, description="The original platform task_id.")],
 ) -> str:
@@ -23,7 +23,7 @@ async def acemusic_get_task(
     return format_result(await client.query_task(action="retrieve", id=task_id))
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get multiple ACE Music task results"}))
 async def acemusic_get_tasks_batch(
     task_ids: Annotated[list[str], Field(min_length=1, max_length=50)],
 ) -> str:
@@ -31,7 +31,7 @@ async def acemusic_get_tasks_batch(
     return format_result(await client.query_task(action="retrieve_batch", ids=task_ids))
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List ACE Music tasks"}))
 async def acemusic_list_tasks(
     page: Annotated[int, Field(ge=1)] = 1,
     page_size: Annotated[int, Field(ge=1, le=50)] = 20,

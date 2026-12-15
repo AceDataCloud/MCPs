@@ -1,9 +1,11 @@
 """Informational tools for Producer API."""
 
+from mcp.types import ToolAnnotations
+
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Producer models"))
 async def producer_list_models() -> str:
     """List all available Producer/FUZZ models and their capabilities.
 
@@ -32,7 +34,7 @@ Recommended: FUZZ-2.0 for general use, FUZZ-2.0 Pro for best quality.
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Producer actions"))
 async def producer_list_actions() -> str:
     """List all available Producer API actions and corresponding tools.
 
@@ -92,7 +94,7 @@ Workflow Examples:
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the lyric formatting guide"))
 async def producer_get_lyric_format_guide() -> str:
     """Get guidance on formatting lyrics for Producer music generation.
 

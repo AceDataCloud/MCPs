@@ -3,6 +3,7 @@
 import json
 from typing import Annotated, Literal, get_args
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -31,7 +32,7 @@ RealtimeVoice = Literal[
 ]
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List available OpenAI models"))
 async def openai_get_models() -> str:
     """List models from the OpenAI-compatible models endpoint.
 
@@ -45,7 +46,7 @@ async def openai_get_models() -> str:
         return format_tool_error(e, "Error listing models")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get realtime connection details"))
 async def openai_get_realtime_connection_info(
     model: Annotated[
         RealtimeModel,
@@ -69,7 +70,7 @@ async def openai_get_realtime_connection_info(
         return format_tool_error(e, "Error getting realtime connection info")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List chat models"))
 async def openai_list_chat_models() -> str:
     """List all available chat completion models.
 
@@ -88,7 +89,7 @@ async def openai_list_chat_models() -> str:
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List image models"))
 async def openai_list_image_models() -> str:
     """List all available image generation and editing models.
 
@@ -177,7 +178,7 @@ Pre-request estimates are not fixed per-image charges; check current pricing and
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List embedding models"))
 async def openai_list_embedding_models() -> str:
     """List all available text embedding models.
 
@@ -206,7 +207,7 @@ async def openai_list_embedding_models() -> str:
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the OpenAI usage guide"))
 async def openai_get_usage_guide() -> str:
     """Get a comprehensive guide for using the OpenAI tools.
 

@@ -6,6 +6,7 @@ from typing import Any
 
 import httpx
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 mcp = FastMCP("discord-bot-account")
 
@@ -28,7 +29,7 @@ async def _get(path: str, params: dict[str, str] | None = None) -> Any:
         return response.json()
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the connected Discord bot account"))
 async def discord_whoami() -> dict[str, str]:
     """Get the bot's Discord ID and username."""
     user = await _get("users/@me")
@@ -37,7 +38,7 @@ async def discord_whoami() -> dict[str, str]:
     return {"id": user["id"], "username": user["username"]}
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List Discord servers"))
 async def discord_list_guilds(after: str | None = None) -> list[dict[str, str]]:
     """List up to 200 servers the bot has joined. Pass the last server ID as after to continue."""
     params = {"limit": "200"}

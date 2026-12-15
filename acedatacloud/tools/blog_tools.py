@@ -3,6 +3,7 @@
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -52,7 +53,7 @@ async def _write(method: str, endpoint: str, body: dict[str, Any], confirm: bool
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List blog posts"))
 async def acedatacloud_list_blog_posts(
     category: Category | None = None,
     lang: Annotated[str | None, Field(description="Requested translation language.")] = None,
@@ -74,7 +75,7 @@ async def acedatacloud_list_blog_posts(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get blog post"))
 async def acedatacloud_get_blog_post(
     slug: Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]+$", description="Public blog slug.")],
     lang: Annotated[str | None, Field(description="Requested translation language.")] = None,
@@ -83,7 +84,7 @@ async def acedatacloud_get_blog_post(
     return await _read(f"/blogs/{slug}/", {"lang": lang}, public=True)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List blog drafts"))
 async def acedatacloud_list_blog_drafts(
     query: Annotated[str | None, Field(description="Search title or slug.")] = None,
     category: Category | None = None,
@@ -114,7 +115,7 @@ async def acedatacloud_list_blog_drafts(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get blog draft"))
 async def acedatacloud_get_blog_draft(
     blog_id: Annotated[UUID, Field(description="Blog UUID from the editorial list.")],
 ) -> str:
@@ -122,7 +123,7 @@ async def acedatacloud_get_blog_draft(
     return await _read(f"/blogs/admin/{blog_id}/", {})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List blog comments"))
 async def acedatacloud_list_blog_comments(
     blog_id: Annotated[UUID, Field(description="Blog UUID from the editorial list.")],
 ) -> str:
@@ -130,7 +131,7 @@ async def acedatacloud_list_blog_comments(
     return await _read(f"/blogs/admin/{blog_id}/comments/", {})
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Add blog comment"))
 async def acedatacloud_add_blog_comment(
     blog_id: UUID,
     expected_version: Annotated[
@@ -160,7 +161,7 @@ async def acedatacloud_add_blog_comment(
     return await _write("POST", f"/blogs/admin/{blog_id}/comments/", body_data, confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Reply to a blog comment"))
 async def acedatacloud_reply_blog_comment(
     blog_id: UUID,
     comment_id: UUID,
@@ -173,7 +174,7 @@ async def acedatacloud_reply_blog_comment(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Resolve blog comment"))
 async def acedatacloud_resolve_blog_comment(
     blog_id: UUID,
     comment_id: UUID,
@@ -188,7 +189,7 @@ async def acedatacloud_resolve_blog_comment(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create blog draft"))
 async def acedatacloud_create_blog_draft(
     slug: Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{1,200}$")],
     title: Annotated[str, Field(min_length=1, max_length=255)],
@@ -233,7 +234,7 @@ async def acedatacloud_create_blog_draft(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update blog post"))
 async def acedatacloud_update_blog_post(
     blog_id: UUID,
     slug: Annotated[str | None, Field(pattern=r"^[a-zA-Z0-9_-]{1,200}$")] = None,
@@ -279,7 +280,7 @@ async def acedatacloud_update_blog_post(
     return await _write("PATCH", f"/blogs/admin/{blog_id}/", body, confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Submit blog post"))
 async def acedatacloud_submit_blog_post(
     blog_id: UUID,
     expected_version: Annotated[
@@ -293,7 +294,7 @@ async def acedatacloud_submit_blog_post(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Withdraw blog submission"))
 async def acedatacloud_withdraw_blog_submission(
     blog_id: UUID,
     expected_version: Annotated[
@@ -309,7 +310,7 @@ async def acedatacloud_withdraw_blog_submission(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Approve blog post"))
 async def acedatacloud_approve_blog_post(
     blog_id: UUID,
     expected_version: Annotated[
@@ -333,7 +334,7 @@ async def acedatacloud_approve_blog_post(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Reject blog post"))
 async def acedatacloud_reject_blog_post(
     blog_id: UUID,
     expected_version: Annotated[
@@ -357,7 +358,7 @@ async def acedatacloud_reject_blog_post(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Withdraw blog approval"))
 async def acedatacloud_withdraw_blog_approval(
     blog_id: UUID,
     confirm: Annotated[
@@ -368,7 +369,7 @@ async def acedatacloud_withdraw_blog_approval(
     return await _write("DELETE", f"/blogs/admin/{blog_id}/approval/", {}, confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Publish blog post"))
 async def acedatacloud_publish_blog_post(
     blog_id: UUID,
     publish_at: Annotated[
@@ -390,7 +391,7 @@ async def acedatacloud_publish_blog_post(
     return await _write("PATCH", f"/blogs/admin/{blog_id}/", body, confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Unpublish blog post"))
 async def acedatacloud_unpublish_blog_post(
     blog_id: UUID,
     confirm: Annotated[
@@ -401,7 +402,7 @@ async def acedatacloud_unpublish_blog_post(
     return await _write("PATCH", f"/blogs/admin/{blog_id}/", {"published": False}, confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete blog post"))
 async def acedatacloud_delete_blog_post(
     blog_id: UUID,
     confirm: Annotated[

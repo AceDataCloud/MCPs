@@ -12,7 +12,11 @@ from core.server import mcp
 
 @mcp.tool(
     annotations=ToolAnnotations(
-        readOnlyHint=False, destructiveHint=True, openWorldHint=True, idempotentHint=False
+        title="Create a voice model",
+        readOnlyHint=False,
+        destructiveHint=True,
+        openWorldHint=True,
+        idempotentHint=False,
     )
 )
 async def fish_create_model(

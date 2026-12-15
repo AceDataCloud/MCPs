@@ -1,9 +1,11 @@
 """Informational tools for the Localization API."""
 
+from mcp.types import ToolAnnotations
+
 from core.server import mcp
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get the Localization usage guide"))
 async def localization_get_usage_guide() -> str:
     """Get a guide for using the Localization tools."""
     return """# Localization Tools Usage Guide
@@ -38,7 +40,7 @@ localization_translate(
 """
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get Localization API information"))
 async def localization_get_api_info() -> str:
     """Get information about the Localization API service."""
     return """# Localization API Information

@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -10,7 +11,7 @@ from core.types import DEFAULT_ASPECT_RATIO, AspectRatio
 from core.utils import format_video_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate a video"))
 async def luma_generate_video(
     prompt: Annotated[
         str,
@@ -72,7 +73,7 @@ async def luma_generate_video(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate a video from an image"))
 async def luma_generate_video_from_image(
     prompt: Annotated[
         str,
@@ -152,7 +153,7 @@ async def luma_generate_video_from_image(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Extend a video"))
 async def luma_extend_video(
     video_id: Annotated[
         str,
@@ -205,7 +206,7 @@ async def luma_extend_video(
     return format_video_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Extend a video from a URL"))
 async def luma_extend_video_from_url(
     video_url: Annotated[
         str,

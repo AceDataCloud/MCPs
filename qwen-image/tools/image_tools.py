@@ -64,7 +64,7 @@ async def _run(
     return format_image_result(await client.generate_image(**payload))
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a Qwen image"}))
 async def qwen_image_generate(
     prompt: Prompt,
     model: Annotated[QwenImageModel, Field(description="Qwen Image 3 model.")] = DEFAULT_MODEL,
@@ -95,7 +95,7 @@ async def qwen_image_generate(
     )
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Edit a Qwen image"}))
 async def qwen_image_edit(
     prompt: Prompt,
     image_urls: Annotated[

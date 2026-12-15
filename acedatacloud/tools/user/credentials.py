@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client, get_request_user_id
@@ -14,7 +15,7 @@ def _body(**values: Any) -> dict[str, Any]:
     return {key: value for key, value in values.items() if value is not None}
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List credentials"))
 async def acedatacloud_list_credentials(
     application_id: Annotated[
         str | list[str] | None, Field(description="Filter by one or more application UUIDs.")
@@ -51,7 +52,7 @@ async def acedatacloud_list_credentials(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Create credential"))
 async def acedatacloud_create_credential(
     application_id: Annotated[str, Field(description="Application UUID.")],
     name: Annotated[str | None, Field(description="Optional human-readable name.")] = None,
@@ -92,7 +93,7 @@ async def acedatacloud_create_credential(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get credential"))
 async def acedatacloud_get_credential(
     credential_id: Annotated[str, Field(description="Credential UUID.")],
 ) -> str:
@@ -103,7 +104,7 @@ async def acedatacloud_get_credential(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Update credential"))
 async def acedatacloud_update_credential(
     credential_id: Annotated[str, Field(description="Credential UUID.")],
     name: Annotated[str | None, Field(description="New display name.")] = None,
@@ -140,7 +141,7 @@ async def acedatacloud_update_credential(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Rotate credential"))
 async def acedatacloud_rotate_credential(
     credential_id: Annotated[str, Field(description="Credential UUID.")],
     confirm: Annotated[
@@ -158,7 +159,7 @@ async def acedatacloud_rotate_credential(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Delete credential"))
 async def acedatacloud_delete_credential(
     credential_id: Annotated[str, Field(description="Credential UUID.")],
     confirm: Annotated[bool, Field(description="Must be true to revoke the credential.")] = False,

@@ -3,6 +3,7 @@
 import json
 from typing import Annotated, Any, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -52,7 +53,7 @@ def _validate_gif_options(
             )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate an image"))
 async def openai_generate_image(
     prompt: Annotated[
         str,
@@ -266,7 +267,7 @@ async def openai_generate_image(
         return format_tool_error(e, "Error generating image")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Edit an image"))
 async def openai_edit_image(
     image: Annotated[
         str | Annotated[list[str], Field(min_length=1, max_length=16)],

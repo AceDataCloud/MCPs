@@ -12,7 +12,7 @@ from core.types import AssetType
 from core.utils import format_result
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Upload asset"}))
 async def acemusic_upload_asset(
     type: AssetType,
     url: str,
@@ -48,13 +48,13 @@ async def acemusic_upload_asset(
     )
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get asset"}))
 async def acemusic_get_asset(id: Annotated[str, Field(min_length=1)]) -> str:
     """Read one owned asset by its asset ID. This authenticated lookup is free."""
     return format_result(await client.request("/acemusic/assets", {"action": "retrieve", "id": id}))
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List assets"}))
 async def acemusic_list_assets(
     page: Annotated[int, Field(ge=1)] = 1,
     page_size: Annotated[int, Field(ge=1, le=100)] = 20,

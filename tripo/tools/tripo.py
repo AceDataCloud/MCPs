@@ -38,7 +38,7 @@ async def submit(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate a 3D model"))
 async def tripo_generate_model(
     prompt: Prompt | None = None,
     image_url: str | None = None,
@@ -66,7 +66,7 @@ async def tripo_generate_model(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Import a 3D model"))
 async def tripo_import_model(
     model_url: str, callback_url: str | None = None, idempotency_key: str | None = None
 ) -> dict[str, Any]:
@@ -74,7 +74,7 @@ async def tripo_import_model(
     return await submit("models", "import", callback_url, idempotency_key, model_url=model_url)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Texture a 3D model"))
 async def tripo_texture_model(
     model_id: str | None = None,
     model_url: str | None = None,
@@ -107,7 +107,7 @@ async def tripo_texture_model(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Convert a 3D model"))
 async def tripo_convert_model(
     format: ExportFormat,
     model_id: str | None = None,
@@ -132,7 +132,7 @@ async def tripo_convert_model(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Check whether a model can be rigged"))
 async def tripo_check_rig(
     model_id: str | None = None,
     model_url: str | None = None,
@@ -151,7 +151,7 @@ async def tripo_check_rig(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Rig a 3D model"))
 async def tripo_rig_model(
     model_id: str | None = None,
     model_url: str | None = None,
@@ -181,7 +181,7 @@ async def tripo_rig_model(
     )
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Retarget animation"))
 async def tripo_retarget_animation(
     model_id: str,
     animation: str | None = None,
@@ -210,14 +210,14 @@ async def tripo_retarget_animation(
     )
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@mcp.tool(annotations=ToolAnnotations(title="Get a Tripo task result", readOnlyHint=True))
 async def tripo_get_task(id: str | None = None, trace_id: str | None = None) -> dict[str, Any]:
     """Read one existing task by its ID or trace ID for free. Missing tasks return an empty object."""
     exactly_one(id=id, trace_id=trace_id)
     return await post("tasks", {"id": id, "trace_id": trace_id})
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@mcp.tool(annotations=ToolAnnotations(title="Get multiple Tripo task results", readOnlyHint=True))
 async def tripo_get_tasks(
     ids: TaskIds | None = None, trace_ids: TaskIds | None = None
 ) -> dict[str, Any]:

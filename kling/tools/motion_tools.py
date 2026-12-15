@@ -17,7 +17,7 @@ from core.types import (
 from core.utils import format_motion_result
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Transfer motion to a character"}))
 async def kling_generate_motion(
     image_url: Annotated[
         str,

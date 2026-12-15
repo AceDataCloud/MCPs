@@ -8,6 +8,7 @@ A single document's content is fetched via ``documents/?id=`` because the
 import re
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -18,7 +19,7 @@ from core.utils import dumps, error_json
 _UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Search docs"))
 async def acedatacloud_search_docs(
     query: Annotated[
         str,
@@ -48,7 +49,7 @@ async def acedatacloud_search_docs(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List docs"))
 async def acedatacloud_list_docs(
     doc_type: Annotated[
         str | None,
@@ -99,7 +100,7 @@ async def acedatacloud_list_docs(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get doc"))
 async def acedatacloud_get_doc(
     doc_id: Annotated[
         str,

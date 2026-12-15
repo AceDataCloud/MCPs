@@ -41,7 +41,7 @@ async def _call(
         return _json_error("Request Failed", str(e))
 
 
-@mcp.tool(annotations=READ_EXTERNAL)
+@mcp.tool(annotations=READ_EXTERNAL.model_copy(update={"title": "Detect facial keypoints"}))
 async def face_detect_keypoints(
     image_url: Annotated[
         str,
@@ -78,7 +78,7 @@ async def face_detect_keypoints(
     )
 
 
-@mcp.tool(annotations=CREATE_EXTERNAL)
+@mcp.tool(annotations=CREATE_EXTERNAL.model_copy(update={"title": "Retouch a portrait"}))
 async def face_beautify(
     image_url: Annotated[
         str,
@@ -118,7 +118,7 @@ async def face_beautify(
     return await _call(client.beautify, **payload)
 
 
-@mcp.tool(annotations=CREATE_EXTERNAL)
+@mcp.tool(annotations=CREATE_EXTERNAL.model_copy(update={"title": "Change the age of a face"}))
 async def face_change_age(
     image_url: Annotated[
         str,
@@ -137,7 +137,9 @@ async def face_change_age(
     return await _call(client.change_age, image_url=image_url, age_infos=age_infos)
 
 
-@mcp.tool(annotations=CREATE_EXTERNAL)
+@mcp.tool(
+    annotations=CREATE_EXTERNAL.model_copy(update={"title": "Change facial gender presentation"})
+)
 async def face_change_gender(
     image_url: Annotated[
         str,
@@ -161,7 +163,7 @@ async def face_change_gender(
     return await _call(client.change_gender, image_url=image_url, gender_infos=gender_infos)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Swap faces between images"}))
 async def face_swap(
     source_image_url: Annotated[
         str,
@@ -198,7 +200,9 @@ async def face_swap(
     return await _call(client.swap, **payload)
 
 
-@mcp.tool(annotations=CREATE_EXTERNAL)
+@mcp.tool(
+    annotations=CREATE_EXTERNAL.model_copy(update={"title": "Turn a portrait into a cartoon"})
+)
 async def face_cartoonize(
     image_url: Annotated[
         str,
@@ -211,7 +215,7 @@ async def face_cartoonize(
     return await _call(client.cartoon, image_url=image_url)
 
 
-@mcp.tool(annotations=READ_EXTERNAL)
+@mcp.tool(annotations=READ_EXTERNAL.model_copy(update={"title": "Check facial liveness"}))
 async def face_detect_liveness(
     image_url: Annotated[
         str,
@@ -224,7 +228,7 @@ async def face_detect_liveness(
     return await _call(client.detect_live, image_url=image_url)
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get the Face Transform usage guide"}))
 async def face_get_usage_guide() -> str:
     """Return a concise usage guide for the Face Transform tools.
 

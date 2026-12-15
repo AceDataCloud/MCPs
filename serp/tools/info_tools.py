@@ -8,6 +8,7 @@ from core.server import mcp
 @mcp.tool(
     title="List Google search types",
     annotations=ToolAnnotations(
+        title="List Google search types",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=True,
@@ -47,6 +48,7 @@ Example Usage:
 @mcp.tool(
     title="List search country codes",
     annotations=ToolAnnotations(
+        title="List search country codes",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=True,
@@ -85,6 +87,7 @@ Example: serp_google_search(query="news", country="uk")
 @mcp.tool(
     title="List search language codes",
     annotations=ToolAnnotations(
+        title="List search language codes",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=True,
@@ -122,6 +125,7 @@ Example: serp_google_search(query="news", language="zh-cn")
 @mcp.tool(
     title="List search time filters",
     annotations=ToolAnnotations(
+        title="List search time filters",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=True,
@@ -166,6 +170,7 @@ Note: Time range is most useful for:
 @mcp.tool(
     title="Get Google search usage guide",
     annotations=ToolAnnotations(
+        title="Get Google search usage guide",
         readOnlyHint=True,
         destructiveHint=False,
         idempotentHint=True,

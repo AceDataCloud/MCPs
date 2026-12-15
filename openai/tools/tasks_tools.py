@@ -4,6 +4,7 @@ import asyncio
 import json
 from typing import Annotated, Any, Literal
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -22,7 +23,7 @@ def _is_task_finished(result: dict[str, Any]) -> bool:
     return is_complete or is_failed
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get a OpenAI task result"))
 async def openai_get_task(
     id: Annotated[
         str | None,
@@ -97,7 +98,7 @@ async def openai_get_task(
         return format_tool_error(e, "Error retrieving task")
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="List OpenAI tasks"))
 async def openai_list_tasks(
     ids: Annotated[
         list[str] | None,

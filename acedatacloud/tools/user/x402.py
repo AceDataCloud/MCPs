@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -12,7 +13,7 @@ from core.utils import confirmation_required, dumps, error_json
 BASE = "/x402/payment-authorization"
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get x402 authorization"))
 async def acedatacloud_get_x402_authorization() -> str:
     """Get the caller's current continuous-payment authorization."""
     try:
@@ -21,7 +22,7 @@ async def acedatacloud_get_x402_authorization() -> str:
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Set up x402 authorization"))
 async def acedatacloud_setup_x402_authorization(
     wallet: Annotated[str, Field(description="Solana wallet address.")],
     daily_limit_atomic: Annotated[int, Field(description="Daily atomic-unit limit.", gt=0)],
@@ -40,7 +41,7 @@ async def acedatacloud_setup_x402_authorization(
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Confirm x402 authorization"))
 async def acedatacloud_confirm_x402_authorization(
     setup_token: Annotated[str, Field(description="One-time setup token.")],
     delegation: Annotated[str, Field(description="Delegation account address.")],
@@ -77,7 +78,7 @@ async def _set_state(action: str, confirm: bool) -> str:
         return error_json(error.code, error.message)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Disable x402 authorization"))
 async def acedatacloud_disable_x402_authorization(
     confirm: Annotated[bool, Field(description="Must be true to disable authorization.")] = False,
 ) -> str:
@@ -85,7 +86,7 @@ async def acedatacloud_disable_x402_authorization(
     return await _set_state("disable", confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Enable x402 authorization"))
 async def acedatacloud_enable_x402_authorization(
     confirm: Annotated[bool, Field(description="Must be true to re-enable authorization.")] = False,
 ) -> str:
@@ -93,7 +94,7 @@ async def acedatacloud_enable_x402_authorization(
     return await _set_state("enable", confirm)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Confirm x402 revocation"))
 async def acedatacloud_confirm_x402_revocation(
     revoked_tx: Annotated[str, Field(description="On-chain revocation transaction signature.")],
     confirm: Annotated[bool, Field(description="Must be true to verify revocation.")] = False,

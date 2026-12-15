@@ -15,7 +15,11 @@ TaskId = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 @mcp.tool(
     annotations=ToolAnnotations(
-        readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True
+        title="Generate a lip-sync video",
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
     )
 )
 async def dreamina_generate_video(
@@ -48,7 +52,11 @@ async def dreamina_generate_video(
     return {"task_id": task_id}
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Get a Dreamina task result", readOnlyHint=True, openWorldHint=True
+    )
+)
 async def dreamina_get_task(
     task_id: TaskId | None = None,
     trace_id: TaskId | None = None,
@@ -63,7 +71,11 @@ async def dreamina_get_task(
     return result
 
 
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Get multiple Dreamina task results", readOnlyHint=True, openWorldHint=True
+    )
+)
 async def dreamina_get_tasks(
     task_ids: Annotated[
         list[TaskId], Field(min_length=1, description="Original Dreamina task IDs.")

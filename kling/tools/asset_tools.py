@@ -26,7 +26,9 @@ async def kling_manage_voices(request: AssetManagementRequest | VoiceCreationReq
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 
-@mcp.tool(annotations=EXTERNAL_WRITE)
+@mcp.tool(
+    annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate a video with saved assets"})
+)
 async def kling_generate_with_assets(request: AssetVideoRequest) -> str:
     """Generate with platform element or voice IDs. Specified V2.6 voices cost 1.68 Credits/second. Ownership is verified by the service."""
     result = await client.generate_video(

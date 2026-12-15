@@ -3,6 +3,7 @@
 import asyncio
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -10,7 +11,7 @@ from core.server import mcp
 from core.utils import format_batch_task_result, format_task_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get a Luma task result"))
 async def luma_get_task(
     task_id: Annotated[
         str,
@@ -56,7 +57,7 @@ async def luma_get_task(
     return format_task_result(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Get multiple Luma task results"))
 async def luma_get_tasks_batch(
     task_ids: Annotated[
         list[str],

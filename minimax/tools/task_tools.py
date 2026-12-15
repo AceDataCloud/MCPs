@@ -11,7 +11,7 @@ from core.tool_annotations import READ, REMOVE
 from core.utils import format_batch_task_result, format_task_result
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "List MiniMax tasks"}))
 async def minimax_list_tasks(
     limit: Annotated[int | None, Field(description="Maximum number of tasks to return.")] = None,
     offset: Annotated[
@@ -38,7 +38,7 @@ async def minimax_list_tasks(
     return format_batch_task_result(result)
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get a MiniMax task result"}))
 async def minimax_get_task(
     task_id: Annotated[
         str,
@@ -75,7 +75,7 @@ async def minimax_get_task(
     return format_task_result(result)
 
 
-@mcp.tool(annotations=READ)
+@mcp.tool(annotations=READ.model_copy(update={"title": "Get multiple MiniMax task results"}))
 async def minimax_get_tasks_batch(
     task_ids: Annotated[
         list[str],
@@ -102,7 +102,7 @@ async def minimax_get_tasks_batch(
     return format_batch_task_result(result)
 
 
-@mcp.tool(annotations=REMOVE)
+@mcp.tool(annotations=REMOVE.model_copy(update={"title": "Delete a MiniMax task"}))
 async def minimax_delete_task(
     task_id: Annotated[str, Field(description="The task ID to delete.")],
 ) -> str:

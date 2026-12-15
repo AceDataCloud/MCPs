@@ -2,6 +2,7 @@
 
 from typing import Annotated
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from core.client import client
@@ -9,7 +10,7 @@ from core.server import mcp
 from core.utils import format_lyrics_result
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(title="Generate lyrics"))
 async def producer_generate_lyrics(
     prompt: Annotated[
         str,
