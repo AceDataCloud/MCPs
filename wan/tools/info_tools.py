@@ -23,11 +23,20 @@ async def wan_list_models() -> str:
 | wan2.6-i2v-flash | image2video  | Fast image-to-video                      | Quick image animation        |
 | wan3.0-video     | text2video   | Video generation with optional media     | Advanced video generation    |
 | happywan | all-in-one | Text, frames, references, editing and extension | Use wan_generate_video_all_in_one with model=happywan; 2–45s or -1 |
-
 | happywan-prime | all-in-one | HappyWan accelerated, editing and extension | 2–45s or -1 |
 | wan3.0-video-prime | all-in-one | Wan 3 accelerated, text/frames/media | 2–30s or -1 |
 
-Model Constraints:
+Use wan_generate_video_all_in_one for these 720P (default) or 1080P models:
+
+| Model | Input | Duration |
+| --- | --- | --- |
+| wan2.7-t2v | Prompt, optional audio_url | 2–15s |
+| wan2.7-i2v | One first_frame or first_clip; optional last_frame; driving_audio with first_frame only | 2–15s |
+| wan2.7-r2v | Prompt and 1–5 reference images/videos; optional first_frame; optional reference_voice on individual references | 2–15s, or 2–10s with video references |
+| wan2.7-videoedit | One video, up to 4 reference images; audio_setting=origin keeps the source audio | Omit or use 0 to keep source length; 2–10s to trim |
+| wan2.6-r2v-flash | Prompt and 1–5 reference images/videos (up to 3 videos); audio enables the sound tier | 2–10s |
+
+Legacy Model Constraints:
 - wan2.6-t2v can ONLY be used with action=text2video (no image input)
 - wan2.6-i2v, wan2.6-r2v, wan2.6-i2v-flash can ONLY be used with action=image2video (requires image_url)
 - wan2.6-r2v supports reference_video_urls for character/timbre extraction
@@ -55,7 +64,7 @@ async def wan_list_resolutions() -> str:
 | 720P       | HD (default)     | General use, social media       |
 | 1080P      | Full HD          | High quality, professional      |
 
-Duration Options: 2-30 seconds, or -1 when supported by the model
+Wan 2.7 and Wan 2.6 Reference Flash use 720P or 1080P. See wan_list_models for model-specific duration and media constraints.
 
 Recommended: 720P for most content, 1080P for final output.
 """
@@ -75,6 +84,7 @@ async def wan_list_actions() -> str:
 Video Generation:
 - wan_generate_video: Create video from text prompt (wan2.6-t2v or wan3.0-video)
 - wan_generate_video_from_image: Create video from reference image (wan2.6-i2v/r2v/i2v-flash)
+- wan_generate_video_all_in_one: Create or edit video with Wan 2.7, Wan 2.6 Reference Flash, Wan 3 or HappyWan
 
 Task Management:
 - wan_get_task: Check status of a single generation

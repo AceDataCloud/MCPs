@@ -19,13 +19,32 @@ test('keeps exact custom model IDs available', () => {
   expect(handler.inputSchema.parse({ prompt: 'One blue paper sphere', model: 'future-custom-model' }).model).toBe('future-custom-model');
 });
 
+const modelInputs: Record<(typeof MODELS)[number], Record<string, unknown>> = {
+  'wan2.6-t2v': { action: 'text2video' },
+  'wan2.6-i2v': { action: 'image2video', imageUrl: image },
+  'wan2.6-i2v-flash': { action: 'image2video', imageUrl: image },
+  'wan2.6-r2v': { action: 'image2video', referenceVideoUrls: [video] },
+  'wan3.0-video': { action: 'text2video' },
+  'wan3.0-video-prime': { action: 'text2video' },
+  happywan: {},
+  'happywan-prime': {},
+  'wan2.7-t2v': { audioUrl: audio },
+  'wan2.7-i2v': { media: [{ type: 'first_frame', url: image }, { type: 'driving_audio', url: audio }] },
+  'wan2.7-r2v': { media: [{ type: 'reference_video', url: video }] },
+  'wan2.7-videoedit': { media: [{ type: 'video', url: video }] },
+  'wan2.6-r2v-flash': { media: [{ type: 'reference_image', url: image }], audio: true }
+};
+
 for (const model of MODELS) test(`preserves ${model} and its required references`, async () => {
-  const values = model === 'wan2.6-r2v' ? { action: 'image2video', referenceVideoUrls: [video] } : model.includes('i2v') ? { action: 'image2video', imageUrl: image } : { action: 'text2video' };
+  const values = modelInputs[model];
   const body = await capture({ model, ...values });
   expect(body.model).toBe(model);
-  expect(body.action).toBe(['happywan','happywan-prime'].includes(model) ? undefined : values.action);
+  expect(body.action).toBe(values.action);
   if ('imageUrl' in values) expect(body.image_url).toBe(image);
   if ('referenceVideoUrls' in values) expect(body.reference_video_urls).toEqual([video]);
+  if ('media' in values) expect(body.media).toEqual(values.media);
+  if ('audioUrl' in values) expect(body.audio_url).toBe(audio);
+  if ('audio' in values) expect(body.audio).toBe(values.audio);
 });
 test('passes Wan 3 typed reference media without renaming', async () => {
   const media = [{ type: 'reference_image', url: image }, { type: 'reference_video', url: video }, { type: 'reference_audio', url: audio }];

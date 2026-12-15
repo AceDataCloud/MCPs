@@ -1,4 +1,4 @@
-import { referencePayload, type ReferenceInput } from './references.ts';
+import { referencePayload, usesReferenceModel, type ReferenceInput } from './references.ts';
 
 export type TaskResult = {
   taskId: string;
@@ -12,12 +12,12 @@ export type TaskResult = {
 };
 
 export type GenerateInput = {
-  prompt: string;
+  prompt?: string | undefined;
   referenceTaskType?: string | undefined;
   returnLastFrame?: boolean | undefined;
   outputFormat?: string | undefined;
   model: string;
-  duration: number;
+  duration?: number | undefined;
   resolution: string;
   ratio: string;
   audio: boolean;
@@ -157,17 +157,23 @@ async function post(path: string, apiKey: string, payload: Record<string, unknow
 }
 
 export async function submitGeneration(input: GenerateInput, apiKey: string): Promise<TaskResult> {
-  if (['wan2.6-t2v', 'wan2.6-i2v', 'wan2.6-i2v-flash', 'wan2.6-r2v'].includes(input.model) && ![5, 10, 15].includes(input.duration)) {
+  const edit = input.model === 'wan2.7-videoedit';
+  const referenceModel = usesReferenceModel(input.model);
+  const duration = input.duration ?? (edit ? undefined : 5);
+  if (!input.prompt?.trim() && !edit && input.model !== 'wan2.7-i2v') throw new Error('Prompt is required for this model.');
+  if (referenceModel && !['720P', '1080P'].includes(input.resolution)) throw new Error('Use 720P or 1080P for this model.');
+  if (!edit && duration === 0) throw new Error('Duration 0 requires Wan 2.7 video editing.');
+  if (['wan2.6-t2v', 'wan2.6-i2v', 'wan2.6-i2v-flash', 'wan2.6-r2v'].includes(input.model) && ![5, 10, 15].includes(duration ?? 5)) {
     throw new Error('Wan 2.6 duration must be 5, 10, or 15 seconds.');
   }
-  if (['wan3.0-video','wan3.0-video-prime'].includes(input.model) && input.duration > 30) throw new Error('Wan 3 supports at most 30 seconds.');
+  if (['wan3.0-video','wan3.0-video-prime'].includes(input.model) && (duration ?? 5) > 30) throw new Error('Wan 3 supports at most 30 seconds.');
   const payload: Record<string, unknown> = {
     prompt: input.prompt,
     model: input.model,
-    duration: input.duration,
+    duration,
     resolution: input.resolution,
-    ratio: input.ratio,
-    audio: input.audio,
+    ...(!referenceModel || input.model === 'wan2.7-t2v' ? { ratio: input.ratio } : {}),
+    ...(!referenceModel || input.model === 'wan2.6-r2v-flash' ? { audio: input.audio } : {}),
     ...referencePayload(input),
     async: true,
   };

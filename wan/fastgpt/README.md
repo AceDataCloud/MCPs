@@ -50,13 +50,15 @@ A batch stays pending if the response omits a requested task. A response with fo
 
 ## Model and reference inputs
 
-Wan 2.6 i2v/i2v-flash use image2video mode and a first-frame image; r2v uses image2video mode with up to three reference video URLs. For the default Wan 3 model, supply references in the typed **Wan 3 reference media** list: use `first_frame` for an image, `reference_video` for a video, and `reference_audio` for audio. Wan 3 infers its mode from `media` and does not use the Wan 2.6 reference fields. Frame media cannot be mixed with reference media. The model field remains free text; choose the documented mode, resolution, duration and references for the selected model. Wan 2.6 durations are 5, 10, or 15 seconds.
+Wan 2.6 i2v/i2v-flash use image2video mode and a first-frame image; r2v uses image2video mode with up to three reference video URLs. For the default Wan 3 model, supply references in the typed **Typed media** list: use `first_frame` for an image, `reference_video` for a video, and `reference_audio` for audio. Wan 3 infers its mode from `media` and does not use the Wan 2.6 reference fields. Frame media cannot be mixed with reference media. The model field remains free text; choose the documented mode, resolution, duration and references for the selected model. Wan 2.6 durations are 5, 10, or 15 seconds.
+
+For Wan 2.7 and Wan 2.6 Reference Flash, use the exact model ID and 720P or 1080P. Use **Typed media** for frames, continuation, references and editing; the old Mode field is ignored for these models. See the [Wan video guide](https://platform.acedata.cloud/documents/wan-videos?lang=en) for model-specific requirements. For `wan2.7-videoedit`, supply a `video` item; omit Duration or set it to `0` to keep the source length, and choose `origin` under **Wan 2.7 edit audio** to retain its sound.
 
 The Model field lists the current published models in its help text and accepts exact model IDs as free text. Its catalog is generated from the public API contract. A daily workflow proposes draft source updates for review.
 
 ## Test from the command line
 
-[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/wan/fastgpt/examples/generate.json) contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
+[examples/generate.json](https://github.com/AceDataCloud/MCPs/blob/main/wan/fastgpt/examples/generate.json) uses `wan2.7-t2v` (plugin v0.2.13 or later) and contains no credentials. Create a local .secrets.local.json containing {"apiKey":"YOUR_OWN_KEY"}, then:
 
 ~~~sh
 pnpm install --frozen-lockfile

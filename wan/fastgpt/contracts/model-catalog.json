@@ -12,7 +12,12 @@
       "wan3.0-video",
       "happywan",
       "happywan-prime",
-      "wan3.0-video-prime"
+      "wan3.0-video-prime",
+      "wan2.6-r2v-flash",
+      "wan2.7-t2v",
+      "wan2.7-i2v",
+      "wan2.7-r2v",
+      "wan2.7-videoedit"
     ],
     "actions": [
       "text2video",
@@ -25,7 +30,10 @@
       "reference_video",
       "reference_audio",
       "file",
-      "link"
+      "link",
+      "driving_audio",
+      "first_clip",
+      "video"
     ]
   }
 }

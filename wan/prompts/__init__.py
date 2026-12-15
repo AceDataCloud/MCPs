@@ -34,6 +34,14 @@ When the user wants to generate video, choose the appropriate tool based on thei
 **Example:** "Animate this image: [image_url]"
 -> Call `wan_generate_video_from_image` with image_url and appropriate prompt
 
+## Wan 2.7 and Wan 2.6 Reference Flash
+**Tool:** `wan_generate_video_all_in_one`
+- Use `wan2.7-t2v` with a prompt and optional `audio_url`, without media.
+- Use `wan2.7-i2v` with `first_frame` to animate a still or `first_clip` to extend video.
+- Use `wan2.7-r2v` or `wan2.6-r2v-flash` with a prompt and typed image/video references; see `wan_list_models` for limits.
+- Use `wan2.7-videoedit` with one `video` media item; omit duration or set it to `0` to keep the original length.
+- Use 720P or 1080P for these models. Example: `wan_generate_video_all_in_one(model="wan2.7-t2v", prompt="Sunlight sweeps across a quiet harbor", duration=5)`.
+
 ## Checking Status
 **Tool:** `wan_get_task`
 **Use when:**
@@ -46,7 +54,7 @@ When the user wants to generate video, choose the appropriate tool based on thei
 3. Generation typically takes 2-5 minutes
 4. Default resolution is 720P
 5. Available resolutions: 480P (draft), 720P (default), 1080P (high quality)
-6. Duration options: 5s, 10s, or 15s
+6. Legacy Wan 2.6 models use 5s, 10s, or 15s. Check `wan_list_models` for other models.
 7. Use prompt_extend=true for AI-enhanced prompts
 8. Use audio=true to generate video with sound
 

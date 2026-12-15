@@ -54,6 +54,23 @@ class MediaItem(BaseModel):
     url: str
 
 
+WanReferenceModel = Literal[
+    "wan2.6-r2v-flash", "wan2.7-t2v", "wan2.7-i2v", "wan2.7-r2v", "wan2.7-videoedit"
+]
+AllInOneModel = (
+    WanReferenceModel | Literal["wan3.0-video", "wan3.0-video-prime", "happywan", "happywan-prime"]
+)
+
+
+class AllInOneMediaItem(BaseModel):
+    type: MediaType | Literal["driving_audio", "first_clip", "video"]
+    url: Annotated[str, Field(min_length=1)]
+    reference_voice: Annotated[
+        str | None,
+        Field(description="Optional voice URL for a Wan 2.7 reference image or video."),
+    ] = None
+
+
 # Video aspect ratio
 Ratio = Literal["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"]
 
