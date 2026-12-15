@@ -1,4 +1,4 @@
-# MAGI Video MCP
+# MAGI MCP
 
 Generate a 4–30 second 1080p video using MAGI-2 from text, frames, or reference media. Existing tasks can be retrieved individually or in batches.
 
