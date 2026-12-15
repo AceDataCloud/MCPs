@@ -58,6 +58,11 @@ const operations: Record<string, Operation> = {
         "key": "model",
         "kind": "model",
         "required": false
+      },
+      "style_influence": {
+        "key": "style_influence",
+        "kind": "style_strength",
+        "required": false
       }
     }
   },
@@ -117,6 +122,11 @@ const operations: Record<string, Operation> = {
         "key": "audio_influence",
         "kind": "strength",
         "required": false
+      },
+      "style_influence": {
+        "key": "style_influence",
+        "kind": "style_strength",
+        "required": false
       }
     }
   },
@@ -156,6 +166,16 @@ const operations: Record<string, Operation> = {
       "audio_influence": {
         "key": "audio_influence",
         "kind": "strength",
+        "required": false
+      },
+      "style_influence": {
+        "key": "style_influence",
+        "kind": "style_strength",
+        "required": false
+      },
+      "third_audio_id": {
+        "key": "third_audio_id",
+        "kind": "text",
         "required": false
       }
     }
@@ -208,9 +228,21 @@ const operations: Record<string, Operation> = {
       "action": "list"
     },
     "fields": {
-      "type": { "key": "type", "kind": "task_type", "required": false },
-      "created_at_min": { "key": "created_at_min", "kind": "timestamp", "required": false },
-      "created_at_max": { "key": "created_at_max", "kind": "timestamp", "required": false },
+      "type": {
+        "key": "type",
+        "kind": "task_type",
+        "required": false
+      },
+      "created_at_min": {
+        "key": "created_at_min",
+        "kind": "timestamp",
+        "required": false
+      },
+      "created_at_max": {
+        "key": "created_at_max",
+        "kind": "timestamp",
+        "required": false
+      },
       "page": {
         "key": "page",
         "kind": "page",
@@ -309,7 +341,7 @@ export function buildRequest(operation: string, values: Record<string, unknown>)
       continue;
     }
     const kind = entry.kind;
-    if (["strength", "page", "size"].includes(kind)) {
+    if (["strength", "style_strength", "page", "size"].includes(kind)) {
       const max = kind === "page" ? 10001 : 100;
       if (typeof value !== "number" || !Number.isFinite(value) || value < 1 || value > max ||
           (kind !== "strength" && !Number.isInteger(value))) throw new Error("Invalid " + field);
@@ -333,9 +365,14 @@ export function buildRequest(operation: string, values: Record<string, unknown>)
     if (!body.asset_id || !body.asset_type || (body.model && body.model !== "acemusic-v1.1"))
       throw new Error("Reference generation requires an asset ID and type with ACE Music v1.1");
   }
+  if (operation === "custom" && body.style_influence !== undefined && body.model === "acemusic-v1")
+    throw new Error("Style influence requires acemusic-v1.1");
   if (operation === "mashup") {
-    if (body.first_audio_id === body.second_audio_id) throw new Error("The two reference track IDs must be distinct");
-    body.mashup_audio_ids = [body.first_audio_id, body.second_audio_id];
+    const references = [body.first_audio_id, body.second_audio_id];
+    if (body.third_audio_id) references.push(body.third_audio_id);
+    if (new Set(references).size !== references.length) throw new Error("The reference track IDs must be distinct");
+    body.mashup_audio_ids = references;
+    delete body.third_audio_id;
     delete body.first_audio_id;
     delete body.second_audio_id;
   }

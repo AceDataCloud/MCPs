@@ -28,7 +28,7 @@ Get an application API key in [Applications](https://platform.acedata.cloud/cons
 | `acemusic_list_assets` | Free paginated asset history with optional type filter |
 | `acemusic_upload_audio` | Separate priced single-track import from a public HTTPS MP3 URL |
 | `acemusic_cover_audio` | One paid cover submission using an owned platform audio ID |
-| `acemusic_mashup_audio` | One paid submission using exactly two compatible owned platform audio IDs |
+| `acemusic_mashup_audio` | One paid submission using two or three compatible owned platform audio IDs |
 | `acemusic_generate_lyrics` | Separately priced title/lyrics assistant |
 | `acemusic_get_task` | Free authenticated lookup of the original task |
 | `acemusic_get_tasks_batch` | Query up to 50 original tasks |
@@ -36,7 +36,7 @@ Get an application API key in [Applications](https://platform.acedata.cloud/cons
 | `acemusic_list_models` | Local model discovery |
 | `acemusic_get_capabilities` | Supported workflows and recovery boundaries |
 
-MIDI and video are available for import and reference generation. Image imports and generation from an image currently return HTTP 503. Existing image assets remain available through the detail and history tools. Import each new reference once. Read the completed import with `acemusic_get_task`, then pass its `response.data.id` and `response.data.type` as `asset_id` and `asset_type` to `acemusic_generate_music` in v1.1 idea mode. Asset details and history use the free asset tools. Each new generation is separately priced.
+MIDI, image and video are available for import and reference generation. v1.1 custom generation, cover and mashup accept optional integer `style_influence` (1–100, default 80). Import each new reference once. Read the completed import with `acemusic_get_task`, then pass its `response.data.id` and `response.data.type` as `asset_id` and `asset_type` to `acemusic_generate_music` in v1.1 idea mode. Asset details and history use the free asset tools. Each new generation is separately priced.
 
 
 Models: `acemusic-v1.1` (default), `acemusic-v1`. A music task targets two MP3 candidates. Use lyrics section markers such as `[Verse]` and `[Chorus]`; the platform request field is `lyric`, not `lyrics`.

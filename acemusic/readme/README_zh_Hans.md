@@ -1,6 +1,6 @@
 # ACE Music MCP 中文指南
 
-通过支持 MCP 的客户端使用 ACE Music 创作歌曲、导入参考音频、翻唱或融合两首曲目。
+通过支持 MCP 的客户端使用 ACE Music 创作歌曲、导入参考音频、翻唱或融合两至三首曲目。
 
 [连接与首次使用](#连接与首次使用) · [客户端接入](#客户端接入)
 
@@ -12,9 +12,9 @@
 
 ## 歌曲创作与参考素材
 
-创作歌曲时可提供提示词，或填写自定义歌词、风格和标题。导入参考 MP3、翻唱、两首参考融合及歌词创作分别有对应工具。提交成功后保存任务 ID，用 `acemusic_get_task` 查询到终态。翻唱和融合的参考使用个人音轨 ID；查询进度使用任务 ID。遇到部分失败时，以任务返回的状态和可用音轨为准。
+创作歌曲时可提供提示词，或填写自定义歌词、风格和标题。导入参考 MP3、翻唱、两至三首参考融合及歌词创作分别有对应工具。提交成功后保存任务 ID，用 `acemusic_get_task` 查询到终态。翻唱和融合的参考使用个人音轨 ID；查询进度使用任务 ID。遇到部分失败时，以任务返回的状态和可用音轨为准。
 
-MIDI 和视频目前可用于导入和参考生成。图片导入和引用图片生成歌曲暂时返回 HTTP 503，已有图片素材的详情和历史仍可查询。用 `acemusic_upload_asset` 导入 MIDI 或视频，用 `acemusic_get_asset` 查本人素材，或用 `acemusic_list_assets` 分页查历史。导入成功后，将 `response.data.id` 与 `response.data.type` 作为 `asset_id`、`asset_type` 传给 `acemusic_generate_music` 的 v1.1 灵感模式。导入与歌曲生成分别计价，素材读取免费。
+MIDI、图片和视频均可导入并用于 v1.1 灵感创作。用 `acemusic_upload_asset` 导入 MIDI、图片或视频，用 `acemusic_get_asset` 查本人素材，或用 `acemusic_list_assets` 分页查历史。导入成功后，将 `response.data.id` 与 `response.data.type` 作为 `asset_id`、`asset_type` 传给 `acemusic_generate_music` 的 v1.1 灵感模式。导入与歌曲生成分别计价，素材读取免费。
 
 ## 客户端接入
 

@@ -46,7 +46,7 @@ The first lookup may run while the song is still rendering. Save `task_id`. To c
 
 ### Other workflows
 
-- **Create song from lyrics** takes your lyrics, style and title. **Import reference MP3** takes a public HTTPS MP3 URL. Save the delivered track ID for **Cover a track** or use two compatible owned track IDs for **Blend two tracks**.
+- **Create song from lyrics** takes your lyrics, style and title. **Import reference MP3** takes a public HTTPS MP3 URL. Save the delivered track ID for **Cover a track** or use two or three compatible owned track IDs for **Blend tracks**.
 - **Generate lyrics** takes a prompt and optional style. Read the returned lyrics, or retrieve the original task if it is pending.
 - **Import reference asset** supports an enabled MIDI, image or video URL. Retrieve the original task to get `asset_id`. Use the asset ID and its type together when generating with `acemusic-v1.1`. **Get reference asset** and **List reference assets** read your saved assets.
 - **Retrieve multiple tasks** takes the original IDs. Check each item in `task_results` and follow up on `missing_task_ids`. **List task history** supports pagination, `audios` or `lyrics` and inclusive Unix timestamps in seconds.
