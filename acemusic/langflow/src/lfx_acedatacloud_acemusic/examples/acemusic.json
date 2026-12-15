@@ -245,7 +245,7 @@
             "tool_mode": false,
             "extension": "lfx-acedatacloud-acemusic",
             "bundle": "ace_acemusic",
-            "extension_version": "0.1.10",
+            "extension_version": "0.1.11",
             "namespaced_id": "ext:ace_acemusic:AceMusicGenerateComponent@official",
             "name": "AceMusicGenerateComponent"
           },
@@ -431,7 +431,7 @@
             "tool_mode": false,
             "extension": "lfx-acedatacloud-acemusic",
             "bundle": "ace_acemusic",
-            "extension_version": "0.1.10",
+            "extension_version": "0.1.11",
             "namespaced_id": "ext:ace_acemusic:AceMusicRetrieveTaskComponent@official",
             "name": "AceMusicRetrieveTaskComponent"
           },
