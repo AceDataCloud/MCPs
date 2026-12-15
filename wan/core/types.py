@@ -11,6 +11,14 @@ WanModel = Literal[
     "wan2.6-r2v",
     "wan2.6-i2v-flash",
     "wan3.0-video",
+    "wan3.0-video-prime",
+    "happywan",
+    "happywan-prime",
+    "wan2.6-r2v-flash",
+    "wan2.7-t2v",
+    "wan2.7-i2v",
+    "wan2.7-r2v",
+    "wan2.7-videoedit",
 ]
 
 # Text-to-video models

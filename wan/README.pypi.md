@@ -47,6 +47,7 @@ For **401**, check which auth route the client used and whether the token or OAu
 |------|-------------|
 | `wan_generate_video` | Generate AI video from a text prompt using Wan. |
 | `wan_generate_video_from_image` | Generate AI video using a reference image as the starting frame. |
+| `wan_generate_video_2_7` | Generate `wan2.7-t2v`, `wan2.7-i2v`, `wan2.7-r2v`, `wan2.7-videoedit`, or `wan2.6-r2v-flash` with typed media. Reference video and editing charge for input and output time. |
 | `wan_generate_video_all_in_one` | Generate Wan 3 or HappyWan from text, frames or reference media; supports Prime models. |
 | `wan_get_task` | Query the status and result of a video generation task. |
 | `wan_get_tasks_batch` | Query multiple video generation tasks at once. |

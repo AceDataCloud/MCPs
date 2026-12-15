@@ -21,6 +21,7 @@ Check pricing before generating. If a request returns a task ID, keep it and que
 | Tool | Purpose |
 |---|---|
 | `wan_generate_video` | Generate AI video from a text prompt using Wan text-to-video model. |
+| `wan_generate_video_2_7` | Generate from text, frames, or references, or edit a source video. Reference video and editing bill input and output time. |
 | `wan_generate_video_all_in_one` | Generate Wan 3 or HappyWan from text, frames or reference media. HappyWan can edit and extend videos. |
 | `wan_generate_video_from_image` | Generate AI video from a reference image using Wan image-to-video models. |
 | `wan_get_task` | Query the status and result of a video generation task. |
