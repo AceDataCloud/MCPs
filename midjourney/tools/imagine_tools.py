@@ -91,7 +91,9 @@ async def midjourney_imagine(
             validation_alias="async", description="Whether to process the request asynchronously."
         ),
     ] = None,
-    thinking: Annotated[bool, Field(description="Enable V9 thinking. Cannot be combined with draft.")] = False,
+    thinking: Annotated[
+        bool, Field(description="Enable V9 thinking. Cannot be combined with draft.")
+    ] = False,
     draft: Annotated[bool, Field(description="Generate a V9 draft sheet of 24 previews.")] = False,
 ) -> str:
     """Generate AI images from a text prompt using Midjourney.
