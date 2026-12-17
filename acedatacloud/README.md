@@ -515,6 +515,12 @@ While a billable request is running, another returns HTTP **429 `too_many_reques
 
 A disconnect or proxy timeout does not prove the task has stopped. Query the original task if its ID is known; if it remains without a terminal result for a long time, contact support with the returned `trace_id`. Free task polling remains available. Realtime connection authentication uses its existing per-turn billing flow and does not occupy this ordinary-request slot. This limit changes neither trial API eligibility nor billing rules: charges still settle after the request according to actual usage.
 
+### Check what can be gifted as recharge cards
+
+Before creating a gift batch, call `acedatacloud_get_applications_recharge_card_eligibility(id=...)` for the source Usage application with first-party account authorization, not a delegated OAuth token. Use the returned `eligible`, `max_amount` and `reason`, not the application's total balance. `recharge_required` means the sender needs a completed paid recharge or administrator-added Credits; claiming a zero-cost card does not qualify. Unspent opening trial Credits are not transferable, even after the sender qualifies.
+
+Keep the total face value of the batch within `max_amount`. The server rechecks and reserves the amount on creation. Older share links can fail at claim time if the remaining amount is no longer transferable. The sender can close the batch to return unclaimed value to the source application; completed claims are not reversed. Recipients can spend a zero-cost card's credited value, but trial accounts still have the one-billable-request limit above.
+
 ### Find failed invoices
 
 Use `acedatacloud_list_invoices(status="Failed")` to find caller-owned invoices whose issuance failed. Read the returned `failure_reason` before deciding whether to apply again or contact support. `Failed` is a read filter, not an administrator status-update option.

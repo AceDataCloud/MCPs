@@ -1,4 +1,4 @@
-"""Regressions for documented chat streaming and model discovery contracts."""
+"""Regressions for chat streaming, model discovery, and video billing guidance."""
 
 import json
 from typing import get_args
@@ -73,3 +73,24 @@ async def test_model_discovery_and_default_match_tool_schema():
     schema = mcp._tool_manager._tools["grok_chat_completions"].parameters["properties"]["model"]
     assert schema["default"] == DEFAULT_CHAT_MODEL
     assert f"{DEFAULT_CHAT_MODEL} (default)" in schema["description"]
+
+
+@pytest.mark.asyncio
+async def test_video_billing_guidance_distinguishes_tiers_and_per_second_rates():
+    listing = await info_tools.grok_list_models()
+    fast = next(
+        line
+        for line in listing.splitlines()
+        if line.startswith("- grok-imagine-video-1.5-fast:reverse:")
+    )
+    assert "0.77 Credits for 6-10s, 1.97 for 11-20s, and 3.06 for 21-30s" in fast
+    assert "regardless of resolution" in fast
+    standard = next(
+        line for line in listing.splitlines() if line.startswith("- grok-imagine-video:reverse:")
+    )
+    assert "0.126 Credits per output second, regardless of resolution" in standard
+
+    for name in ("grok_text_to_video", "grok_image_to_video"):
+        schema = mcp._tool_manager._tools[name].parameters["properties"]
+        assert "cheapest" not in schema["model"]["description"]
+        assert "not on the :reverse models" in schema["resolution"]["description"]

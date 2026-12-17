@@ -118,6 +118,27 @@ async def test_retired_ace_snapshot_tools_are_not_registered_or_callable():
 
 
 @respx.mock
+@pytest.mark.parametrize(
+    "eligibility",
+    [
+        {"eligible": False, "max_amount": 0, "reason": "recharge_required"},
+        {"eligible": False, "max_amount": 0, "unit": "Credit", "reason": "insufficient_balance"},
+        {"eligible": True, "max_amount": 20, "unit": "Credit", "reason": None},
+    ],
+)
+async def test_recharge_card_eligibility_preserves_backend_transferable_amount(eligibility):
+    application_id = "eaa18d3a-6ed9-40dd-8e73-5d6c67e00cc0"
+    route = respx.get(f"{API}/applications/{application_id}/recharge-card-eligibility/").mock(
+        return_value=httpx.Response(200, json=eligibility)
+    )
+    content, _ = await mcp.call_tool(
+        "acedatacloud_get_applications_recharge_card_eligibility", {"id": application_id}
+    )
+    assert route.call_count == 1
+    assert json.loads(content[0].text) == eligibility
+
+
+@respx.mock
 async def test_actual_mcp_schema_validates_required_allocation_fields():
     with pytest.raises(ToolError):
         await mcp.call_tool(

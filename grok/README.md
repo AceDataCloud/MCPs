@@ -65,10 +65,12 @@ For **401**, check which auth route the client used and whether the token or OAu
 
 | Model | Text→Video | Image→Video | Notes |
 | --- | --- | --- | --- |
-| `grok-imagine-video-1.5-fast:reverse` | ✅ | ✅ | Default. Fastest & cheapest. 6-30s, duration-banded billing. |
-| `grok-imagine-video:reverse` | ✅ | ✅ | Standard. 1-15s, billed per output second. |
-| `grok-imagine-video:official` | ✅ | ✅ | Official endpoint, higher fidelity. 1-15s, per second. |
-| `grok-imagine-video-1.5:official` | ❌ | ✅ | Official image-to-video only (requires `image_url`). Up to 1080p, per second. |
+| `grok-imagine-video-1.5-fast:reverse` | ✅ | ✅ | Default. 0.77 Credits per clip for 6–10s, 1.97 for 11–20s, or 3.06 for 21–30s. |
+| `grok-imagine-video:reverse` | ✅ | ✅ | 1–15s, at 0.126 Credits per output second. |
+| `grok-imagine-video:official` | ✅ | ✅ | Higher fidelity. 1–15s, billed per output second at a resolution-dependent rate. |
+| `grok-imagine-video-1.5:official` | ❌ | ✅ | Image-to-video only (requires `image_url`). 1–15s, up to 1080p, billed per output second at a resolution-dependent rate. |
+
+Resolution does not change the price of either `:reverse` model. Compare by duration, not by the default model: at 6s, `grok-imagine-video:reverse` costs 0.756 Credits versus 0.77 for the default. See the [video API guide](https://platform.acedata.cloud/documents/grok-videos-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [current pricing](https://platform.acedata.cloud/services/cbfe0ade-0b4e-4c42-83f4-3e2d5b429545?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ### Chat response mode
 
@@ -81,7 +83,7 @@ streaming, use the HTTP API directly.
 | Parameter | Applies to | Values |
 | --- | --- | --- |
 | `prompt` | both | Text description (required for text-to-video) |
-| `image_url` | image-to-video | Input image URL (required for `-1.5-preview`) |
+| `image_url` | image-to-video | Input image URL (required for `grok-imagine-video-1.5:official`) |
 | `reference_image_urls` | image-to-video | Optional list of style/content reference images |
 | `aspect_ratio` | both | `1:1`, `16:9` (default), `9:16`, `4:3`, `3:4`, `3:2`, `2:3` |
 | `resolution` | both | `480p` (default), `720p`, `1080p` |
