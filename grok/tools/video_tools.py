@@ -42,7 +42,7 @@ async def grok_text_to_video(
     resolution: Annotated[
         VideoResolution,
         Field(
-            description="Output resolution. '480p' (default, cheaper), '720p', or '1080p'. Higher resolution costs more per second on the per-second-priced models."
+            description="Output resolution: '480p' (default), '720p', or '1080p'. Resolution affects pricing on the official models, not on the :reverse models."
         ),
     ] = DEFAULT_RESOLUTION,
     duration: Annotated[
@@ -109,7 +109,7 @@ async def grok_image_to_video(
     model: Annotated[
         GrokVideoModel,
         Field(
-            description="Grok Imagine model. All models support image-to-video. 'grok-imagine-video-1.5-fast:reverse' (default) is fastest and cheapest; 'grok-imagine-video-1.5:official' offers the highest fidelity (up to 1080p) and is image-to-video only; 'grok-imagine-video' provides standard quality image-to-video generation."
+            description="Grok Imagine model. All models support image-to-video. 'grok-imagine-video-1.5-fast:reverse' (default) bills by duration band; 'grok-imagine-video:reverse' bills per second. 'grok-imagine-video-1.5:official' is image-to-video only and supports up to 1080p."
         ),
     ] = DEFAULT_MODEL,
     reference_image_urls: Annotated[
@@ -127,7 +127,7 @@ async def grok_image_to_video(
     resolution: Annotated[
         VideoResolution,
         Field(
-            description="Output resolution. '480p' (default, cheaper), '720p', or '1080p'. Higher resolution costs more per second on the per-second-priced models."
+            description="Output resolution: '480p' (default), '720p', or '1080p'. Resolution affects pricing on the official models, not on the :reverse models."
         ),
     ] = DEFAULT_RESOLUTION,
     duration: Annotated[

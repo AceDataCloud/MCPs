@@ -2,9 +2,7 @@
 
 from typing import Literal
 
-# Grok Imagine video models. The suffix selects the ttapi endpoint:
-#   :reverse  -> UnOfficial (fast/standard, cheaper)
-#   :official -> Official (higher fidelity, per-second pricing)
+# Grok Imagine video models and the unsuffixed compatibility alias.
 GrokVideoModel = Literal[
     "grok-imagine-video-1.5-fast:reverse",
     "grok-imagine-video:reverse",
@@ -19,7 +17,6 @@ AspectRatio = Literal["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"]
 # Output resolution options
 VideoResolution = Literal["480p", "720p", "1080p"]
 
-# Default model (cheap fast/reverse tier)
 DEFAULT_MODEL: GrokVideoModel = "grok-imagine-video-1.5-fast:reverse"
 
 # Default aspect ratio

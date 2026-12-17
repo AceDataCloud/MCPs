@@ -21,7 +21,7 @@ When the user wants to generate video, choose the appropriate tool based on thei
 - User wants to generate video from scratch
 - User describes a scene, action, or concept
 
-Only the `grok-imagine-video` model supports text-to-video.
+Use `grok-imagine-video-1.5-fast:reverse` (default), `grok-imagine-video:reverse`, or `grok-imagine-video:official`.
 
 **Example:** "Create a video of a sunset over the ocean"
 → Call `grok_text_to_video` with prompt="Cinematic shot of a sunset over the ocean, golden hour lighting, waves gently rolling, peaceful atmosphere"
@@ -32,7 +32,7 @@ Only the `grok-imagine-video` model supports text-to-video.
 - User provides a reference image to animate
 - User wants to turn a still photo into a short video
 
-`grok-imagine-video-1.5-preview` is image-to-video only and requires an image_url.
+`grok-imagine-video-1.5:official` is image-to-video only and requires an image_url.
 
 **Example:** "Animate this product image"
 → Call `grok_image_to_video` with image_url and a motion prompt
@@ -50,7 +50,7 @@ Only the `grok-imagine-video` model supports text-to-video.
 3. Generation typically takes ~30 seconds to a few minutes
 4. Use callback_url for async notifications
 5. Match aspect ratio to intended use (16:9 landscape, 9:16 portrait)
-6. 480p + shorter duration costs fewer credits while iterating
+6. Check `grok_list_models` before generating. On the default fast model, only crossing into a shorter duration band changes the price; on per-second models, shorter clips cost less. Lower resolution only reduces the rate on the official models.
 """
 
 
@@ -61,7 +61,7 @@ def grok_workflow_examples() -> str:
 
 ## Workflow 1: Text to Video Generation
 1. User: "Create a video of a cat playing with yarn"
-2. Call `grok_text_to_video(prompt="Close-up shot of an adorable cat playfully batting at a ball of red yarn, soft indoor lighting, shallow depth of field")`
+2. Call `grok_text_to_video(model="grok-imagine-video-1.5-fast:reverse", duration=6, prompt="Close-up shot of an adorable cat playfully batting at a ball of red yarn, soft indoor lighting, shallow depth of field")`
 3. Return the task_id from the submission response
 4. Poll with `grok_get_task(task_id)` until the final video URLs are available
 
@@ -73,14 +73,13 @@ def grok_workflow_examples() -> str:
 
 ## Workflow 3: Higher Fidelity Image Animation
 1. User wants the best quality animation of a reference image
-2. Call `grok_image_to_video(image_url="...", model="grok-imagine-video-1.5-preview", resolution="720p")`
+2. Call `grok_image_to_video(image_url="...", model="grok-imagine-video-1.5:official", resolution="720p")`
 3. Return task_id and poll with `grok_get_task`
 
 ## Tips:
-- For text-to-video, only `grok-imagine-video` works
+- Check `grok_list_models` for model support and pricing before choosing the clip duration and resolution.
 - Write detailed prompts including subject, action, camera, lighting
 - Choose aspect ratio based on platform (16:9 YouTube, 9:16 TikTok/Reels)
-- Keep duration short and resolution at 480p for fast, cheap iterations
 """
 
 

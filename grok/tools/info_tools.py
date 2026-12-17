@@ -39,15 +39,13 @@ Aspect Ratios:
 - 1:1: Square
 - 4:3, 3:4, 3:2, 2:3: Other standard ratios
 
-Resolution Options:
-- 480p: Default, cheaper
-- 720p: Higher quality
-- 1080p: Highest quality (per-second-priced models cost more)
+Resolution Options: 480p (default), 720p, 1080p
 
-Duration:
-- grok-imagine-video-1.5-fast:reverse: 6-30 seconds, billed in bands (6-10 / 11-20 / 21-30)
-- all other models: 1-15 seconds, billed per output second
-- Default 6 seconds
+Duration and billing (default 6 seconds):
+- grok-imagine-video-1.5-fast:reverse: 6-30 seconds. Per clip: 0.77 Credits for 6-10s, 1.97 for 11-20s, and 3.06 for 21-30s, regardless of resolution.
+- grok-imagine-video:reverse: 1-15 seconds, at 0.126 Credits per output second, regardless of resolution.
+- Official models: 1-15 seconds, billed per output second at a rate that depends on resolution.
+- Check current pricing: https://platform.acedata.cloud/services/cbfe0ade-0b4e-4c42-83f4-3e2d5b429545
 """
     )
 
@@ -92,7 +90,7 @@ API Response States:
 Tips:
 - Generation typically takes ~30 seconds to a few minutes
 - Use callback_url for async notifications
-- Lower resolution (480p) and shorter duration cost fewer credits
+- Use grok_list_models to compare billing by model and duration before submitting.
 """
 
 
@@ -160,5 +158,5 @@ A good video prompt should include:
 3. Include camera movement for dynamic videos
 4. Specify lighting conditions
 5. Match aspect ratio to your intended use (16:9 landscape, 9:16 vertical)
-6. Shorter duration + 480p = lower cost while iterating
+6. Compare model and duration costs with grok_list_models. Changing resolution does not lower :reverse pricing.
 """
