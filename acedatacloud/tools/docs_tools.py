@@ -6,7 +6,7 @@ A single document's content is fetched via ``documents/?id=`` because the
 """
 
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
 from mcp.types import ToolAnnotations
 from pydantic import Field
@@ -63,17 +63,18 @@ async def acedatacloud_list_docs(
     ] = None,
     private: Annotated[
         bool | None,
-        Field(
-            description="Filter by privacy: False = public only, True = private only, unset = all."
-        ),
+        Field(description="Privacy filter; unauthenticated calls cannot read private documents."),
     ] = None,
     offset: Annotated[int, Field(description="Pagination offset.", ge=0)] = 0,
     limit: Annotated[int, Field(description="Max documents to return.", ge=1, le=100)] = 30,
+    view: Annotated[
+        Literal["navigation"] | None,
+        Field(description="Use 'navigation' for public titles and parent IDs without content."),
+    ] = None,
 ) -> str:
-    """Browse documentation pages (newest/ranked), optionally filtered by ``doc_type``,
-    ``tag`` and ``private``. For content-relevance search prefer
-    ``acedatacloud_search_docs``. No token required.
-    """
+    """Browse public documentation with content previews or compact navigation metadata; no token required."""
+    if view == "navigation" and private is True:
+        return error_json("Invalid Input", "Navigation is public; omit private or set it to false.")
     try:
         result = await client.get_public(
             "/documents/",
@@ -83,10 +84,13 @@ async def acedatacloud_list_docs(
                 "type": doc_type,
                 "tag": tag,
                 "private": None if private is None else str(private).lower(),
+                "view": view,
             },
         )
         if not isinstance(result, dict):
             return error_json("No Response", "The API returned an empty response.")
+        if view == "navigation":
+            return dumps(result)
         # Trim long content in the browse view; use get_doc for full content.
         items = []
         for it in result.get("items", []):

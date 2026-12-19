@@ -93,7 +93,7 @@ Admin tools require their exact permission grants, not just an admin label.
 | `acedatacloud_get_services_apis` | Get services apis. Backend account permissions and ownership checks apply. | public | public |
 | `acedatacloud_list_apis` | List API endpoints and billing metadata. | public | public |
 | `acedatacloud_list_datasets` | List downloadable datasets. | public | public |
-| `acedatacloud_list_docs` | Browse documentation pages. | public | public |
+| `acedatacloud_list_docs` | Browse documentation pages or request a compact public navigation page. | public | public |
 | `acedatacloud_list_integrations` | List platform integrations. | public | public |
 | `acedatacloud_list_model_catalog` | List rich model metadata and pricing. | public | public |
 | `acedatacloud_list_models` | List OpenAI-compatible chat models. | account | authenticated |
@@ -476,6 +476,16 @@ dry-run preview and performs no HTTP request.
 
 <!-- END GENERATED TOOL REFERENCE -->
 
+### Browse the public documentation tree
+
+Call `acedatacloud_list_docs(view="navigation", tag="development", limit=30)` to
+list public pages without fetching their bodies. Page through `items` with
+`offset`, and use `parent_id` to group entries across pages. A `null` parent ID
+means the item has no parent in the filtered results. Omit `view` to keep the
+usual content previews, or pass an item's `id` to `acedatacloud_get_doc` for its
+full content. Navigation accepts `private=false` or no privacy filter; it never
+includes private pages.
+
 ### Check usage and retained request details
 
 Use `acedatacloud_list_usage` to find API calls, `acedatacloud_get_usage(usage_id=...)`
@@ -517,9 +527,27 @@ A disconnect or proxy timeout does not prove the task has stopped. Query the ori
 
 ### Check what can be gifted as recharge cards
 
-Before creating a gift batch, call `acedatacloud_get_applications_recharge_card_eligibility(id=...)` for the source Usage application with first-party account authorization, not a delegated OAuth token. Use the returned `eligible`, `max_amount` and `reason`, not the application's total balance. `recharge_required` means the sender needs a completed paid recharge or administrator-added Credits; claiming a zero-cost card does not qualify. Unspent opening trial Credits are not transferable, even after the sender qualifies.
+With first-party account authorization (not delegated OAuth), call
+`acedatacloud_get_applications_recharge_card_eligibility(id=...)` for a pay-as-you-go
+(`Usage`) application with no expiry or an active personal `Period` plan, such as
+Coding Plan. Dataset and deployment applications are not eligible. Use `eligible`,
+`max_amount`, `unit`, and `reason` rather than the total balance. `recharge_required`
+means the sender needs a completed paid recharge or administrator-added Credits;
+claiming a zero-cost card does not qualify. Unspent opening trial Credits cannot be gifted.
 
-Keep the total face value of the batch within `max_amount`. The server rechecks and reserves the amount on creation. Older share links can fail at claim time if the remaining amount is no longer transferable. The sender can close the batch to return unclaimed value to the source application; completed claims are not reversed. Recipients can spend a zero-cost card's credited value, but trial accounts still have the one-billable-request limit above.
+Keep the total face value within `max_amount`; the server rechecks and reserves it
+on creation. Set the claim deadline within 30 days and no later than
+`source_expires_at` when present. Period gifts credit only the same service's
+Period plan. If the recipient already has an active plan, the combined balance
+uses the later of its existing expiry and the recorded source expiry. Otherwise,
+only the gifted amount is credited, until the recorded expiry.
+
+Use **Recharge Card Distribution** in the platform console to choose eligible
+sources, refill a batch that is still open for claims, or review its claim history.
+Refills keep the existing link and claim history. Closing an application-funded
+batch returns still-valid unclaimed value to the source application; completed
+claims are not reversed. Older share links can fail at claim time if the remaining
+amount is no longer transferable. Zero-cost claims still do not lift the trial request limit.
 
 ### Find failed invoices
 
@@ -722,12 +750,13 @@ mcp-acedatacloud --transport http --port 8000
   private digital codes. For a digital card, retrieve the code from the original
   purchase order's private delivery result; do not paste it into agent chat or support
   messages. Redemption does not enable automatic recharge and cannot be undone.
-- Coding Plan cards come in **200 or 1,000 Credits**, usable only for this site's
-  Coding Plan, not general service balances. Each redemption adds 30 days: a new or
-  expired application starts from the redemption date; an active application adds
-  Credits and extends its existing expiry. In the console, use **Balance Management
-  → Redeem Recharge Card**; check the resulting Coding Plan balance and expiry under
-  Applications.
+- Duration-based Coding Plan vouchers come in **200 or 1,000 Credits**, usable
+  only for this site's Coding Plan, not general service balances. A 30-day voucher
+  starts a new or expired plan on the redemption date, or adds Credits and extends
+  an active plan by 30 days. Personal gifts from an active Period plan instead use
+  the [expiry rules above](#check-what-can-be-gifted-as-recharge-cards). In the console,
+  use **Balance Management → Redeem Recharge Card** for a voucher code; check the
+  resulting Coding Plan balance and expiry under Applications.
 - `acedatacloud_create_recharge_cards_admin_issue` supports `amount` values `"1"`,
   `"100"`, `"500"`, `"1000"` and `"5000"` (general Credits), including a 1-Credit
   small trial denomination. These are not US dollars, the purchase channel's wallet
