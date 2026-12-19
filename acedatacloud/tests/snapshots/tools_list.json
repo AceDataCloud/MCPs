@@ -22650,7 +22650,7 @@
             }
           ],
           "default": null,
-          "description": "Filter by privacy: False = public only, True = private only, unset = all.",
+          "description": "Privacy filter; unauthenticated calls cannot read private documents.",
           "title": "Private"
         },
         "offset": {
@@ -22667,6 +22667,20 @@
           "minimum": 1,
           "title": "Limit",
           "type": "integer"
+        },
+        "view": {
+          "anyOf": [
+            {
+              "const": "navigation",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Use 'navigation' for public titles and parent IDs without content.",
+          "title": "View"
         }
       },
       "title": "acedatacloud_list_docsArguments",

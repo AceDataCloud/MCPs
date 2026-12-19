@@ -7,6 +7,7 @@ import pytest
 import respx
 
 from core.client import PlatformClient
+from core.server import mcp
 from tools.catalog_tools import (
     acedatacloud_get_api_spec,
     acedatacloud_get_pricing,
@@ -396,6 +397,50 @@ async def test_list_docs_passes_tag_and_private_filters():
     assert params["tag"] == "application"
     assert params["private"] == "false"
     assert params["offset"] == "10"
+    assert "view" not in params
+
+
+@respx.mock
+@pytest.mark.parametrize("private", [None, False])
+async def test_list_docs_navigation_preserves_parent_ids_and_pagination(private):
+    page = {
+        "count": 3,
+        "items": [
+            {"id": UUID, "alias": "app-doc", "parent_id": "0870def2-e874-4267-8f14-46c36facaa26"},
+            {"id": "19d87296-ba7e-43dd-97df-5bf02e4a02e8", "alias": "index", "parent_id": None},
+        ],
+    }
+    route = respx.get(f"{API}/documents/").respond(200, json=page)
+    arguments = {
+        "view": "navigation",
+        "tag": "development",
+        "doc_type": "Text",
+        "offset": 1,
+        "limit": 2,
+    }
+    if private is not None:
+        arguments["private"] = private
+    content, _ = await mcp.call_tool("acedatacloud_list_docs", arguments)
+    assert json.loads(content[0].text) == page
+    request = route.calls.last.request
+    assert "authorization" not in request.headers
+    expected = {
+        "view": "navigation",
+        "tag": "development",
+        "type": "Text",
+        "offset": "1",
+        "limit": "2",
+    }
+    if private is not None:
+        expected["private"] = "false"
+    assert dict(request.url.params) == expected
+
+
+@respx.mock
+async def test_list_docs_navigation_rejects_private_filter_without_http():
+    out = json.loads(await acedatacloud_list_docs(view="navigation", private=True))
+    assert out["error"] == "Invalid Input"
+    assert not respx.calls
 
 
 @pytest.mark.asyncio

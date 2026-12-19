@@ -124,6 +124,13 @@ async def test_retired_ace_snapshot_tools_are_not_registered_or_callable():
         {"eligible": False, "max_amount": 0, "reason": "recharge_required"},
         {"eligible": False, "max_amount": 0, "unit": "Credit", "reason": "insufficient_balance"},
         {"eligible": True, "max_amount": 20, "unit": "Credit", "reason": None},
+        {
+            "eligible": True,
+            "max_amount": 20,
+            "unit": "Credit",
+            "source_expires_at": "2027-01-10T00:00:00Z",
+            "reason": None,
+        },
     ],
 )
 async def test_recharge_card_eligibility_preserves_backend_transferable_amount(eligibility):

@@ -464,7 +464,7 @@ OPERATIONS: tuple[Operation, ...] = (
         "Documentation",
         "public",
         "read",
-        "Browse documentation pages.",
+        "Browse documentation pages or request a compact public navigation page.",
         "acedatacloud_list_docs",
         "test_catalog_docs.py::test_list_docs_passes_tag_and_private_filters",
         required_permissions=(),
