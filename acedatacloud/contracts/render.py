@@ -152,7 +152,10 @@ def render_usage_guide(profile: ToolProfile = "curated", tool_names: set[str] | 
             "- Amounts are in Credits, not USD.",
             "- API usage records and billing summaries cover the most recent 60 days; request/response "
             "bodies expire after 30 days without changing charges, usage or aggregate totals. "
-            "Save bodies at call time if longer retention is needed.",
+            "Save bodies at call time if longer retention is needed. "
+            "Usage records omit internal routing details; use trace_id for support.",
+            "- On routes using Credits reservations, reservation in the API cost rules is the initial hold. "
+            "Read deducted_amount in the settled usage record for the actual charge.",
             "- Legacy Proxy services are retired and their applications are disabled; historical balances "
             "do not indicate usable service credit. A positive balance does not prove availability.",
             "- Read allow_overdraft before treating a low balance as a hard stop: it defaults to "

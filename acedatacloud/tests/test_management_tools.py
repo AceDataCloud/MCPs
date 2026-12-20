@@ -122,8 +122,20 @@ async def test_retired_ace_snapshot_tools_are_not_registered_or_callable():
     "eligibility",
     [
         {"eligible": False, "max_amount": 0, "reason": "recharge_required"},
-        {"eligible": False, "max_amount": 0, "unit": "Credit", "reason": "insufficient_balance"},
-        {"eligible": True, "max_amount": 20, "unit": "Credit", "reason": None},
+        {
+            "eligible": False,
+            "max_amount": 0,
+            "unit": "Credit",
+            "source_expires_at": None,
+            "reason": "insufficient_balance",
+        },
+        {
+            "eligible": True,
+            "max_amount": 20,
+            "unit": "Credit",
+            "source_expires_at": None,
+            "reason": None,
+        },
         {
             "eligible": True,
             "max_amount": 20,

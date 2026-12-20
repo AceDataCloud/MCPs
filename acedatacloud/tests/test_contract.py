@@ -96,6 +96,9 @@ async def test_usage_retention_and_retired_proxy_guidance_is_discoverable(monkey
     assert "60 days" in guide
     assert "30 days without changing charges, usage or aggregate totals" in guide
     assert "Save bodies at call time" in guide
+    assert "Usage records omit internal routing details; use trace_id for support." in guide
+    assert "reservation in the API cost rules is the initial hold" in guide
+    assert "Read deducted_amount in the settled usage record for the actual charge." in guide
     assert "A positive balance does not prove availability" in guide
     assert "allow_overdraft" in visible["acedatacloud_get_balance"].description
     assert "allow_overdraft" in guide
