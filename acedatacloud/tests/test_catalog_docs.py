@@ -341,7 +341,24 @@ async def test_list_apis_uses_server_side_service_filter():
 
 @respx.mock
 @pytest.mark.asyncio
-async def test_get_api_spec_by_path():
+@pytest.mark.parametrize(
+    "path,cost",
+    [
+        ("/suno/audios", [{"reservation": 0.56, "consumption": 1.12}]),
+        (
+            "/suno/tasks",
+            [
+                {
+                    "reservation": 0,
+                    "conditions": {},
+                    "consumption": 0,
+                    "query_access": {"credential_allowlist_exempt": True, "x402_no_payment": True},
+                }
+            ],
+        ),
+    ],
+)
+async def test_get_api_spec_by_path_preserves_cost_rules(path, cost):
     respx.get(f"{API}/apis/").mock(
         return_value=httpx.Response(
             200,
@@ -350,18 +367,21 @@ async def test_get_api_spec_by_path():
                 "items": [
                     {
                         "id": "api-1",
-                        "path": "/suno/audios",
+                        "path": path,
                         "method": "POST",
                         "definition": {"openapi": "3.0"},
-                        "cost": [],
+                        "cost": cost,
                     }
                 ],
             },
         )
     )
-    out = json.loads(await acedatacloud_get_api_spec(path="/suno/audios"))
+    out = json.loads(await acedatacloud_get_api_spec(path=path))
     assert out["definition"] == {"openapi": "3.0"}
     assert out["method"] == "POST"
+    assert out["cost"] == cost
+    listing = json.loads(await acedatacloud_list_apis())
+    assert listing["items"][0]["cost"] == cost
 
 
 @respx.mock

@@ -503,6 +503,14 @@ do not mean the call was free or failed: body expiry does not change charges, us
 model aggregates or effective-result statistics. Save bodies at call time if you
 need longer retention; a later detail lookup or export cannot recover expired bodies.
 
+Usage records omit internal routing details. Use the public model name when
+present and the `trace_id` when contacting support about a request.
+
+`acedatacloud_list_apis` and `acedatacloud_get_api_spec` return the API's `cost`
+rules. On routes using Credits reservations, `reservation` is the initial hold,
+not the final charge. Check `deducted_amount` in the settled usage record for
+what was actually charged.
+
 ### Legacy Proxy services are retired
 
 Legacy Proxy services are private and their applications are disabled. Historical
@@ -532,14 +540,21 @@ With first-party account authorization (not delegated OAuth), call
 `acedatacloud_get_applications_recharge_card_eligibility(id=...)` for a pay-as-you-go
 (`Usage`) application with no expiry or an active personal `Period` plan, such as
 Coding Plan. Dataset and deployment applications are not eligible. Use `eligible`,
-`max_amount`, `unit`, and `reason` rather than the total balance. `recharge_required`
-means the sender needs a completed paid recharge or administrator-added Credits;
-claiming a zero-cost card does not qualify. Unspent opening trial Credits cannot be gifted.
+`max_amount`, `unit`, and `reason` rather than the total balance.
 
-Keep the total face value within `max_amount`; the server rechecks and reserves it
-on creation. Set the claim deadline within 30 days and no later than
-`source_expires_at` when present. Period gifts credit only the same service's
-Period plan. If the recipient already has an active plan, the combined balance
+`recharge_required` means the account has not qualified to send gifts. A completed
+paid recharge, a direct Credit addition by an administrator, redemption of an
+administrator-issued card (including older redemptions), or a claim from a personal
+gift batch whose funding the platform verified at issuance can each qualify the
+account. Opening trial Credits and Credits from older personal gifts without funding
+verification are for the recipient's own use; neither qualifies the account or can
+be re-gifted. Gift eligibility is separate from the trial request limit above.
+
+Keep the total face value within `max_amount`; the server rechecks the transferable
+balance and deducts the full face value from the selected application on creation.
+Set the claim deadline within 30 days and no later than `source_expires_at`
+when present. Period gifts credit only the same service's Period plan.
+If the recipient already has an active plan, the combined balance
 uses the later of its existing expiry and the recorded source expiry. Otherwise,
 only the gifted amount is credited, until the recorded expiry.
 
