@@ -18,7 +18,6 @@ async def acemusic_upload_asset(
     url: str,
     name: str | None = None,
     callback_url: str | None = None,
-    idempotency_key: str | None = None,
 ) -> str:
     """Import one MIDI, image or video as a separately priced reusable reference.
 
@@ -40,7 +39,7 @@ async def acemusic_upload_asset(
     if callback_url is not None:
         payload["callback_url"] = callback_url
     return format_result(
-        await client.request("/acemusic/assets", payload, idempotency_key=idempotency_key),
+        await client.request("/acemusic/assets", payload),
         submission=True,
     )
 

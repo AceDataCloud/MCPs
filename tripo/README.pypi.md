@@ -24,7 +24,7 @@ For a local MCP client, set the command to `uvx` and the argument to `mcp-tripo`
 | `tripo_get_task` | Retrieve by task ID or trace ID |
 | `tripo_get_tasks` | Retrieve up to 100 task IDs or trace IDs in order |
 
-Operations submit asynchronously. Save the returned `task_id` and call `tripo_get_task` with that ID until the record contains `response.success`. Finished file operations expose `response.data[0].model_url` and a reusable asset `id`. A successful rig check returns a boolean `riggable`, which may be false. OBJ and selected FBX exports can be ZIP files. Callers retrying a submission should reuse its `idempotency_key` and unchanged arguments.
+Operations submit asynchronously. Save the returned `task_id` and call `tripo_get_task` with that ID until the record contains `response.success`. Finished file operations expose `response.data[0].model_url` and a reusable asset `id`. A successful rig check returns a boolean `riggable`, which may be false. OBJ and selected FBX exports can be ZIP files. Check the original task before repeating a submission.
 
 Generation, texturing, conversion, rigging and retargeting consume credits. Import, riggability checks and task queries are free. Use the same Ace account for dependent model and animation operations.
 

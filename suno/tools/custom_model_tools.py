@@ -29,10 +29,6 @@ async def suno_create_custom_model(
         str | None,
         Field(description="Webhook callback URL for custom model creation status."),
     ] = None,
-    idempotency_key: Annotated[
-        str | None,
-        Field(description="Optional Idempotency-Key header value for safe retries."),
-    ] = None,
 ) -> str:
     """Create a reusable custom music model from authorized audio examples.
 
@@ -47,7 +43,7 @@ async def suno_create_custom_model(
     if callback_url:
         payload["callback_url"] = callback_url
 
-    result = await client.custom_models(idempotency_key=idempotency_key, **payload)
+    result = await client.custom_models(**payload)
     return json.dumps(result, ensure_ascii=False, indent=2)
 
 

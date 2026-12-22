@@ -247,7 +247,7 @@ class TestSunoClient:
         mock_instance.delete.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_custom_models_uses_endpoint_and_idempotency_header(
+    async def test_custom_models_uses_endpoint_without_extra_headers(
         self, client, mock_audio_response
     ):
         """Custom model requests should target /suno/custom-models."""
@@ -261,7 +261,6 @@ class TestSunoClient:
             mock_client.return_value.__aenter__.return_value = mock_instance
 
             await client.custom_models(
-                idempotency_key="retry-key",
                 action="create",
                 name="My Model",
                 audio_urls=["https://example.com/song.mp3"],
@@ -275,7 +274,7 @@ class TestSunoClient:
             "audio_urls": ["https://example.com/song.mp3"],
             "async": True,
         }
-        assert request.kwargs["headers"]["Idempotency-Key"] == "retry-key"
+        assert "Idempotency-Key" not in request.kwargs["headers"]
 
     @pytest.mark.asyncio
     async def test_request_auth_error_401(self, client):

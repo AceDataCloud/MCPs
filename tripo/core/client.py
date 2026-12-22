@@ -18,15 +18,11 @@ def set_request_api_token(token: str | None) -> None:
 async def post(
     resource: Resource,
     payload: dict[str, Any],
-    *,
-    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     token = _request_token.get() if settings.server_url else settings.api_token
     if not token:
         raise ValueError("An Ace Data Cloud API token is required")
     headers = {"Authorization": f"Bearer {token}"}
-    if idempotency_key is not None:
-        headers["Idempotency-Key"] = idempotency_key
     async with httpx.AsyncClient(timeout=settings.request_timeout) as client:
         response = await client.post(
             settings.api_base_url.rstrip("/") + "/tripo/" + resource,

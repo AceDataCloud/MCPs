@@ -21,14 +21,13 @@ async def acemusic_generate_music(
     callback_url: str | None = None,
     asset_id: Annotated[str | None, Field(min_length=1)] = None,
     asset_type: AssetType | None = None,
-    idempotency_key: str | None = None,
 ) -> str:
     """Submit one ACE Music task from an idea, targeting two song candidates.
 
     This is a paid generation. Save the returned task ID and use acemusic_get_task
     until the group reaches a terminal state. Never resubmit to check progress.
     For reference generation, provide the ID and type of one available owned asset
-    with acemusic-v1.1. MIDI, image and video references are available. Use the same idempotency key for recovery.
+    with acemusic-v1.1. MIDI, image and video references are available.
     """
     if (asset_id is None) != (asset_type is None):
         raise ValueError("Provide asset_id and asset_type together")
@@ -40,7 +39,6 @@ async def acemusic_generate_music(
         custom=False,
         prompt=prompt,
         **({"asset_id": asset_id, "asset_type": asset_type} if asset_id is not None else {}),
-        **({"idempotency_key": idempotency_key} if idempotency_key is not None else {}),
         **({"callback_url": callback_url} if callback_url else {}),
     )
     return format_result(result, submission=True)

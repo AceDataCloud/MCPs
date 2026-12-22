@@ -16,7 +16,7 @@ from tools.custom_model_tools import (
 
 class TestCustomModelTools:
     @pytest.mark.asyncio
-    async def test_create_custom_model_forwards_payload_and_idempotency_key(self):
+    async def test_create_custom_model_forwards_payload_without_retry_key(self):
         with patch(
             "tools.custom_model_tools.client.custom_models",
             new=AsyncMock(return_value={"id": "model-1", "task_id": "task-1"}),
@@ -32,12 +32,10 @@ class TestCustomModelTools:
                     "https://example.com/song-06.mp3",
                 ],
                 callback_url="https://example.com/webhook",
-                idempotency_key="retry-key",
             )
 
         assert '"task_id": "task-1"' in result
         assert mock_custom_models.await_args.kwargs == {
-            "idempotency_key": "retry-key",
             "action": "create",
             "name": "My Indie Model",
             "audio_urls": [
