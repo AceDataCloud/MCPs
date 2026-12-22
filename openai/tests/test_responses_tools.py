@@ -43,7 +43,17 @@ async def test_openai_create_response_forwards_spec_params(monkeypatch):
     assert captured_payload["max_output_tokens"] == 256
     assert captured_payload["store"] is False
     assert captured_payload["stream_options"] == {"include_usage": True}
+    assert "background" not in captured_payload
     assert json.loads(response) == {"id": "resp-1"}
+
+
+@pytest.mark.asyncio
+async def test_responses_schema_omits_background():
+    from core.server import mcp
+
+    tools = await mcp.list_tools()
+    tool = next(tool for tool in tools if tool.name == "openai_create_response")
+    assert "background" not in tool.inputSchema["properties"]
 
 
 @pytest.mark.asyncio

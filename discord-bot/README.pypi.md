@@ -28,6 +28,8 @@ Call `discord_whoami` for the bot's ID and username. `discord_list_guilds` retur
 
 Running `mcp-discord-bot` without `--bot-account` preserves the separate Discord Agent Proxy interface. That client uses the instance URL `DISCORD_BOT_BASE_URL` and its own proxy access token `DISCORD_BOT_TOKEN`. The application bot mode uses only `DISCORDBOT_TOKEN` and connects directly to Discord. Discord [prohibits automation of personal accounts](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots).
 
+If a proxy send times out or disconnects, check channel history before sending again. Each submission is a separate send.
+
 ## Documentation
 
 <!-- canonical-documentation -->

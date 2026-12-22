@@ -231,7 +231,7 @@
     },
     {
       "name": "acemusic_generate_music",
-      "description": "Submit one ACE Music task from an idea, targeting two song candidates.\n\n    This is a paid generation. Save the returned task ID and use acemusic_get_task\n    until the group reaches a terminal state. Never resubmit to check progress.\n    For reference generation, provide the ID and type of one available owned asset\n    with acemusic-v1.1. MIDI, image and video references are available. Use the same idempotency key for recovery.",
+      "description": "Submit one ACE Music task from an idea, targeting two song candidates.\n\n    This is a paid generation. Save the returned task ID and use acemusic_get_task\n    until the group reaches a terminal state. Never resubmit to check progress.\n    For reference generation, provide the ID and type of one available owned asset\n    with acemusic-v1.1. MIDI, image and video references are available. If acceptance is\n    uncertain, look up the original request or contact support; do not resubmit.\n    ",
       "inputSchema": {
         "properties": {
           "prompt": {
@@ -290,18 +290,6 @@
             ],
             "default": null,
             "title": "Asset Type"
-          },
-          "idempotency_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Idempotency Key"
           }
         },
         "required": [
@@ -642,7 +630,7 @@
     },
     {
       "name": "acemusic_upload_asset",
-      "description": "Import one MIDI, image or video as a separately priced reusable reference.\n\n    Query the returned task_id using acemusic_get_task. The completed import\n    provides data.id and data.type for subsequent v1.1 idea generation.",
+      "description": "Import one MIDI, image or video as a separately priced reusable reference.\n\n    Query the returned task_id using acemusic_get_task. The completed import\n    provides data.id and data.type for subsequent v1.1 idea generation.\n    ",
       "inputSchema": {
         "properties": {
           "type": {
@@ -681,18 +669,6 @@
             ],
             "default": null,
             "title": "Callback Url"
-          },
-          "idempotency_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Idempotency Key"
           }
         },
         "required": [

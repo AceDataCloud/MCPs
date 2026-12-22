@@ -72,6 +72,7 @@ async def test_create_credential_full_contract_and_exact_disclosure():
             for_user_id="user-2",
             metadata={"purpose": "grant"},
             allowed_api_ids=["api-1", "api-2"],
+            allowed_ips=["192.0.2.0/24", "2001:db8::1"],
             confirm=True,
         )
     )
@@ -86,6 +87,7 @@ async def test_create_credential_full_contract_and_exact_disclosure():
         "for_user_id": "user-2",
         "metadata": {"purpose": "grant"},
         "allowed_api_ids": ["api-1", "api-2"],
+        "allowed_ips": ["192.0.2.0/24", "2001:db8::1"],
     }
 
 
@@ -101,7 +103,8 @@ async def test_credential_detail_masks_secret():
 
 @respx.mock
 @pytest.mark.asyncio
-async def test_update_credential_route_and_body():
+@pytest.mark.parametrize("allowed_ips", [["2001:db8::/32"], []])
+async def test_update_credential_route_and_body(allowed_ips):
     route = respx.patch(f"{API}/credentials/{CREDENTIAL_ID}").mock(
         return_value=httpx.Response(200, json={"id": CREDENTIAL_ID})
     )
@@ -110,12 +113,14 @@ async def test_update_credential_route_and_body():
         name="limited",
         limited_amount=5,
         allowed_api_ids=["api-1"],
+        allowed_ips=allowed_ips,
         confirm=True,
     )
     assert json.loads(route.calls[0].request.content) == {
         "name": "limited",
         "limited_amount": 5,
         "allowed_api_ids": ["api-1"],
+        "allowed_ips": allowed_ips,
     }
 
 
@@ -162,10 +167,11 @@ async def test_all_credential_mutation_previews_make_zero_http_calls():
         await acedatacloud_create_credential(
             application_id="app-1", metadata={"api_key": "submitted-secret"}
         ),
-        await acedatacloud_update_credential(CREDENTIAL_ID, name="new"),
+        await acedatacloud_update_credential(CREDENTIAL_ID, name="new", allowed_ips=[]),
         await acedatacloud_rotate_credential(CREDENTIAL_ID),
         await acedatacloud_delete_credential(CREDENTIAL_ID),
     ]
     assert all(json.loads(result)["status"] == "confirmation_required" for result in results)
     assert "submitted-secret" not in results[0]
+    assert json.loads(results[1])["target"]["allowed_ips"] == []
     assert respx.calls.call_count == 0

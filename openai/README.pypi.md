@@ -92,7 +92,7 @@ Accepted compatible-model requests are billed by the selected model's input, out
 | Tool | Description |
 |------|-------------|
 | `openai_chat_completion` | Create chat completions using OpenAI models |
-| `openai_create_response` | Create responses using the Responses API |
+| `openai_create_response` | Return a complete Responses API result; no background mode |
 | `openai_generate_image` | Generate images from text descriptions |
 | `openai_edit_image` | Edit existing images with AI |
 | `openai_create_embedding` | Create text embedding vectors |

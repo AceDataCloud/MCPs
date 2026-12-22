@@ -58,15 +58,6 @@ async def openai_create_response(
         int | None,
         Field(description="Number of response choices to generate. Default is 1."),
     ] = None,
-    background: Annotated[
-        bool | None,
-        Field(
-            description=(
-                "Whether to run the model response in the background. "
-                "When True, returns immediately with a task ID."
-            )
-        ),
-    ] = None,
     response_format: Annotated[
         dict[str, Any] | None,
         Field(description='Response format specification, such as {"type": "json_object"}.'),
@@ -119,12 +110,9 @@ async def openai_create_response(
     """Create a response using the OpenAI Responses API via AceDataCloud.
 
     The Responses API is an alternative to the Chat Completions API with support
-    for a wider range of model variants and additional features like background processing.
+    for a wider range of model variants.
 
-    Use this when:
-    - You need access to model-specific dated variants (e.g., o3-2025-04-16)
-    - You want background processing with a task ID
-    - You need access to search-preview models
+    Use this when you need a model-specific dated variant or a search-preview model.
 
     Returns:
         JSON response containing the model's output and usage information.
@@ -150,8 +138,6 @@ async def openai_create_response(
             payload["temperature"] = temperature
         if n is not None:
             payload["n"] = n
-        if background is not None:
-            payload["background"] = background
         if response_format is not None:
             payload["response_format"] = response_format
         if stream is not None:

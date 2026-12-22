@@ -23,7 +23,7 @@ MODEL = "803137da-96bd-4eb9-822f-ae63c153e480"
     [
         (
             "tripo_generate_model",
-            {"prompt": "chair", "texture": "none", "idempotency_key": "retry-1"},
+            {"prompt": "chair", "texture": "none"},
             "generations",
             {
                 "action": "generate",
@@ -149,7 +149,7 @@ async def test_mcp_call(tool, params, resource, body):
         request = route.calls.last.request
         assert request.headers["authorization"] == "Bearer test-token"
         assert json.loads(request.content) == body
-        assert request.headers.get("idempotency-key") == params.get("idempotency_key")
+        assert "Idempotency-Key" not in request.headers
 
 
 async def test_discovery_and_invalid_selection():

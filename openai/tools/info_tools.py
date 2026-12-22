@@ -232,9 +232,9 @@ async def openai_get_usage_guide() -> str:
 
 ### Responses API
 **openai_create_response** - Alternative completion API with more model variants
-- input: Conversation messages (required)
+- input: Text or conversation messages (required)
 - model: Model to use (default: gpt-4.1)
-- background: Run in background mode
+- Returns a complete JSON response; no background task is created.
 
 ### Chat and Responses Billing
 Accepted compatible-model requests are billed by model input, output and cache usage,

@@ -10,6 +10,17 @@ from core.exceptions import PlatformError
 from core.server import mcp
 from core.utils import confirmation_required, dumps, error_json
 
+AllowedIPs = Annotated[
+    list[str] | None,
+    Field(
+        max_length=100,
+        description=(
+            "Allowed source IPv4/IPv6 addresses or CIDR ranges, including for task queries. "
+            "Omit to leave unchanged on update; use [] to clear the restriction."
+        ),
+    ),
+]
+
 
 def _body(**values: Any) -> dict[str, Any]:
     return {key: value for key, value in values.items() if value is not None}
@@ -71,6 +82,7 @@ async def acedatacloud_create_credential(
         list[str] | None,
         Field(description="Optional API UUID allowlist; empty means unrestricted."),
     ] = None,
+    allowed_ips: AllowedIPs = None,
     confirm: Annotated[bool, Field(description="Must be true to create the credential.")] = False,
 ) -> str:
     """Create an API credential or owner-issued grant. Requires ``confirm=true``."""
@@ -83,6 +95,7 @@ async def acedatacloud_create_credential(
         for_user_id=for_user_id,
         metadata=metadata,
         allowed_api_ids=allowed_api_ids,
+        allowed_ips=allowed_ips,
     )
     if not confirm:
         return confirmation_required("POST /credentials/", body)
@@ -119,14 +132,16 @@ async def acedatacloud_update_credential(
     allowed_api_ids: Annotated[
         list[str] | None, Field(description="API UUID allowlist; [] clears the restriction.")
     ] = None,
+    allowed_ips: AllowedIPs = None,
     confirm: Annotated[bool, Field(description="Must be true to update the credential.")] = False,
 ) -> str:
-    """Update credential limits, name, expiry, or API allowlist. Requires confirmation."""
+    """Update credential limits, name, expiry, or API and IP allowlists. Requires confirmation."""
     body = _body(
         name=name,
         limited_amount=limited_amount,
         expired_at=expired_at,
         allowed_api_ids=allowed_api_ids,
+        allowed_ips=allowed_ips,
     )
     if clear_limited_amount:
         body["limited_amount"] = None

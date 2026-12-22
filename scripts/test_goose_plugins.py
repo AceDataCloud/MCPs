@@ -40,17 +40,15 @@ class GoosePluginContracts(unittest.TestCase):
                     len(list((root / "goose/skills").glob("*/SKILL.md"))), 1
                 )
 
-    def test_skills_serialize_trial_requests_and_preserve_original_tasks(self):
+    def test_skills_explain_reservations_and_preserve_original_tasks(self):
         for service in SERVICES:
             with self.subTest(service=service):
                 skill = next((ROOT / service / "goose/skills").glob("*/SKILL.md"))
                 text = skill.read_text()
-                self.assertIn("one billable request at a time", text)
-                self.assertIn("across all API keys and services", text)
-                self.assertIn("asynchronous acceptance does not free the slot", text)
-                self.assertIn("HTTP 429 `too_many_requests`", text)
-                self.assertIn("free task polling on the original task ID", text)
-                self.assertIn("A disconnect or proxy timeout does not prove", text)
+                self.assertNotIn("one billable request at a time", text)
+                self.assertIn("reserve Credits", text)
+                self.assertIn("API rate limits", text)
+                self.assertIn("query the original task", text)
                 self.assertIn("`trace_id`", text)
 
     def test_seedance_skill_and_readme_cover_public_20_choices(self):

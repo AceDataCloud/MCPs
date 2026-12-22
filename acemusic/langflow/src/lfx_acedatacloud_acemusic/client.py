@@ -184,7 +184,9 @@ def normalize(
         retrieved and isinstance(body, dict) and body.get("finished_at") and response
     )
     completed_by_url = bool(retrieved and urls and not states)
-    if (
+    if service == "acemusic" and "submission_unknown" in states:
+        status = "submission_unknown"
+    elif (
         service == "acemusic"
         and isinstance(response, dict)
         and (

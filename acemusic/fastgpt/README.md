@@ -39,7 +39,8 @@ The first lookup may run while the song is still rendering. Save `task_id`. To c
 
 | Lookup result | What to do |
 | --- | --- |
-| `pending` or `submission_unknown` | Keep the ID and look it up again later. If a connection dropped before an ID appeared, use **List task history** to find the original request. |
+| `pending` | Keep the ID and look it up again later. If a connection dropped before an ID appeared, use **List task history** to find the original request. |
+| `submission_unknown` | Stop polling and do not resubmit. Check the error in `result` and contact support with the task and trace IDs. |
 | `succeeded` | For a song, open a link in `audio_urls` or pass it to the next node. Lyrics and reference imports have different outputs. |
 | `partial_failed` | Use any delivered URLs and inspect `result` for the rest of the task. |
 | `failed` or `not_found` | Check the original task ID, the owning application, and the request history before submitting again. |

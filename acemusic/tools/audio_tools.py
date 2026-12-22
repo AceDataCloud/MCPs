@@ -12,6 +12,15 @@ from core.types import DEFAULT_MODEL, AceMusicModel, AssetType
 from core.utils import format_result
 
 
+def _validated_style(style: str) -> str:
+    style = style.strip()
+    if not style:
+        raise ValueError("Provide a non-empty style description.")
+    if len(style) > 1000:
+        raise ValueError("style_too_long: Use at most 1000 Unicode code points after trimming.")
+    return style
+
+
 @mcp.tool(annotations=EXTERNAL_WRITE.model_copy(update={"title": "Generate music"}))
 async def acemusic_generate_music(
     prompt: Annotated[
@@ -21,14 +30,14 @@ async def acemusic_generate_music(
     callback_url: str | None = None,
     asset_id: Annotated[str | None, Field(min_length=1)] = None,
     asset_type: AssetType | None = None,
-    idempotency_key: str | None = None,
 ) -> str:
     """Submit one ACE Music task from an idea, targeting two song candidates.
 
     This is a paid generation. Save the returned task ID and use acemusic_get_task
     until the group reaches a terminal state. Never resubmit to check progress.
     For reference generation, provide the ID and type of one available owned asset
-    with acemusic-v1.1. MIDI, image and video references are available. Use the same idempotency key for recovery.
+    with acemusic-v1.1. MIDI, image and video references are available. If acceptance is
+    uncertain, look up the original request or contact support; do not resubmit.
     """
     if (asset_id is None) != (asset_type is None):
         raise ValueError("Provide asset_id and asset_type together")
@@ -40,7 +49,6 @@ async def acemusic_generate_music(
         custom=False,
         prompt=prompt,
         **({"asset_id": asset_id, "asset_type": asset_type} if asset_id is not None else {}),
-        **({"idempotency_key": idempotency_key} if idempotency_key is not None else {}),
         **({"callback_url": callback_url} if callback_url else {}),
     )
     return format_result(result, submission=True)
@@ -77,7 +85,7 @@ async def acemusic_generate_custom_music(
         model=model,
         custom=True,
         lyric=lyric,
-        style=style,
+        style=_validated_style(style),
         title=title,
         style_influence=style_influence,
         **({"callback_url": callback_url} if callback_url else {}),
@@ -142,7 +150,7 @@ async def acemusic_cover_audio(
         model=model,
         audio_id=audio_id,
         lyric=lyric,
-        style=style,
+        style=_validated_style(style),
         audio_influence=audio_influence,
         **({"title": title} if title else {}),
         style_influence=style_influence,
@@ -188,7 +196,7 @@ async def acemusic_mashup_audio(
         model=model,
         mashup_audio_ids=mashup_audio_ids,
         lyric=lyric,
-        style=style,
+        style=_validated_style(style),
         audio_influence=audio_influence,
         **({"title": title} if title else {}),
         style_influence=style_influence,

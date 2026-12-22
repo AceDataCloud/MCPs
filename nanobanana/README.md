@@ -113,6 +113,8 @@ For missing tools, reconnect and refresh the tool list. For 401/403, check the e
 
 ## Supported Models
 
+For direct REST integrations, these same six model families are also available through Gemini's native `generateContent` endpoint. It uses different model IDs in the URL (for example, `gemini-nano-banana-3`) and returns images as `inlineData` rather than `image_url`. Use the IDs below for MCP tools and see the [native Gemini image guide](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) for REST model IDs and supported sizes.
+
 | Model | Resolution |
 |---|---|
 | `nano-banana` (default) | 1K |
