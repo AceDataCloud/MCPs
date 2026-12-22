@@ -28,13 +28,11 @@ async def submit(
     resource: Resource,
     action: str,
     callback_url: str | None,
-    idempotency_key: str | None,
     **body: Any,
 ) -> dict[str, Any]:
     return await post(
         resource,
         {"action": action, "async": True, "callback_url": callback_url, **body},
-        idempotency_key=idempotency_key,
     )
 
 
@@ -46,7 +44,6 @@ async def tripo_generate_model(
     model: GenerationModel = "v3.1-20260211",
     texture: Literal["none", "standard"] = "standard",
     callback_url: str | None = None,
-    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     """Generate a 3D model from one prompt, one image, or ordered front/left/back/right views.
     For multiview include the front and at least one other image; null skips a side.
@@ -57,7 +54,6 @@ async def tripo_generate_model(
         "generations",
         "generate",
         callback_url,
-        idempotency_key,
         prompt=prompt,
         image_url=image_url,
         image_urls=image_urls,
@@ -67,11 +63,9 @@ async def tripo_generate_model(
 
 
 @mcp.tool(annotations=ToolAnnotations(title="Import a 3D model"))
-async def tripo_import_model(
-    model_url: str, callback_url: str | None = None, idempotency_key: str | None = None
-) -> dict[str, Any]:
+async def tripo_import_model(model_url: str, callback_url: str | None = None) -> dict[str, Any]:
     """Import a public HTTPS model file for free. Poll its task for the new model ID."""
-    return await submit("models", "import", callback_url, idempotency_key, model_url=model_url)
+    return await submit("models", "import", callback_url, model_url=model_url)
 
 
 @mcp.tool(annotations=ToolAnnotations(title="Texture a 3D model"))
@@ -85,7 +79,6 @@ async def tripo_texture_model(
     texture_quality: Literal["fast", "standard", "detailed", "extreme"] = "standard",
     options: TextureOptions | None = None,
     callback_url: str | None = None,
-    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     """Apply a texture to an owned model ID or public URL. Use up to one text, image or multiview reference.
     A style image may accompany a text prompt. Texture quality determines the credit charge.
@@ -95,7 +88,6 @@ async def tripo_texture_model(
         "models",
         "texture",
         callback_url,
-        idempotency_key,
         model_id=model_id,
         model_url=model_url,
         prompt=prompt,
@@ -114,7 +106,6 @@ async def tripo_convert_model(
     model_url: str | None = None,
     options: ConvertOptions | None = None,
     callback_url: str | None = None,
-    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     """Convert an owned model ID or public URL. Non-default mesh or texture options can change the charge.
     Inspect the delivered format and optional ZIP container in the terminal task.
@@ -124,7 +115,6 @@ async def tripo_convert_model(
         "models",
         "convert",
         callback_url,
-        idempotency_key,
         format=format,
         model_id=model_id,
         model_url=model_url,
@@ -137,7 +127,6 @@ async def tripo_check_rig(
     model_id: str | None = None,
     model_url: str | None = None,
     callback_url: str | None = None,
-    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     """Check riggability for free. A completed check returns riggable true or false."""
     exactly_one(model_id=model_id, model_url=model_url)
@@ -145,7 +134,6 @@ async def tripo_check_rig(
         "animations",
         "rig_check",
         callback_url,
-        idempotency_key,
         model_id=model_id,
         model_url=model_url,
     )
@@ -163,7 +151,6 @@ async def tripo_rig_model(
     | None = None,
     spec: Literal["tripo", "mixamo", "actorcore", "unity", "unreal", "vrm"] | None = None,
     callback_url: str | None = None,
-    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     """Bind a skeleton to a model for a credit charge. Keep the rigged result ID for animation."""
     exactly_one(model_id=model_id, model_url=model_url)
@@ -171,7 +158,6 @@ async def tripo_rig_model(
         "animations",
         "rig",
         callback_url,
-        idempotency_key,
         model_id=model_id,
         model_url=model_url,
         format=format,
@@ -190,7 +176,6 @@ async def tripo_retarget_animation(
     animate_in_place: bool | None = None,
     export_with_geometry: bool | None = None,
     callback_url: str | None = None,
-    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     """Retarget an owned rigged asset using one preset or a list of up to five. Billed per preset.
     For example, use preset:walk or preset:idle. Poll the returned task ID for the exported animation.
@@ -200,7 +185,6 @@ async def tripo_retarget_animation(
         "animations",
         "retarget",
         callback_url,
-        idempotency_key,
         model_id=model_id,
         animation=animation,
         animations=animations,

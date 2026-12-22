@@ -193,17 +193,11 @@ async def test_asset_upload_lookup_history_and_reference_generation():
         return_value=httpx.Response(202, json={"task_id": "song"})
     )
     with patch("core.client.client.api_token", "test-token"):
-        uploaded = json.loads(
-            await acemusic_upload_asset(
-                "midi", "https://example.com/song.mid", idempotency_key="upload"
-            )
-        )
+        uploaded = json.loads(await acemusic_upload_asset("midi", "https://example.com/song.mid"))
         assert uploaded["mcp_task_polling"]["task_id"] == "job"
         assert json.loads(await acemusic_get_asset("asset"))["data"]["type"] == "midi"
         assert json.loads(await acemusic_list_assets(2, 10, "image")) == {"items": [], "count": 0}
-        await acemusic_generate_music(
-            "folk", asset_id="asset", asset_type="midi", idempotency_key="song"
-        )
+        await acemusic_generate_music("folk", asset_id="asset", asset_type="midi")
         with pytest.raises(ValueError):
             await acemusic_generate_music("folk", asset_id="asset")
         with pytest.raises(ValueError):
@@ -215,9 +209,9 @@ async def test_asset_upload_lookup_history_and_reference_generation():
         {"action": "retrieve", "id": "asset"},
         {"action": "retrieve", "page": 2, "page_size": 10, "type": "image"},
     ]
-    assert assets.calls[0].request.headers["Idempotency-Key"] == "upload"
+    assert "Idempotency-Key" not in assets.calls[0].request.headers
     assert audios.call_count == 1
-    assert audios.calls[0].request.headers["Idempotency-Key"] == "song"
+    assert "Idempotency-Key" not in audios.calls[0].request.headers
     assert json.loads(audios.calls[0].request.content)["asset_type"] == "midi"
 
 

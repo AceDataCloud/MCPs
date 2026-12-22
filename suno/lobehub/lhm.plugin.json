@@ -1759,19 +1759,6 @@
             "default": null,
             "description": "Webhook callback URL for custom model creation status.",
             "title": "Callback Url"
-          },
-          "idempotency_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Optional Idempotency-Key header value for safe retries.",
-            "title": "Idempotency Key"
           }
         },
         "required": [
