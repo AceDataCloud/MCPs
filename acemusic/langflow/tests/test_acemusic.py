@@ -63,6 +63,27 @@ def test_acemusic_generation_and_partial_task_keep_public_contract(monkeypatch):
     assert result["media_urls"] == ["https://example.com/song.mp3"]
 
 
+def test_unknown_submission_stops_polling_without_reporting_completion():
+    from lfx_acedatacloud_acemusic.client import normalize
+
+    result = normalize(
+        {
+            "id": "saved",
+            "trace_id": "trace",
+            "state": "submission_unknown",
+            "finished_at": None,
+            "response": {"error": {"code": "submission_unknown"}},
+        },
+        service="acemusic",
+        retrieved=True,
+        requested_task_id="saved",
+    )
+    assert result["status"] == "submission_unknown"
+    assert result["success"] is False
+    assert result["trace_id"] == "trace"
+    assert result["media_urls"] == []
+
+
 def test_acemusic_assets_use_explicit_operations_and_never_resubmit_reads(monkeypatch):
     from lfx_acedatacloud_acemusic.components.acedatacloud import acemusic_assets
 

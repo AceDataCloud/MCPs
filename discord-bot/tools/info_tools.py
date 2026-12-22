@@ -76,6 +76,7 @@ of Service. Use a dedicated account and avoid high-frequency or mass-messaging b
 ### Reply to a Message
 1. Use `discord_read_messages` to get recent messages and find the message_id
 2. Call `discord_send_message` with channel_id, content, and reply_to=message_id
+3. If the result is uncertain, check the channel history before sending again. Each send is a separate operation.
 
 ### Send a Direct Message
 ```

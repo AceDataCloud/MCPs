@@ -55,7 +55,7 @@ Two exceptions matter: [AceDataCloudMCP](acedatacloud/README.md) manages the acc
 
 For generation/search API keys, follow the illustrated [application-key steps](suno/README.md#api-token-hosted-server): register or sign in, open General Application and copy its API key, then store it in your client. Check service access, limits and balance before your first request.
 
-Trial accounts that have never completed a paid recharge or received administrator-added Credits can run only one billable request at a time across all keys and services. Wait for the original task's terminal result before submitting another; free task polling remains available. See the [trial-account workflow](acedatacloud/README.md#plan-trial-account-requests-sequentially) for HTTP 429 and timeout handling.
+Trial accounts can submit concurrent requests, subject to balance, key limits and API rate limits. Pending Credits reservations can reduce the available balance. After a timeout, query the original task rather than submitting it again. See [concurrency and Credits reservations](acedatacloud/README.md#concurrency-and-credits-reservations).
 
 The account-management server uses [Account Tokens](https://platform.acedata.cloud/console/platform-tokens?utm_source=github&utm_medium=referral&utm_campaign=evergreen) instead; see its [creation steps](acedatacloud/README.md#explicit-platform-token). Hosted OAuth users follow browser sign-in instead of copying a key. The Discord Agent Proxy uses the URL and token issued by that deployment, as explained in [its prerequisites](discord-bot/README.md#prerequisites).
 

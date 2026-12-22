@@ -4086,6 +4086,23 @@
           "description": "Optional API UUID allowlist; empty means unrestricted.",
           "title": "Allowed Api Ids"
         },
+        "allowed_ips": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Allowed source IPv4/IPv6 addresses or CIDR ranges, including for task queries. Omit to leave unchanged on update; use [] to clear the restriction.",
+          "title": "Allowed Ips"
+        },
         "confirm": {
           "default": false,
           "description": "Must be true to create the credential.",
@@ -32762,6 +32779,23 @@
           "default": null,
           "description": "API UUID allowlist; [] clears the restriction.",
           "title": "Allowed Api Ids"
+        },
+        "allowed_ips": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Allowed source IPv4/IPv6 addresses or CIDR ranges, including for task queries. Omit to leave unchanged on update; use [] to clear the restriction.",
+          "title": "Allowed Ips"
         },
         "confirm": {
           "default": false,

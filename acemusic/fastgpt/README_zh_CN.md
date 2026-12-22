@@ -39,7 +39,8 @@
 
 | 查询状态 | 下一步 |
 | --- | --- |
-| `pending` 或 `submission_unknown` | 保留原 ID，稍后再查。如果连接在返回 ID 前断开，先用“查询任务历史”找回原请求。 |
+| `pending` | 保留原 ID，稍后再查。如果连接在返回 ID 前断开，先用“查询任务历史”找回原请求。 |
+| `submission_unknown` | 停止轮询，不要重复提交。查看 `result` 中的错误信息，保留任务 ID 和 Trace ID 联系支持。 |
 | `succeeded` | 歌曲任务可打开 `audio_urls` 中的链接播放，或把链接传给下一个节点。歌词和参考素材分别返回不同类型的结果。 |
 | `partial_failed` | 先使用已交付的音频链接，再查看 `result` 中其余部分的结果。 |
 | `failed` 或 `not_found` | 核对原始任务 ID、所属应用和请求记录，再决定是否重新提交。 |

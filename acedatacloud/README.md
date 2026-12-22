@@ -525,13 +525,15 @@ Read `allow_overdraft` in `acedatacloud_get_balance`, `acedatacloud_list_applica
 
 An overdraft-enabled application's insufficient balance does not trigger global fallback. Otherwise `allow_consume_global` controls fallback; any overdraft permission is determined by the global application actually charged. Do not infer overdraft authorization from the balance alone.
 
-### Plan trial-account requests sequentially
+### Concurrency and Credits reservations
 
-Accounts that have never completed a paid recharge or received an administrator's manual Credit addition can run only **one billable request at a time across the whole account**, shared by all API keys and services. Backend tracks this with the read-only user flag `has_recharged`; rewards, recharge cards and transferred Credits do not qualify. A completed paid recharge or administrator Credit addition removes this trial-only limit, but normal balance and credential limits still apply. Do not infer eligibility from a positive balance or try to change the flag through application settings.
+Trial accounts can submit concurrent requests, subject to balance, credential limits and API rate limits. On pay-as-you-go routes that reserve Credits, each pending request reduces the available balance. If the application has insufficient balance and global sharing is enabled, the platform may reserve Credits from the global application instead. At settlement it refunds unused Credits or charges any difference to the account that funded the reservation. Confirmed failures release the full reservation.
 
-While a billable request is running, another returns HTTP **429 `too_many_requests`**. Submit sequentially: asynchronous acceptance does not release the slot. Retain the original task ID and use the service's free task-query tool until terminal success or failure before submitting another billable request. Do not rotate keys, switch services or blindly retry to bypass the account-wide limit.
+A disconnect or proxy timeout does not prove the task failed. Query the original task if its ID is known; if the request remains unsettled, contact support with the `trace_id`. Do not automatically resubmit an operation whose outcome is unknown.
 
-A disconnect or proxy timeout does not prove the task has stopped. Query the original task if its ID is known; if it remains without a terminal result for a long time, contact support with the returned `trace_id`. Free task polling remains available. Realtime connection authentication uses its existing per-turn billing flow and does not occupy this ordinary-request slot. This limit changes neither trial API eligibility nor billing rules: charges still settle after the request according to actual usage.
+### Restrict an integration key by source IP
+
+Use `acedatacloud_create_credential` or `acedatacloud_update_credential` with `allowed_ips` and `confirm=true`. Supply up to 100 IPv4 or IPv6 addresses or CIDR ranges, such as `192.0.2.0/24`. Omit the field on update to keep the current restriction; pass `[]` to clear it. A nonmatching or unrecognized source IP returns HTTP 403, including for task queries. Use your integration's public egress addresses. See the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 ### Check what can be gifted as recharge cards
 
@@ -547,7 +549,7 @@ administrator-issued card (including older redemptions), or a claim from a perso
 gift batch whose funding the platform verified at issuance can each qualify the
 account. Opening trial Credits and Credits from older personal gifts without funding
 verification are for the recipient's own use; neither qualifies the account or can
-be re-gifted. Gift eligibility is separate from the trial request limit above.
+be re-gifted.
 
 Keep the total face value within `max_amount`; the server rechecks the transferable
 balance and deducts the full face value from the selected application on creation.
@@ -562,7 +564,7 @@ sources, refill a batch that is still open for claims, or review its claim histo
 Refills keep the existing link and claim history. Closing an application-funded
 batch returns still-valid unclaimed value to the source application; completed
 claims are not reversed. Older share links can fail at claim time if the remaining
-amount is no longer transferable. Zero-cost claims still do not lift the trial request limit.
+amount is no longer transferable.
 
 ### Find failed invoices
 

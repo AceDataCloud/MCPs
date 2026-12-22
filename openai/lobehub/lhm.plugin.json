@@ -1603,7 +1603,7 @@
     {
       "name": "openai_create_response",
       "title": null,
-      "description": "Create a response using the OpenAI Responses API via AceDataCloud.\n\n    The Responses API is an alternative to the Chat Completions API with support\n    for a wider range of model variants and additional features like background processing.\n\n    Use this when:\n    - You need access to model-specific dated variants (e.g., o3-2025-04-16)\n    - You want background processing with a task ID\n    - You need access to search-preview models\n\n    Returns:\n        JSON response containing the model's output and usage information.\n    ",
+      "description": "Create a response using the OpenAI Responses API via AceDataCloud.\n\n    The Responses API is an alternative to the Chat Completions API with support\n    for a wider range of model variants.\n\n    Use this when you need a model-specific dated variant or a search-preview model.\n\n    Returns:\n        JSON response containing the model's output and usage information.\n    ",
       "inputSchema": {
         "properties": {
           "input": {
@@ -1719,19 +1719,6 @@
             "default": null,
             "description": "Number of response choices to generate. Default is 1.",
             "title": "N"
-          },
-          "background": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Whether to run the model response in the background. When True, returns immediately with a task ID.",
-            "title": "Background"
           },
           "response_format": {
             "anyOf": [

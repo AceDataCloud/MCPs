@@ -51,7 +51,8 @@ def format_result(data: dict[str, Any], *, submission: bool = False) -> str:
         }
         if state == "submission_unknown":
             result["mcp_task_polling"]["next_step"] = (
-                "Retain the task and trace IDs for reconciliation before taking further action."
+                "Stop polling. Check error details and contact support with the original task ID "
+                "and trace ID. Do not resubmit."
             )
         if submission and not terminal and state != "submission_unknown":
             result["mcp_task_polling"]["submission_accepted"] = True
