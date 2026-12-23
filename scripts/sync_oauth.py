@@ -29,6 +29,7 @@ SHARED_SERVERS = (
     "kling",
     "luma",
     "maestro",
+    "magi",
     "minimax",
     "nanobanana",
     "openai",
