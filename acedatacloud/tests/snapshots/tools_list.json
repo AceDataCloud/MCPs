@@ -10830,7 +10830,7 @@
         },
         "confirm": {
           "default": false,
-          "description": "True to permanently delete the reviewed post.",
+          "description": "True to soft-delete the post and remove it from public view.",
           "title": "Confirm",
           "type": "boolean"
         }
@@ -21113,7 +21113,8 @@
                 "pending",
                 "rejected",
                 "approved",
-                "published"
+                "published",
+                "deleted"
               ],
               "type": "string"
             },
@@ -21122,7 +21123,7 @@
             }
           ],
           "default": null,
-          "description": "Optional editorial status filter.",
+          "description": "Set status to deleted to list soft-deleted posts. The default list excludes them.",
           "title": "Status"
         },
         "limit": {

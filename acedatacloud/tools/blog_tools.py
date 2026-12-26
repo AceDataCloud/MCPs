@@ -95,8 +95,10 @@ async def acedatacloud_list_blog_drafts(
         ),
     ] = False,
     status: Annotated[
-        Literal["draft", "pending", "rejected", "approved", "published"] | None,
-        Field(description="Optional editorial status filter."),
+        Literal["draft", "pending", "rejected", "approved", "published", "deleted"] | None,
+        Field(
+            description="Set status to deleted to list soft-deleted posts. The default list excludes them."
+        ),
     ] = None,
     limit: Annotated[int, Field(ge=1, le=100)] = 20,
     offset: Annotated[int, Field(ge=0)] = 0,
@@ -406,8 +408,11 @@ async def acedatacloud_unpublish_blog_post(
 async def acedatacloud_delete_blog_post(
     blog_id: UUID,
     confirm: Annotated[
-        bool, Field(description="True to permanently delete the reviewed post.")
+        bool, Field(description="True to soft-delete the post and remove it from public view.")
     ] = False,
 ) -> str:
-    """Delete a blog and its translations. Requires blog:write; published posts also need blog:publish."""
+    """Soft-delete a post, retaining translations and review comments.
+
+    Requires blog:write. Published posts also need blog:publish.
+    """
     return await _write("DELETE", f"/blogs/admin/{blog_id}/", {}, confirm)

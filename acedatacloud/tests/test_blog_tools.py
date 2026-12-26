@@ -70,6 +70,9 @@ async def test_editorial_reads_and_filters():
     assert "authorization" in listing.calls.last.request.headers
     await acedatacloud_list_blog_drafts(published=None)
     assert "published" not in listing.calls.last.request.url.params
+    await mcp.call_tool("acedatacloud_list_blog_drafts", {"status": "deleted", "query": "launch"})
+    assert listing.calls.last.request.url.params["status"] == "deleted"
+    assert listing.calls.last.request.url.params["q"] == "launch"
     await acedatacloud_get_blog_draft(BLOG_ID)
     assert detail.called
 
