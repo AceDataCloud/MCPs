@@ -326,7 +326,7 @@ OPERATIONS: tuple[Operation, ...] = (
         "Blog",
         "authenticated",
         "consequential",
-        "Delete a blog and its translations.",
+        "Soft-delete a post, retaining translations and review comments.",
         "acedatacloud_delete_blog_post",
         "test_blog_tools.py::test_delete_blog_post",
         confirm=True,

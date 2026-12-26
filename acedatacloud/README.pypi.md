@@ -304,7 +304,7 @@ Admin tools require their exact permission grants, not just an admin label.
 | `acedatacloud_create_blog_draft` | Save an unpublished blog draft. | workspace | blog:write |
 | `acedatacloud_create_blogs_admin_categories` | Create blogs admin categories. Backend account permissions and ownership checks apply. | workspace | blog:publish |
 | `acedatacloud_delete_announcements_admin_id` | Delete announcements admin id. Backend account permissions and ownership checks apply. | workspace | announcements:write |
-| `acedatacloud_delete_blog_post` | Delete a blog and its translations. | workspace | blog:write |
+| `acedatacloud_delete_blog_post` | Soft-delete a post, retaining translations and review comments. | workspace | blog:write |
 | `acedatacloud_delete_blogs_admin_categories_slug` | Delete blogs admin categories slug. Backend account permissions and ownership checks apply. | workspace | blog:publish |
 | `acedatacloud_get_announcements_admin_id` | Get announcements admin id. Backend account permissions and ownership checks apply. | workspace | announcements:read |
 | `acedatacloud_get_blog_draft` | Read full editable blog source. | workspace | blog:read |
