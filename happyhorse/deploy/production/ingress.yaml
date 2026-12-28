@@ -11,6 +11,11 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
     nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/server-snippet: |
+      location = /.well-known/openai-apps-challenge {
+        default_type text/plain;
+        return 200 "HXfwET0bGJAJ6qhp6E3GCvZVHMTuvXBXndTsCi0D2hI";
+      }
 spec:
   ingressClassName: nginx-router
   tls:
