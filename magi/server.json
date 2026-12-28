@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AceDataCloud/mcp-magi",
+  "description": "Generate MAGI-2 videos with optional audio and retrieve the original task through Ace Data Cloud.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/AceDataCloud/MagiMCP",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "identifier": "mcp-magi",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "registryType": "pypi",
+      "runtimeHint": "uvx",
+      "environmentVariables": [
+        {
+          "name": "ACEDATACLOUD_API_TOKEN",
+          "description": "API token from Ace Data Cloud (https://platform.acedata.cloud)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "websiteUrl": "https://platform.acedata.cloud/documents/magi-mcp?utm_source=mcp_registry&utm_medium=referral&utm_campaign=evergreen",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://magi.mcp.acedata.cloud/mcp"
+    }
+  ],
+  "title": "MAGI",
+  "icons": [
+    {
+      "src": "https://cdn.acedata.cloud/uploads/f11969c0-b842-52e6-a394-f75a85a46f07.png",
+      "mimeType": "image/png"
+    }
+  ]
+}

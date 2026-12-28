@@ -182,3 +182,8 @@ mappings:
     repo: AceDataCloud/TripoMCP
     exclude:
       - .gitbooks
+  magi:
+    repo: AceDataCloud/MagiMCP
+    create_missing: true
+    exclude:
+      - .gitbooks
