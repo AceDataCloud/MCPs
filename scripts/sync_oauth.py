@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path("shared/oauth.py")
 HEADER = "# Generated from shared/oauth.py by scripts/sync_oauth.py; do not edit.\n\n"
+EXCHANGE_SOURCE = Path("shared/exchange.py")
+EXCHANGE_HEADER = "# Generated from shared/exchange.py by scripts/sync_oauth.py; do not edit.\n\n"
 STATE_SOURCE = Path("shared/oauth_state.py")
 STATE_HEADER = (
     "# Generated from shared/oauth_state.py by scripts/sync_oauth.py; do not edit.\n\n"
@@ -86,7 +88,15 @@ def sync(root: Path = ROOT, *, check: bool = False) -> list[Path]:
             stale.append(relative)
             if not check:
                 target.write_bytes(rendered)
-    for server in STATE_SERVERS:
+    rendered_exchange = EXCHANGE_HEADER.encode() + (root / EXCHANGE_SOURCE).read_bytes()
+    for server in sorted(expected):
+        relative = Path(server) / "core/exchange.py"
+        target = root / relative
+        if not target.exists() or target.read_bytes() != rendered_exchange:
+            stale.append(relative)
+            if not check:
+                target.write_bytes(rendered_exchange)
+    for server in sorted(expected):
         relative = Path(server) / "core/oauth_state.py"
         target = root / relative
         if not target.exists() or target.read_bytes() != rendered_state:
@@ -120,7 +130,7 @@ def main() -> int:
             print(f"  {path}")
         return 1
     print(
-        f"Shared OAuth: {len(SHARED_SERVERS)} providers, {len(STATE_SERVERS)} stores, and {len(DEPLOY_SERVERS)} deploy helpers checked; {len(stale)} copies updated"
+        f"Shared OAuth: {len(SHARED_SERVERS)} providers, {len(STATE_SERVERS) + 1} exchange providers and stores, and {len(DEPLOY_SERVERS)} deploy helpers checked; {len(stale)} copies updated"
     )
     return 0
 

@@ -18,7 +18,18 @@ def main() -> None:
         name = path.parts[-3]
         source = path.read_text()
         tree = ast.parse(source, filename=str(path))
-
+        # Every standalone package must select the new resource before
+        # constructing legacy HTTP transports. The old providers stay intact.
+        server = (path.parent / "server.py").read_text()
+        entry = (path.parents[1] / "main.py").read_text()
+        account = name == PLATFORM_TOKEN_EXEMPTION
+        if (
+            f"ExchangeProvider(account={account}) if exchange_enabled() else None" not in server
+            or "exchange_provider or AceDataCloudOAuthProvider()" not in server
+            or "exchange_provider.resource" not in server
+            or "serve_exchange(mcp, exchange_provider, args.port)" not in entry
+        ):
+            failures.append(f"{name}: exchange provider, target or HTTP entry point missing")
 
         # The account MCP asks AuthBackend to resolve the current account's
         # delegable scopes for consent. Generation MCPs retain their fixed
@@ -75,7 +86,7 @@ def main() -> None:
     if failures:
         raise SystemExit("OAuth contract violations:\n- " + "\n- ".join(failures))
     print(
-        f"OAuth contract OK: {len(applicable)} shared-Credential MCPs; 1 PlatformToken exemption"
+        f"OAuth contract OK: {len(applicable)} generation MCPs and 1 account MCP, both auth modes"
     )
 
 

@@ -1,0 +1,453 @@
+"""Dedicated OAuth resource for hosted MCPs. Legacy deployments use core.oauth."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import secrets
+import time
+from contextlib import asynccontextmanager
+from typing import TYPE_CHECKING, Any
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+import httpx
+from mcp.server.auth.provider import (
+    AccessToken,
+    AuthorizationCode,
+    AuthorizationParams,
+    AuthorizeError,
+    OAuthClientInformationFull,
+    OAuthToken,
+    RefreshToken,
+    TokenError,
+)
+from starlette.applications import Starlette
+from starlette.middleware.exceptions import ExceptionMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse, RedirectResponse
+from starlette.routing import Mount, Route
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from core.client import set_request_api_token
+from core.config import settings
+from core.oauth_state import STATE_TTL_SECONDS, OAuthStateStore
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
+    from mcp.server.fastmcp import FastMCP
+
+MCP_SCOPE = "mcp:access"
+SUBJECT_PREFIX = "ace-mcp-v1."
+ACCESS_TOKEN = "urn:ietf:params:oauth:token-type:access_token"
+EXCHANGE_GRANT = "urn:ietf:params:oauth:grant-type:token-exchange"
+NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+
+
+def exchange_enabled() -> bool:
+    value = os.getenv("MCP_TOKEN_EXCHANGE_ENABLED", "").strip().lower()
+    if value not in {"", "0", "1", "false", "true"}:
+        raise ValueError("MCP_TOKEN_EXCHANGE_ENABLED must be true or false")
+    return value in {"1", "true"}
+
+
+def _origin(raw: str) -> str:
+    parsed = urlsplit(raw)
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.path not in {"", "/"}
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("An HTTPS origin without credentials, path or query is required")
+    return raw.rstrip("/")
+
+
+class ExchangeUnavailable(Exception):
+    """Temporary dependency failure. Never include upstream bodies or credentials."""
+
+
+def _response(response: httpx.Response) -> dict[str, Any]:
+    if response.status_code in {400, 401, 403, 404}:
+        return {}
+    if response.status_code not in {200, 201}:
+        raise ExchangeUnavailable
+    try:
+        data = response.json()
+    except ValueError:
+        raise ExchangeUnavailable from None
+    if not isinstance(data, dict):
+        raise ExchangeUnavailable
+    return data
+
+
+def _token(data: dict[str, Any], prefix: str) -> tuple[str, int]:
+    value, ttl = data.get("access_token"), data.get("expires_in")
+    if (
+        not isinstance(value, str)
+        or not value.startswith(prefix)
+        or not value[len(prefix) :]
+        or not value.isascii()
+        or not value.isprintable()
+        or " " in value
+        or type(ttl) is not int
+        or ttl <= 0
+        or data.get("token_type") != "Bearer"
+    ):
+        raise ExchangeUnavailable
+    return value, ttl
+
+
+class ExchangeProvider:
+    """MCP OAuth authorization server with separate downstream execution authority."""
+
+    def __init__(self, *, account: bool = False) -> None:
+        self.issuer = _origin(settings.server_url)
+        self.resource = self.issuer + "/mcp"
+        self.auth = _origin(settings.auth_base_url)
+        self.platform = _origin(
+            os.getenv("MCP_EXCHANGE_PLATFORM_ORIGIN", "https://platform.acedata.cloud")
+        )
+        self.internal = _origin(os.getenv("MCP_EXCHANGE_INTERNAL_ORIGIN", self.platform))
+        self._workload = os.getenv("MCP_EXCHANGE_WORKLOAD_SECRET", "")
+        if len(self._workload) < 32 or not settings.oauth_client_id:
+            raise ValueError("Exchange requires a registered OAuth client and workload")
+        if settings.api_token:
+            raise ValueError("Remove ambient API credentials from the exchange deployment")
+        if not os.getenv("MCP_OAUTH_REDIS_URL"):
+            raise ValueError("Exchange requires shared OAuth state")
+        self._state = OAuthStateStore("exchange-v1:" + self.resource)
+        self.account = account
+        self.scope = "platform.manage" if account else "api.invoke"
+        self.target = "https://platform.acedata.cloud/" if account else "https://api.acedata.cloud/"
+        if _origin(settings.api_base_url) != self.target.rstrip("/"):
+            raise ValueError("Downstream API origin does not match the exchange audience")
+
+    async def get_client(self, client_id: str) -> OAuthClientInformationFull | None:
+        return await self._state.get_client(client_id)
+
+    async def register_client(self, client_info: OAuthClientInformationFull) -> None:
+        await self._state.register_client(client_info)
+
+    async def authorize(
+        self, client: OAuthClientInformationFull, params: AuthorizationParams
+    ) -> str:
+        redirect = str(params.redirect_uri)
+        if (
+            not client.client_id
+            or redirect not in {str(uri) for uri in client.redirect_uris or []}
+            or urlsplit(redirect).fragment
+            or params.resource != self.resource
+            or not params.code_challenge
+        ):
+            raise AuthorizeError("invalid_request", "Check client, redirect URI, PKCE and resource")
+        if params.scopes and params.scopes != [MCP_SCOPE]:
+            raise AuthorizeError("invalid_scope")
+        state = secrets.token_urlsafe(32)
+        verifier = secrets.token_urlsafe(48)
+        digest = hashlib.sha256(verifier.encode()).digest()
+        await self._state.put_pending(
+            state,
+            {
+                "client_id": client.client_id,
+                "redirect_uri": redirect,
+                "explicit": params.redirect_uri_provided_explicitly,
+                "state": params.state,
+                "challenge": params.code_challenge,
+                "verifier": verifier,
+            },
+        )
+        query = urlencode(
+            {
+                "client_id": settings.oauth_client_id,
+                "redirect_uri": self.issuer + "/oauth/callback",
+                "response_type": "code",
+                "scope": "account" if self.account else "api.invoke",
+                "state": state,
+                "code_challenge": base64.urlsafe_b64encode(digest).decode().rstrip("="),
+                "code_challenge_method": "S256",
+            }
+        )
+        return f"{self.auth}/oauth2/authorize?{query}"
+
+    async def handle_callback(self, request: Request) -> JSONResponse | RedirectResponse:
+        params = request.query_params
+        if len(params.getlist("code")) != 1 or len(params.getlist("state")) != 1:
+            return JSONResponse({"error": "invalid_request"}, 400, headers=NO_STORE)
+        pending = await self._state.take_pending(params["state"])
+        if not pending or not params["code"]:
+            return JSONResponse({"error": "invalid_grant"}, 400, headers=NO_STORE)
+        async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+            auth = _response(
+                await client.post(
+                    self.auth + "/oauth2/token",
+                    data={
+                        "grant_type": "authorization_code",
+                        "code": params["code"],
+                        "client_id": settings.oauth_client_id,
+                        "redirect_uri": self.issuer + "/oauth/callback",
+                        "code_verifier": pending["verifier"],
+                    },
+                )
+            )
+            jwt = auth.get("access_token")
+            if not isinstance(jwt, str) or not jwt:
+                return JSONResponse({"error": "invalid_grant"}, 400, headers=NO_STORE)
+            grant = _response(
+                await client.post(
+                    self.platform + "/api/v1/credentials/mcp-grants/",
+                    headers={"Authorization": "Bearer " + jwt, "X-Ace-Workload": self._workload},
+                    json={
+                        "resource": self.resource,
+                        "client_id": pending["client_id"],
+                        "scope": MCP_SCOPE,
+                    },
+                )
+            )
+        if not grant:
+            return JSONResponse(
+                {
+                    "error": "access_denied",
+                    "message": "Check application and consent in the console.",
+                },
+                403,
+                headers=NO_STORE,
+            )
+        subject, ttl = _token(grant, SUBJECT_PREFIX)
+        code = AuthorizationCode(
+            code=secrets.token_urlsafe(48),
+            scopes=[MCP_SCOPE],
+            expires_at=time.time() + min(ttl, STATE_TTL_SECONDS),
+            client_id=pending["client_id"],
+            code_challenge=pending["challenge"],
+            redirect_uri=pending["redirect_uri"],
+            redirect_uri_provided_explicitly=pending["explicit"],
+            resource=self.resource,
+        )
+        await self._state.put_code(code, json.dumps([subject, int(time.time()) + ttl]))
+        redirect = pending["redirect_uri"]
+        values = {"code": code.code}
+        if pending["state"]:
+            values["state"] = pending["state"]
+        return RedirectResponse(
+            redirect + ("&" if "?" in redirect else "?") + urlencode(values), 302, headers=NO_STORE
+        )
+
+    async def load_authorization_code(
+        self, client: OAuthClientInformationFull, authorization_code: str
+    ) -> AuthorizationCode | None:
+        data = await self._state.get_code(authorization_code)
+        if data and data[0].client_id == client.client_id and data[0].expires_at > time.time():
+            return data[0]
+        return None
+
+    async def exchange_authorization_code(
+        self, client: OAuthClientInformationFull, authorization_code: AuthorizationCode
+    ) -> OAuthToken:
+        if client.client_id != authorization_code.client_id:
+            raise TokenError("invalid_grant")
+        row = await self._state.take_code(authorization_code.code)
+        if not row or row[0] != authorization_code or row[0].expires_at <= time.time():
+            raise TokenError("invalid_grant")
+        subject, expiry = json.loads(row[1])
+        ttl = int(expiry - time.time())
+        if ttl <= 0:
+            raise TokenError("invalid_grant")
+        return OAuthToken(
+            access_token=subject, token_type="Bearer", scope=MCP_SCOPE, expires_in=ttl
+        )
+
+    async def load_refresh_token(
+        self,
+        client: OAuthClientInformationFull,  # noqa: ARG002
+        refresh_token: str,  # noqa: ARG002
+    ) -> RefreshToken | None:
+        return None
+
+    async def exchange_refresh_token(
+        self,
+        client: OAuthClientInformationFull,  # noqa: ARG002
+        refresh_token: RefreshToken,  # noqa: ARG002
+        scopes: list[str],  # noqa: ARG002
+    ) -> OAuthToken:
+        raise TokenError("invalid_grant", "Authorize again after consent expires")
+
+    async def load_access_token(self, token: str) -> AccessToken | None:
+        set_request_api_token(None)
+        if not token.startswith(SUBJECT_PREFIX):
+            return None
+        async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+            data = _response(
+                await client.post(
+                    self.internal + "/internal/oauth2/token",
+                    headers={"X-Ace-Workload": self._workload},
+                    data={
+                        "grant_type": EXCHANGE_GRANT,
+                        "subject_token": token,
+                        "subject_token_type": ACCESS_TOKEN,
+                        "requested_token_type": ACCESS_TOKEN,
+                        "subject_resource": self.resource,
+                        "resource": self.target,
+                        "scope": self.scope,
+                    },
+                )
+            )
+        if not data:
+            return None
+        downstream, ttl = _token(data, "ace-management-v1." if self.account else "ace-session-v1.")
+        if (
+            data.get("scope") != self.scope
+            or data.get("issued_token_type") != ACCESS_TOKEN
+            or not isinstance(data.get("client_id"), str)
+            or not data["client_id"]
+            or ttl > 300
+        ):
+            raise ExchangeUnavailable
+        identity = AccessToken(
+            token=token,
+            client_id=data["client_id"],
+            scopes=[MCP_SCOPE],
+            expires_at=int(time.time()) + ttl,
+            resource=self.resource,
+        )
+        set_request_api_token(downstream)
+        return identity
+
+    async def revoke_token(self, token: AccessToken | RefreshToken) -> None:
+        set_request_api_token(None)
+        if isinstance(token, AccessToken) and token.token.startswith(SUBJECT_PREFIX):
+            async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+                response = await client.post(
+                    self.internal + "/internal/oauth2/revoke",
+                    headers={"X-Ace-Workload": self._workload},
+                    data={"token": token.token},
+                )
+            if response.status_code != 204:
+                raise ExchangeUnavailable
+
+
+async def _unavailable(_request: Request, _exc: Exception) -> JSONResponse:
+    return JSONResponse({"error": "temporarily_unavailable"}, 503, headers=NO_STORE)
+
+
+class ExchangeBoundary:
+    """Clear the bearer context around each stateless request and enforce one resource."""
+
+    def __init__(self, app: ASGIApp, resource: str) -> None:
+        self.app = app
+        self.resource = resource
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        set_request_api_token(None)
+        try:
+            request = Request(scope, receive)
+            path = request.url.path.rstrip("/")
+            if len(request.headers.getlist("authorization")) > 1:
+                await JSONResponse({"error": "invalid_request"}, 400)(scope, receive, send)
+                return
+            # FastMCP checks PKCE and redirect_uri but its provider API does not
+            # expose the resource in POST /token. Verify before it consumes the code.
+            if request.method != "OPTIONS" and path in {"/authorize", "/token"}:
+                if request.method == "POST":
+                    raw = bytearray()
+                    async for part in request.stream():
+                        raw.extend(part)
+                        if len(raw) > 16384:
+                            await JSONResponse({"error": "invalid_request"}, 413)(
+                                scope, receive, send
+                            )
+                            return
+                    fields = parse_qs(raw.decode("ascii", errors="replace"), keep_blank_values=True)
+
+                    original_receive = receive
+                    buffered = True
+
+                    async def replay() -> Message:
+                        nonlocal buffered
+                        if buffered:
+                            buffered = False
+                            return {"type": "http.request", "body": bytes(raw)}
+                        return await original_receive()
+
+                    receive = replay
+                else:
+                    fields = parse_qs(request.url.query, keep_blank_values=True)
+                if fields.get("resource") != [self.resource]:
+                    await JSONResponse({"error": "invalid_target"}, 400, headers=NO_STORE)(
+                        scope, receive, send
+                    )
+                    return
+            await self.app(scope, receive, send)
+        finally:
+            set_request_api_token(None)
+
+
+def exchange_app(mcp: FastMCP, provider: ExchangeProvider) -> Starlette:
+    """Use a separate Streamable HTTP deployment, without the legacy SSE/direct-key routes."""
+    mcp.settings.stateless_http = True
+    mcp.settings.json_response = True
+    mcp.settings.streamable_http_path = "/mcp"
+
+    async def health(_request: Request) -> JSONResponse:
+        return JSONResponse({"status": "ok"})
+
+    @asynccontextmanager
+    async def lifespan(_app: Starlette) -> AsyncIterator[None]:
+        async with mcp.session_manager.run():
+            yield
+
+    async def metadata(_request: Request) -> JSONResponse:
+        # FastMCP advertises refresh tokens by default. This provider
+        # deliberately requires a new user authorization after expiry.
+        return JSONResponse(
+            {
+                "issuer": provider.issuer + "/",
+                "authorization_endpoint": provider.issuer + "/authorize",
+                "token_endpoint": provider.issuer + "/token",
+                "registration_endpoint": provider.issuer + "/register",
+                "revocation_endpoint": provider.issuer + "/revoke",
+                "grant_types_supported": ["authorization_code"],
+                "response_types_supported": ["code"],
+                "token_endpoint_auth_methods_supported": [
+                    "none",
+                    "client_secret_post",
+                    "client_secret_basic",
+                ],
+                "code_challenge_methods_supported": ["S256"],
+                "scopes_supported": [MCP_SCOPE],
+            },
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
+
+    transport = mcp.streamable_http_app()
+    # BearerAuthBackend runs before Starlette's route exception handler.
+    transport.add_middleware(
+        ExceptionMiddleware,
+        handlers={httpx.HTTPError: _unavailable, ExchangeUnavailable: _unavailable},
+    )
+    app = Starlette(
+        routes=[
+            Route("/health", health),
+            Route("/.well-known/oauth-authorization-server", metadata),
+            Route("/oauth/callback", provider.handle_callback),
+            Mount("/", app=transport),
+        ],
+        lifespan=lifespan,
+        exception_handlers={httpx.HTTPError: _unavailable, ExchangeUnavailable: _unavailable},
+    )
+    app.add_middleware(ExchangeBoundary, resource=provider.resource)
+    return app
+
+
+def serve_exchange(mcp: FastMCP, provider: ExchangeProvider, port: int) -> None:
+    import uvicorn
+
+    # Callback URLs contain authorization codes.
+    uvicorn.run(exchange_app(mcp, provider), host="0.0.0.0", port=port, access_log=False)

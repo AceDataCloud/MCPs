@@ -12,8 +12,9 @@ from pydantic import BaseModel, ConfigDict, Field, create_model
 from contracts.management_surface import SURFACE_TOOLS
 from core.client import client, get_request_subject
 from core.exceptions import PlatformError
+from core.exchange import exchange_enabled
 from core.server import mcp
-from core.utils import confirmation_required, dumps, error_json
+from core.utils import confirmation_required, console_issuance, dumps, error_json
 from tools.blog_tools import Category, VideoURL
 
 
@@ -136,6 +137,8 @@ def build_tool(spec: dict[str, Any]) -> Any:
             "body": body,
             "query": query,
         }
+        if exchange_enabled() and "/token" in spec.get("disclose", []):
+            return console_issuance(platform=spec["path"] == "/platform-tokens/")
         if spec["confirm"] and not kwargs.get("confirm", False):
             return confirmation_required(spec["method"] + " " + spec["path"], target)
         endpoint = spec["path"]

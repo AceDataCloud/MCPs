@@ -7,6 +7,7 @@ from pathlib import Path
 from scripts.sync_oauth import (
     DEPLOY_SERVERS,
     DEPLOY_SOURCE,
+    EXCHANGE_SOURCE,
     HEADER,
     LOCAL_SERVERS,
     SHARED_SERVERS,
@@ -26,6 +27,7 @@ class SyncOAuthTests(unittest.TestCase):
         source = self.root / SOURCE
         source.parent.mkdir()
         source.write_text('"""Shared provider."""\nVALUE = 1\n')
+        (self.root / EXCHANGE_SOURCE).write_text("EXCHANGE = True\n")
         (self.root / STATE_SOURCE).write_text('"""Shared store."""\nVALUE = 2\n')
         (self.root / DEPLOY_SOURCE).write_text("#!/bin/sh\necho shared\n")
         for server in set(SHARED_SERVERS) | LOCAL_SERVERS.keys():
@@ -40,7 +42,7 @@ class SyncOAuthTests(unittest.TestCase):
         }
         self.assertEqual(
             len(sync(self.root)),
-            len(SHARED_SERVERS) + len(STATE_SERVERS) + len(DEPLOY_SERVERS),
+            len(SHARED_SERVERS) + 2 * (len(STATE_SERVERS) + 1) + len(DEPLOY_SERVERS),
         )
         self.assertEqual(sync(self.root), [])
         expected = HEADER.encode() + (self.root / SOURCE).read_bytes()
@@ -79,7 +81,12 @@ class SyncOAuthTests(unittest.TestCase):
     def test_shared_state_change_requires_all_consumers_to_update(self):
         sync(self.root)
         (self.root / STATE_SOURCE).write_text("VALUE = 3\n")
-        self.assertEqual(len(sync(self.root, check=True)), len(STATE_SERVERS))
+        self.assertEqual(len(sync(self.root, check=True)), len(STATE_SERVERS) + 1)
+
+    def test_exchange_provider_is_synced_to_every_package(self):
+        sync(self.root)
+        (self.root / EXCHANGE_SOURCE).write_text("EXCHANGE = False\n")
+        self.assertEqual(len(sync(self.root, check=True)), len(STATE_SERVERS) + 1)
 
     def test_shared_deploy_change_requires_all_consumers_to_update(self):
         sync(self.root)
