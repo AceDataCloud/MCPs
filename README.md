@@ -4,6 +4,8 @@ Use these Model Context Protocol (MCP) servers to connect a compatible client to
 
 [Service directory](#servers) · [Connect to a server](#connect-to-a-server) · [Client integrations](#client-integrations)
 
+For operators, see [Hosted MCP token exchange](docs/hosted-token-exchange.md) for the optional OAuth migration and its compatibility checks.
+
 ## Servers
 
 | Directory | Standalone Repo | PyPI Package | Category | Documentation |

@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path("shared/oauth.py")
 HEADER = "# Generated from shared/oauth.py by scripts/sync_oauth.py; do not edit.\n\n"
+EXCHANGE_SOURCE = Path("shared/exchange.py")
+EXCHANGE_HEADER = "# Generated from shared/exchange.py by scripts/sync_oauth.py; do not edit.\n\n"
 STATE_SOURCE = Path("shared/oauth_state.py")
 STATE_HEADER = (
     "# Generated from shared/oauth_state.py by scripts/sync_oauth.py; do not edit.\n\n"
@@ -55,12 +57,12 @@ LOCAL_SERVERS = {
     "happyhorse": "redirect validation and revoked-token tracking",
     "midjourney": "distinct callback/token-exchange implementation",
 }
-STATE_SERVERS = (*SHARED_SERVERS, "digitalhuman", "happyhorse", "midjourney")
+STATE_SERVERS = (*SHARED_SERVERS, *LOCAL_SERVERS)
 DEPLOY_SERVERS = tuple(
     server
     for server in STATE_SERVERS
     if server
-    not in {"digitalhuman", "hcaptcha", "image2text", "recaptcha", "sora", "turnstile"}
+    not in {"acedatacloud", "digitalhuman", "hcaptcha", "image2text", "recaptcha", "sora", "turnstile"}
 )
 
 
@@ -79,20 +81,19 @@ def sync(root: Path = ROOT, *, check: bool = False) -> list[Path]:
     rendered_state = STATE_HEADER.encode() + (root / STATE_SOURCE).read_bytes()
     rendered_deploy = (root / DEPLOY_SOURCE).read_bytes()
     stale = []
-    for server in SHARED_SERVERS:
-        relative = Path(server) / "core/oauth.py"
-        target = root / relative
-        if target.read_bytes() != rendered:
-            stale.append(relative)
-            if not check:
-                target.write_bytes(rendered)
+    common = {
+        "exchange.py": EXCHANGE_HEADER.encode() + (root / EXCHANGE_SOURCE).read_bytes(),
+        "oauth_state.py": rendered_state,
+    }
     for server in STATE_SERVERS:
-        relative = Path(server) / "core/oauth_state.py"
-        target = root / relative
-        if not target.exists() or target.read_bytes() != rendered_state:
-            stale.append(relative)
-            if not check:
-                target.write_bytes(rendered_state)
+        modules = common if server in LOCAL_SERVERS else {**common, "oauth.py": rendered}
+        for filename, content in modules.items():
+            relative = Path(server) / "core" / filename
+            target = root / relative
+            if not target.exists() or target.read_bytes() != content:
+                stale.append(relative)
+                if not check:
+                    target.write_bytes(content)
     for server in DEPLOY_SERVERS:
         relative = Path(server) / "deploy/oauth-state.sh"
         target = root / relative
@@ -120,7 +121,7 @@ def main() -> int:
             print(f"  {path}")
         return 1
     print(
-        f"Shared OAuth: {len(SHARED_SERVERS)} providers, {len(STATE_SERVERS)} stores, and {len(DEPLOY_SERVERS)} deploy helpers checked; {len(stale)} copies updated"
+        f"Shared OAuth: {len(SHARED_SERVERS)} providers, {len(STATE_SERVERS)} exchange providers and stores, and {len(DEPLOY_SERVERS)} deploy helpers checked; {len(stale)} copies updated"
     )
     return 0
 
