@@ -149,7 +149,8 @@ Environment Variables:
             from starlette.responses import JSONResponse, RedirectResponse
             from starlette.routing import BaseRoute, Mount, Route
 
-            from core.server import mcp_kwargs, oauth_provider
+            from core.oauth import sse_routes
+            from core.server import exchange_provider, mcp_kwargs, oauth_provider
 
             async def health(_request: Request) -> JSONResponse:
                 return JSONResponse({"status": "ok"})
@@ -178,8 +179,13 @@ Environment Variables:
 
             from core.video_profile import create_video_server
 
+            profile_kwargs = mcp_kwargs
+            if exchange_provider is not None:
+                from core.profile_oauth import profile_options
+
+                profile_kwargs = profile_options(mcp_kwargs, exchange_provider, "/video")
             profile = (
-                create_video_server(**mcp_kwargs, stateless_http=True, json_response=True)
+                create_video_server(**profile_kwargs, stateless_http=True, json_response=True)
                 if oauth_provider
                 else None
             )
@@ -213,8 +219,7 @@ Environment Variables:
             # Mount legacy SSE transport (/sse + /messages) alongside Streamable HTTP (/mcp)
             # so SSE-only clients (e.g. OOBE Synapse SDK) and modern Streamable HTTP
             # clients are both supported on the same endpoint.
-            for sse_route in mcp.sse_app().routes:
-                routes.append(sse_route)
+            routes.extend(sse_routes(mcp, mixed=exchange_provider is not None))
             # Keep the legacy SSE metadata at the issuer root. Advertise the
             # exact resource URI used by Streamable HTTP clients (RFC 9728).
             if mcp.settings.auth:
@@ -224,7 +229,11 @@ Environment Variables:
             routes.append(Mount("/", app=mcp.streamable_http_app()))
 
             app = Starlette(routes=routes, lifespan=lifespan)
-            uvicorn.run(app, host="0.0.0.0", port=args.port)
+            if exchange_provider is not None:
+                from core.exchange import apply_exchange
+
+                apply_exchange(app, exchange_provider)
+            uvicorn.run(app, host="0.0.0.0", port=args.port, access_log=exchange_provider is None)
         else:
             mcp.run(transport="stdio")
     except KeyboardInterrupt:

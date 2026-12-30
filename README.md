@@ -254,7 +254,7 @@ to their standalone repositories for publishing.
 
 ### Shared OAuth
 
-The 22 servers in `SHARED_SERVERS` in [`scripts/sync_oauth.py`](scripts/sync_oauth.py) maintain
+The 24 servers in `SHARED_SERVERS` in [`scripts/sync_oauth.py`](scripts/sync_oauth.py) maintain
 their identical OAuth implementation in [`shared/oauth.py`](shared/oauth.py).
 Edit that source, then run:
 
@@ -274,7 +274,7 @@ its own directory, with no new dependency or shared service to deploy.
 their additional redirect validation and revoked-token tracking. `midjourney`
 keeps its distinct callback and token exchange implementation. Suno retains its
 pilot adapter. Packages in `LEGACY_SERVERS` retain their previous OAuth adapters
-while they await a route or service review. The sync script only generates
+where hosted mappings are missing or the service has retired. The sync script only generates
 `core/exchange.py` for `EXCHANGE_SERVERS` and checks the complete inventory
 before writing. See [hosted exchange](docs/hosted-token-exchange.md) for the
 activation order and compatibility boundary.

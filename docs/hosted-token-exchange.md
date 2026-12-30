@@ -1,16 +1,17 @@
 # Hosted generation MCP token exchange
 
-Suno and the single-resource services listed in
+The 27 hosted services listed in
 [`EXCHANGE_SERVERS`](../scripts/sync_oauth.py) can accept a hosted MCP JWT and
-legacy API keys on the same public endpoint. Both settings are absent by default.
+legacy API keys on the same public endpoint. Exchange stays off by default.
 Existing clients keep their keys until they explicitly reconnect. Local stdio,
 discovery, server cards, health probes, OAuth registration and callbacks keep
 their original routes and storage.
 
-The account MCP uses PlatformToken. HappyHorse and Midjourney retain independent
-adapters. Grok and OpenAI retain their extra HTTP profiles and original OAuth
-flow. Retired services and packages without hosted credential mappings do not
-receive the exchange module. Keep those deployments unchanged.
+The account MCP uses PlatformToken. HappyHorse keeps its redirect checks and
+revocation tracking. Midjourney keeps its callback and PKCE implementation.
+Both use the same exchange protocol at the main HTTP endpoint. Retired services
+and packages without hosted credential mappings do not receive the exchange
+module. Keep those deployments unchanged.
 
 ## Selection at OAuth consent
 
@@ -33,6 +34,13 @@ Only original API keys can enter `/sse` and `/messages/`. The SDK validates the
 sends this exact resource on both OAuth steps. If a legacy client cannot do so,
 keep its existing credential and do not start a new protected consent flow.
 
+OpenAI and Grok keep the mounted `/gpt-image/mcp` and `/video/mcp` profiles
+on API keys. These endpoints retain the root discovery URL, tool subsets and
+existing revocation store. They reject a JWT bearer before any exchange and
+cannot redeem a code containing the main endpoint's JWT. A client requiring
+a protected credential should reconnect to the service's main `/mcp` resource.
+The standalone GPT Image profile continues to use caller-supplied keys.
+
 ## API JWT cache
 
 Replicas share a short-lived entry in the existing OAuth Redis instance. The key hashes the complete MCP bearer, service identity, resource and endpoints. The encrypted value binds the API JWT and external client ID to that key. A hit never extends its lifetime. Concurrent misses for the same bearer share one exchange. An abandoned reservation expires after 15 seconds.
@@ -54,9 +62,12 @@ A successful MCP revocation replaces the entry with a rejection marker until M e
 ## Development
 
 Edit `shared/oauth.py` for the common provider and `shared/exchange.py` for
-the exchange protocol. Run `python3 scripts/sync_oauth.py` to refresh package
-copies. The Suno pilot has its own `core/oauth.py`. Verify with
+the exchange protocol. Edit `shared/profile_oauth.py` for the two mounted
+profiles. Run `python3 scripts/sync_oauth.py` to refresh package
+copies. Suno, HappyHorse and Midjourney maintain their own `core/oauth.py` adapters. Verify with
 `python3 scripts/sync_oauth.py --check`, `python3 scripts/check_oauth_contract.py`,
 `python3 -m unittest`, and `PYTHONPATH=aichat python -m pytest` with the test
-dependencies installed. The HTTP tests exercise the standard, Maestro and Tripo
-entry points using local ASGI transports.
+dependencies installed. The HTTP tests use local ASGI transports to cover legacy SSE, both mounted
+profiles and the independent callbacks. To exercise the exchange suite for an
+individual implementation, set `PYTHONPATH` to that package before running
+`python3 -m pytest shared/test_exchange.py`.

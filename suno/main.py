@@ -223,6 +223,11 @@ Environment Variables:
             # Mount legacy SSE transport (/sse + /messages) alongside Streamable HTTP (/mcp)
             # so SSE-only clients (e.g. OOBE Synapse SDK) and modern Streamable HTTP
             # clients are both supported on the same endpoint.
+            if exchange_provider is not None and mcp.settings.auth:
+                # SSE advertises the original root resource. ExchangeBoundary
+                # rejects JWTs on this transport, which accepts direct keys only.
+                mcp.settings.auth.resource_server_url = AnyHttpUrl(exchange_provider.issuer)
+                mcp.settings.auth.validate_token_resource = False
             sse = mcp.sse_app()
             if exchange_provider is not None:
                 # Dispatch to the whole ASGI app so SSE keeps its auth middleware.
@@ -242,6 +247,7 @@ Environment Variables:
             # Keep the legacy SSE metadata at the issuer root. Advertise the
             # exact resource URI used by Streamable HTTP clients (RFC 9728).
             if mcp.settings.auth:
+                mcp.settings.auth.validate_token_resource = exchange_provider is not None
                 mcp.settings.auth.resource_server_url = AnyHttpUrl(
                     f"{str(mcp.settings.auth.issuer_url).rstrip('/')}{mcp.settings.streamable_http_path}"
                 )

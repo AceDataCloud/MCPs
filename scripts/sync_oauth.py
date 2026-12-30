@@ -9,6 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path("shared/oauth.py")
 HEADER = "# Generated from shared/oauth.py by scripts/sync_oauth.py; do not edit.\n\n"
+PROFILE_SOURCE = Path("shared/profile_oauth.py")
+PROFILE_HEADER = "# Generated from shared/profile_oauth.py by scripts/sync_oauth.py; do not edit.\n\n"
+PROFILE_SERVERS = ("grok", "openai")
 EXCHANGE_SOURCE = Path("shared/exchange.py")
 EXCHANGE_HEADER = (
     "# Generated from shared/exchange.py by scripts/sync_oauth.py; do not edit.\n\n"
@@ -20,6 +23,7 @@ STATE_HEADER = (
 DEPLOY_SOURCE = Path("shared/deploy_oauth_state.sh")
 
 SHARED_SERVERS = (
+    *PROFILE_SERVERS,
     "acemusic",
     "aichat",
     "face",
@@ -47,10 +51,8 @@ SHARED_SERVERS = (
 # Keep the previous provider in packages awaiting route support or a hosted
 # mapping, and in retired packages. Leave their previous copies unchanged.
 LEGACY_SERVERS = (
-    "grok",
     "hcaptcha",
     "image2text",
-    "openai",
     "recaptcha",
     "sora",
     "turnstile",
@@ -65,13 +67,11 @@ LOCAL_SERVERS = {
     "midjourney": "distinct callback/token-exchange implementation",
     "suno": "mixed API key and token exchange callbacks",
 }
-EXCHANGE_SERVERS = (*SHARED_SERVERS, "suno")
+EXCHANGE_SERVERS = (*SHARED_SERVERS, "happyhorse", "midjourney", "suno")
 STATE_SERVERS = (
     *EXCHANGE_SERVERS,
     *LEGACY_SERVERS,
     "digitalhuman",
-    "happyhorse",
-    "midjourney",
 )
 DEPLOY_SERVERS = tuple(
     server
@@ -93,12 +93,14 @@ def sync(root: Path = ROOT, *, check: bool = False) -> list[Path]:
         )
 
     rendered = HEADER.encode() + (root / SOURCE).read_bytes()
+    rendered_profile = PROFILE_HEADER.encode() + (root / PROFILE_SOURCE).read_bytes()
     rendered_exchange = EXCHANGE_HEADER.encode() + (root / EXCHANGE_SOURCE).read_bytes()
     rendered_state = STATE_HEADER.encode() + (root / STATE_SOURCE).read_bytes()
     rendered_deploy = (root / DEPLOY_SOURCE).read_bytes()
     stale = []
     for servers, filename, content in (
         (SHARED_SERVERS, "oauth.py", rendered),
+        (PROFILE_SERVERS, "profile_oauth.py", rendered_profile),
         (EXCHANGE_SERVERS, "exchange.py", rendered_exchange),
         (STATE_SERVERS, "oauth_state.py", rendered_state),
     ):
