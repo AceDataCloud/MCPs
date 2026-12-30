@@ -22,6 +22,7 @@ from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, Re
 from mcp.server.fastmcp import FastMCP
 from pydantic import AnyHttpUrl, AnyUrl
 from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from core.client import get_request_api_token
 from shared import exchange
@@ -32,6 +33,7 @@ PLATFORM = "https://platform.example.com"
 APPS = PLATFORM + "/api/v1/applications/"
 CREDENTIALS = PLATFORM + "/api/v1/credentials/hosted-mcp/"
 CREDENTIAL = "30c5f9db-b93e-44d7-a68e-8780894b50ee"
+DETAIL = PLATFORM + "/api/v1/credentials/" + CREDENTIAL + "/"
 ORIGIN = "https://mcp.example.com"
 RESOURCE = ORIGIN + "/mcp"
 AUTH = "https://auth.example.com"
@@ -65,6 +67,7 @@ CHALLENGE = (
 @pytest.fixture
 def factory(monkeypatch):
     server = fakeredis.FakeServer()
+    monkeypatch.setenv("MCP_TOKEN_EXCHANGE_ENABLED", "true")
     monkeypatch.setenv("MCP_EXCHANGE_WORKLOAD_SECRET", WORKLOAD)
     monkeypatch.setenv("MCP_OAUTH_REDIS_URL", "redis://example.com")
     monkeypatch.setenv("MCP_OAUTH_STATE_KEY", "1" * 64)
@@ -78,6 +81,7 @@ def factory(monkeypatch):
     def configure(**options):
         config = {
             "server_url": ORIGIN,
+            "server_name": "suno",
             "platform_base_url": PLATFORM,
             "oauth_client_id": "service",
             "auth_base_url": "https://auth.example.com",
@@ -127,6 +131,7 @@ def mock_grant(respx_mock, *, bootstrap=False, **changes):
     respx_mock.post("https://auth.example.com/oauth2/token").respond(
         200, json={"access_token": "login-fixture"}
     )
+    respx_mock.get(DETAIL).respond(200, json={"id": CREDENTIAL, "token_once": True, "token": None})
     return respx_mock.post(TOKEN).respond(
         200,
         json={
@@ -158,11 +163,14 @@ def session(suffix="fixture"):
 
 def test_legacy_by_default_and_incomplete_exchange_config_rejected(factory, monkeypatch):
     monkeypatch.delenv("MCP_TOKEN_EXCHANGE_ENABLED", raising=False)
+    assert exchange.exchange_enabled() and not factory().issue_enabled
+    monkeypatch.delenv("MCP_EXCHANGE_WORKLOAD_SECRET")
     assert not exchange.exchange_enabled()
     monkeypatch.setenv("MCP_TOKEN_EXCHANGE_ENABLED", "false")
     assert not exchange.exchange_enabled()
     monkeypatch.setenv("MCP_TOKEN_EXCHANGE_ENABLED", "true")
     assert exchange.exchange_enabled()
+    monkeypatch.setenv("MCP_EXCHANGE_WORKLOAD_SECRET", WORKLOAD)
     with pytest.raises(ValueError, match="ambient"):
         factory(api_token="ambient")
     with pytest.raises(ValueError, match="origin"):
@@ -203,7 +211,10 @@ async def test_cross_replica_pkce_grant_exchange_revocation(factory, bootstrap, 
             "scope": "Global",
             "type": "Usage",
         }
-    binding = respx_mock.calls[-2].request
+    detail = respx_mock.calls[-2].request
+    assert detail.method == "GET" and str(detail.url) == DETAIL
+    assert detail.headers["authorization"] == "Bearer login-fixture"
+    binding = respx_mock.calls[-3].request
     assert str(binding.url) == CREDENTIALS
     assert binding.headers["authorization"] == "Bearer login-fixture"
     assert json.loads(binding.content) == {}
@@ -249,13 +260,13 @@ async def test_scope_and_resource_are_fixed(factory, respx_mock):
     provider = factory()
     for change in (
         {"resource": "https://wrong.example/mcp"},
-        {"resource": None},
+        {"resource": "https://wrong.example/"},
         {"scopes": ["account"]},
         {"redirect_uri": AnyUrl("https://wrong.example/callback")},
     ):
         with pytest.raises(AuthorizeError):
             await provider.authorize(client_info(), authorize_params().model_copy(update=change))
-    for raw in ("legacy-key", "wrong.syntax", "platform-example"):
+    for raw in ("", "wrong.syntax", "not.a.jwt"):
         assert await provider.load_access_token(raw) is None
     assert len(respx_mock.calls) == 0
     route = respx_mock.post(TOKEN).respond(401)
@@ -332,7 +343,12 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
         seen.append(get_request_api_token())
         return "ok"
 
-    app = exchange.exchange_app(mcp, provider)
+    mcp.settings.stateless_http = True
+    mcp.settings.json_response = True
+    app = mcp.streamable_http_app()
+    app.add_route("/health", lambda _request: JSONResponse({"status": "ok"}))
+    app.add_route("/oauth/callback", provider.handle_callback)
+    exchange.apply_exchange(app, provider)
     respx_mock.route(host="mcp.example.com").pass_through()
     async with (
         app.router.lifespan_context(app),
@@ -390,6 +406,8 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
             "redirect_uri": REDIRECT,
         }
         assert (await http.post("/token", json=body)).status_code == 400
+        no_resource = {k: v for k, v in body.items() if k != "resource"}
+        assert (await http.post("/token", data=no_resource)).status_code == 400
         assert (
             await http.post("/token", data={**body, "resource": [RESOURCE, RESOURCE]})
         ).status_code == 400
@@ -698,3 +716,93 @@ async def test_subject_expires_during_exchange(factory, respx_mock, monkeypatch)
     assert not await provider._state._redis.exists(provider._cache_key(subject))
     assert await provider.load_access_token(subject) is None
     assert get_request_api_token() is None and route.call_count == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "detail",
+    [
+        {"token_once": True, "token": "ignored-even-if-present"},
+        {"token_once": True, "token": None},
+        {"token": None},
+        {},
+        {"token": ""},
+    ],
+)
+async def test_protected_or_unreadable_credential_always_exchanges(factory, respx_mock, detail):
+    provider = factory()
+    grant = mock_grant(respx_mock)
+    respx_mock.get(DETAIL).respond(200, json={"id": CREDENTIAL, **detail})
+    result = await provider._get_user_credential("login-fixture", "host", RESOURCE)
+    assert result.startswith("jwt:") and SUBJECT in result
+    assert grant.call_count == 1 and b"never-forward-this" not in grant.calls.last.request.content
+    assert sum(str(c.request.url) == CREDENTIALS for c in respx_mock.calls) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "status,detail",
+    [
+        (200, {"id": "unrelated", "token": "other"}),
+        (200, {}),
+        (200, {"id": CREDENTIAL, "token_once": "true", "token": "other"}),
+        (200, {"id": CREDENTIAL, "token": False}),
+        (403, {}),
+        (404, {}),
+        (500, {}),
+    ],
+)
+async def test_bad_readback_never_recreates_or_releases_create_key(
+    factory, respx_mock, status, detail
+):
+    provider = factory()
+    grant = mock_grant(respx_mock)
+    respx_mock.get(DETAIL).respond(status, json=detail)
+    assert await provider._get_user_credential("login-fixture", "host", RESOURCE) is None
+    assert not grant.called
+    assert sum(str(c.request.url) == CREDENTIALS for c in respx_mock.calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_legacy_registered_client_and_codes_survive_upgrade(factory, respx_mock, monkeypatch):
+    enabled = factory()
+    monkeypatch.setenv("MCP_TOKEN_EXCHANGE_ENABLED", "false")
+    reader = factory()
+    legacy = exchange.AceDataCloudOAuthProvider()
+    client = client_info()
+    await legacy.register_client(client)
+    assert await enabled.get_client("host") == client
+    params = authorize_params().model_copy(update={"resource": None})
+    grant = mock_grant(respx_mock)
+    # Pending and unspent codes predate the rollout.
+    state = parse_qs(urlsplit(await legacy.authorize(client, params)).query)["state"][0]
+    reply = await legacy.handle_callback(callback(state))
+    code = parse_qs(urlsplit(reply.headers["location"]).query)["code"][0]
+    loaded = await enabled.load_authorization_code(client, code)
+    original = await enabled.exchange_authorization_code(client, loaded)
+    assert original.access_token == "never-forward-this" and not grant.called
+    assert (await enabled.load_access_token(original.access_token)).client_id == "host"
+    assert get_request_api_token() == original.access_token
+    await enabled.revoke_token(await enabled.load_access_token(original.access_token))
+    assert await reader.load_access_token(original.access_token) is None
+    assert get_request_api_token() is None
+    respx_mock.get(DETAIL).respond(200, json={"id": CREDENTIAL, "token": "readable"})
+    assert await enabled._get_user_credential("login-fixture", "host", None) == "readable"
+    assert not grant.called
+    respx_mock.get(DETAIL).respond(200, json={"id": CREDENTIAL, "token_once": True})
+    assert await enabled._get_user_credential("login-fixture", "host", None) is None
+    assert not grant.called
+    # A reader continues to serve previously issued JWTs when issuance is paused.
+    respx_mock.post(TOKEN).respond(200, json=session())
+    assert await reader.load_access_token(SUBJECT)
+    assert get_request_api_token() == session()["access_token"]
+    assert await reader.load_access_token("wrong.jwt.shape") is None
+    assert get_request_api_token() is None
+
+
+@pytest.mark.asyncio
+async def test_application_lookup_failure_cannot_create_application_or_key(factory, respx_mock):
+    provider = factory()
+    respx_mock.get(APPS).respond(503)
+    assert await provider._get_user_credential("login-fixture", "host", RESOURCE) is None
+    assert len(respx_mock.calls) == 1

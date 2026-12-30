@@ -146,7 +146,7 @@ class AceDataCloudOAuthProvider:
 
             # Fetch user's API credential token from PlatformBackend
             logger.debug("handle_callback: fetching user credential...")
-            api_token = await self._get_user_credential(jwt_token, pending["client_id"])
+            api_token = await self._get_user_credential(jwt_token)
             if not api_token:
                 logger.error("handle_callback: credential fetch returned None, returning 403")
                 return JSONResponse(
@@ -183,7 +183,7 @@ class AceDataCloudOAuthProvider:
             return RedirectResponse(url=redirect_url, status_code=302)
 
         except Exception:
-            logger.error("OAuth callback error")
+            logger.exception("OAuth callback error")
             return JSONResponse({"error": "Internal server error"}, status_code=500)
 
     async def load_authorization_code(
@@ -302,6 +302,13 @@ class AceDataCloudOAuthProvider:
         """Exchange AceDataCloud OAuth 2.0 authorization code for JWT."""
         callback_url = f"{settings.server_url}/oauth/callback"
         token_url = f"{settings.auth_base_url}/oauth2/token"
+        logger.debug(
+            f"Exchanging code for JWT: token_url={token_url}, "
+            f"client_id={settings.oauth_client_id}, "
+            f"redirect_uri={callback_url}, "
+            f"code={code[:16]}..., "
+            f"code_verifier={code_verifier[:16]}..."
+        )
         try:
             async with httpx.AsyncClient(timeout=30) as client:
                 response = await client.post(
@@ -314,23 +321,43 @@ class AceDataCloudOAuthProvider:
                         "code_verifier": code_verifier,
                     },
                 )
+                logger.debug(
+                    f"Token exchange response: status={response.status_code}, "
+                    f"body={response.text[:500]}"
+                )
                 if response.status_code == 200:
-                    token = response.json().get("access_token")
-                    return token if isinstance(token, str) else None
-                logger.error(f"OAuth token exchange failed: {response.status_code}")
+                    data = response.json()
+                    access_token: str | None = data.get("access_token")
+                    if access_token:
+                        # Decode and log JWT claims for debugging
+                        claims = self._decode_jwt_payload(access_token)
+                        if claims:
+                            logger.debug(
+                                f"JWT claims: user_id={claims.get('user_id')}, "
+                                f"scope={claims.get('scope')}, "
+                                f"permissions={claims.get('permissions')}, "
+                                f"is_superuser={claims.get('is_superuser')}, "
+                                f"is_verified={claims.get('is_verified')}, "
+                                f"exp={claims.get('exp')}, "
+                                f"iat={claims.get('iat')}, "
+                                f"token_type={claims.get('token_type')}, "
+                                f"all_keys={list(claims.keys())}"
+                            )
+                        else:
+                            logger.warning("Could not decode JWT payload for debug")
+                    else:
+                        logger.error(
+                            f"Token exchange 200 but no access_token in response. "
+                            f"Keys: {list(data.keys())}"
+                        )
+                    return access_token
+                logger.error(f"OAuth token exchange failed: {response.status_code} {response.text}")
         except Exception:
             logger.exception("OAuth token exchange error")
         return None
 
-    async def _get_user_credential(
-        self,
-        jwt_token: str,
-        client_id: str = "",  # noqa: ARG002
-    ) -> str | None:
-        return await self._provision_credential(jwt_token, "token")
-
-    async def _provision_credential(self, jwt_token: str, field: str) -> str | None:
-        """Return only the field needed by the active OAuth provider."""
+    async def _get_user_credential(self, jwt_token: str) -> str | None:
+        """Get or create this Hosted MCP's dedicated Global Credential."""
         headers = {"Authorization": f"Bearer {jwt_token}"}
         claims = self._decode_jwt_payload(jwt_token)
         user_id = str(claims.get("user_id")) if claims and claims.get("user_id") else None
@@ -363,7 +390,8 @@ class AceDataCloudOAuthProvider:
                     )
                     if create_app_resp.status_code not in (200, 201):
                         logger.error(
-                            f"Failed to create Global Application: {create_app_resp.status_code}"
+                            "Failed to create Global Application: "
+                            f"{create_app_resp.status_code} {create_app_resp.text[:500]}"
                         )
                         return None
                     application_id = create_app_resp.json().get("id")
@@ -379,11 +407,17 @@ class AceDataCloudOAuthProvider:
                     json={},
                 )
                 if cred_resp.status_code not in (200, 201):
-                    logger.error(f"Failed to create OAuth MCP Credential: {cred_resp.status_code}")
+                    logger.error(
+                        "Failed to create OAuth MCP Credential: "
+                        f"{cred_resp.status_code} {cred_resp.text[:500]}"
+                    )
                     return None
                 data = cred_resp.json()
-                value = data.get(field) if isinstance(data, dict) else None
-                return value if isinstance(value, str) and value else None
+                token = data.get("token") if isinstance(data, dict) else None
+                if isinstance(token, str) and token:
+                    logger.info(f"Created new OAuth MCP Credential (id={data.get('id')})")
+                    return token
+                logger.error("OAuth MCP Credential response did not contain a token")
         except Exception:
-            logger.error("Managed MCP Credential provisioning failed")
-            return None
+            logger.exception("Managed MCP Credential provisioning failed")
+        return None

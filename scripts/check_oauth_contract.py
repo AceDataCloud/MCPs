@@ -18,20 +18,22 @@ def main() -> None:
         name = path.parts[-3]
         source = path.read_text()
         tree = ast.parse(source, filename=str(path))
-        # Each generation package selects the new resource before
-        # constructing legacy HTTP transports. Account stays on PlatformToken.
-        server = (path.parent / "server.py").read_text()
-        entry = (path.parents[1] / "main.py").read_text()
         if name == PLATFORM_TOKEN_EXEMPTION:
+            server = (path.parent / "server.py").read_text()
             if "exchange_enabled" in server or (path.parent / "exchange.py").exists():
                 failures.append(f"{name}: keep account MCP on PlatformToken")
-        elif (
-            "ExchangeProvider() if exchange_enabled() else None" not in server
-            or "exchange_provider or AceDataCloudOAuthProvider()" not in server
-            or "exchange_provider.resource" not in server
-            or "serve_exchange(mcp, exchange_provider, args.port)" not in entry
-        ):
-            failures.append(f"{name}: exchange provider, target or HTTP entry point missing")
+        elif name == "suno":
+            server = (path.parent / "server.py").read_text()
+            entry = (path.parents[1] / "main.py").read_text()
+            if (
+                "ExchangeProvider() if exchange_enabled() else None" not in server
+                or "exchange_provider or AceDataCloudOAuthProvider()" not in server
+                or "apply_exchange(app, exchange_provider)" not in entry
+                or "serve_exchange(" in entry
+            ):
+                failures.append(
+                    f"{name}: exchange must use the existing HTTP entry point"
+                )
 
         # The account MCP asks AuthBackend to resolve the current account's
         # delegable scopes for consent. Generation MCPs retain their fixed

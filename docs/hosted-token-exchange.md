@@ -1,15 +1,14 @@
-# Hosted generation MCP token exchange
+# Hosted Suno MCP token exchange
 
-`MCP_TOKEN_EXCHANGE_ENABLED` defaults to off. Existing HTTP clients, local stdio, SSE and direct API keys continue to use their current flow. Account MCP always uses its existing OAuth and PlatformToken flow. It does not use this setting.
+Suno is the first hosted server with credential-based routing. The Account server, local stdio and other services keep their existing flows. The public server address, discovery, health, server card, direct API keys, SSE transport and existing OAuth registration store remain in place.
 
-## Request flow
+## Selection at OAuth consent
 
-1. The host uses OAuth client registration, authorization code and S256 PKCE with the exact MCP resource and `mcp:access`. The MCP uses its existing Ace OAuth consent and callback. Upstream scopes remain `profile:read applications:read applications:write credentials:read credentials:write`.
-2. After redeeming the upstream code, MCP uses the OAuth access JWT to find or create the user's Global Usage application. It posts `{}` to the existing Platform `/api/v1/credentials/hosted-mcp/`. Platform binds the service, API permissions and consent. Its creation response includes an API key. Exchange mode reads only `id`. Never log the response or retry creation automatically. A new request can issue another credential. A new application may need funding before Gateway accepts generation.
-3. MCP posts to Auth `/api/v1/auth/exchange/` with HTTP Basic using the upstream OAuth client ID and a separate server-only exchange secret. JSON fields are `subject_token` (the OAuth JWT), `audience` (the MCP resource), `client_id` (the external host) and `credential_id` (the ID from Platform).
-4. Auth signs the MCP access JWT (M). The MCP stores it with its deadline behind an encrypted, single-use authorization code. The host redeems the code with the same resource and receives M with its remaining lifetime. Expiry requires new consent.
-5. On the first authenticated request for M, the MCP sends M as `subject_token` and the API `audience` to the same Auth endpoint. Subsequent requests can reuse A from the encrypted OAuth Redis store. Auth verifies M, the service identity and the underlying consent. Its response identifies the external host in `mcp_client_id` and the upstream client in `client_id`. Only the request-local API client receives A for downstream use. A failed exchange never falls back to an API key.
-6. Revocation forwards M in form field `token` to Auth `/oauth2/revoke` with the same Basic credentials. Revoking the underlying consent invalidates M and outstanding A tokens.
+1. The host registers its redirect and starts authorization with S256 PKCE. Send the exact HTTPS MCP resource ending in `/mcp` at authorization and code redemption. The upstream consent still requests `profile:read applications:read applications:write credentials:read credentials:write`.
+2. The MCP uses the original OAuth access token to find or create Global Usage and POST once to `/api/v1/credentials/hosted-mcp/`. When issuance is enabled it reads only the ID from the creation response. That response can include a one-time key in either cohort.
+3. With the same upstream authorization, GET `/api/v1/credentials/{id}/`. For the matching row, `token_once: true` or a missing, null or empty key selects exchange. Only an unprotected row with a readable API key follows the legacy code redemption path. An inaccessible row, invalid response or failed exchange never results in another creation or fallback to the initial key.
+4. For the protected path, Auth signs an MCP JWT (M) from the upstream JWT, credential ID, host client ID and resource. The encrypted, single-use authorization code delivers M with its remaining lifetime. The host sees no API key. Legacy clients that omit the resource can redeem legacy codes only. The SDK checks the external client and PKCE.
+5. Direct API keys continue along the legacy path. A JWT on Streamable HTTP must pass the MCP JWT path, even if issuance is paused. A failed JWT never becomes a direct key. On a cache miss the MCP exchanges M for an API JWT (A), using HTTP Basic with its registered service identity. Only A goes to Gateway. An existing key does not become M until the user reconnects.
 
 | JWT | Issuer | Audience | Scope | Maximum lifetime |
 |---|---|---|---|---|
@@ -26,10 +25,11 @@ A successful MCP revocation replaces the entry with a rejection marker until M e
 
 ## Activation and rollback
 
-- Keep existing endpoints unchanged. Activation requires `API_TOKEN_EXCHANGE_ENABLED=true` on Auth and the Auth verification keys on Gateway. No Platform change is required. In Auth, register each eligible upstream OAuth client ID with its secret's SHA-256 digest and exact MCP resource in `AUTH_EXCHANGE_CLIENTS_JSON`. Verify the client has an active hosted service binding in Platform.
-- Configure the new Streamable HTTP endpoint with an HTTPS `MCP_SERVER_URL` origin, its registered `/oauth/callback`, `ACEDATACLOUD_OAUTH_CLIENT_ID` and a unique `MCP_EXCHANGE_WORKLOAD_SECRET` of at least 32 characters via the secret manager. Use trusted HTTPS origins for `ACEDATACLOUD_AUTH_BASE_URL` and `ACEDATACLOUD_PLATFORM_BASE_URL`. Supply shared encrypted state via `MCP_OAUTH_REDIS_URL`, `MCP_OAUTH_REDIS_PASSWORD` and `MCP_OAUTH_STATE_KEY`. Remove ambient keys and prevent callback URLs, authorization headers and bodies from being logged.
-- Only set `MCP_TOKEN_EXCHANGE_ENABLED=true` on the new instance after activation approval. Confirm discovery, PKCE, tool execution and revocation. Keep SSE, direct-key and older clients that omit the resource on the legacy endpoint. For rollback stop onboarding new clients and keep the exchange endpoint available until outstanding grants expire or are revoked. Reconnect legacy clients explicitly. Do not replay paid work.
+- Leave both the workload secret and `MCP_TOKEN_EXCHANGE_ENABLED` absent to use the original deployment. Gateway requires Auth verification keys. Auth requires `API_TOKEN_EXCHANGE_ENABLED=true` and a matching client registration in `AUTH_EXCHANGE_CLIENTS_JSON` with the secret digest and exact resource. Keep the existing callback, OAuth client, encrypted Redis and state key. Do not supply an ambient API key.
+- Install `MCP_EXCHANGE_WORKLOAD_SECRET` from the secret manager first. Wait for all replicas to accept both forms before enabling new issuance with `MCP_TOKEN_EXCHANGE_ENABLED=true`. The effective cohort follows Platform's stored credential protection, including the existing `api-key-once` flag. Do not broaden that flag as part of this release.
+- To pause new exchange issuance, turn off the issuance switch while retaining readers, the secret and Auth registration for outstanding JWTs and codes. Do not remove readers until grants expire or are revoked. Never replay paid tools.
+- This hosted-only change uses a merge subject containing `[hosted-only]`. The sync job preserves the downstream image workflow. The Suno distribution workflow skips public releases for that subject.
 
 ## Development
 
-Edit the shared source and run `python3 scripts/sync_oauth.py` for the 33 independently distributed generation packages. Run `python3 scripts/sync_oauth.py --check`, `python3 scripts/check_oauth_contract.py`, `python3 -m unittest` and `pytest` with Suno's test dependencies installed. The FastMCP v1 adapter enforces the token endpoint's resource, supports code-only registration and public-client revocation, and advertises only the supported grant.
+Suno owns its OAuth adapter. Edit `shared/exchange.py` and run `python3 scripts/sync_oauth.py` to update the Suno package. Run `python3 scripts/sync_oauth.py --check`, `python3 scripts/check_oauth_contract.py`, `python3 -m unittest` and `PYTHONPATH=suno python -m pytest` with the Suno test dependencies installed.

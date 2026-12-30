@@ -1,4 +1,4 @@
-"""Dedicated OAuth resource for hosted MCPs. Legacy deployments use core.oauth."""
+"""Credential-driven OAuth exchange on a hosted MCP with existing API key clients."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import os
 import re
 import secrets
 import time
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 from uuid import UUID
 
@@ -41,10 +41,6 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from core.client import set_request_api_token
 from core.config import settings
 from core.oauth import AceDataCloudOAuthProvider
-from core.oauth_state import OAuthStateStore
-
-if TYPE_CHECKING:
-    from mcp.server.fastmcp import FastMCP
 
 # Auth does not push out-of-band grant changes to MCP. Gateway checks the
 # live grant on every API call, but local tools must also revalidate soon.
@@ -61,7 +57,8 @@ def exchange_enabled() -> bool:
     value = os.getenv("MCP_TOKEN_EXCHANGE_ENABLED", "").strip().lower()
     if value not in {"", "0", "1", "false", "true"}:
         raise ValueError("MCP_TOKEN_EXCHANGE_ENABLED must be true or false")
-    return value in {"1", "true"}
+    # Deploy readers first. Turning off issuance must not strand existing JWTs.
+    return value in {"1", "true"} or bool(os.getenv("MCP_EXCHANGE_WORKLOAD_SECRET"))
 
 
 def _origin(raw: str) -> str:
@@ -185,7 +182,12 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
             raise ValueError("Remove ambient API credentials from the exchange deployment")
         if not os.getenv("MCP_OAUTH_REDIS_URL"):
             raise ValueError("Exchange requires shared OAuth state")
-        self._state = OAuthStateStore("exchange-jwt-v1:" + self.resource)
+        # Keep the registered clients, pending codes and revocations across upgrades.
+        super().__init__()
+        self.issue_enabled = os.getenv("MCP_TOKEN_EXCHANGE_ENABLED", "").strip().lower() in {
+            "1",
+            "true",
+        }
         if _origin(settings.api_base_url) != self.target.rstrip("/"):
             raise ValueError("Downstream API origin does not match the exchange audience")
 
@@ -214,7 +216,7 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
             not client.client_id
             or redirect not in {str(uri) for uri in client.redirect_uris or []}
             or not _redirect_allowed(redirect)
-            or params.resource != self.resource
+            or params.resource not in (None, self.issuer, self.issuer + "/", self.resource)
             or not params.code_challenge
         ):
             raise AuthorizeError("invalid_request", "Check client, redirect URI, PKCE and resource")
@@ -230,16 +232,42 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
         response.headers.update(NO_STORE)
         return response
 
-    async def _get_user_credential(self, jwt_token: str, client_id: str = "") -> str | None:
-        # Platform may include a one-time API key. Only take the credential ID.
+    async def _get_user_credential(
+        self, jwt_token: str, client_id: str = "", resource: str | None = None
+    ) -> str | None:
+        if not self.issue_enabled:
+            return await super()._get_user_credential(jwt_token, client_id, resource)
+
+        # The creation response can contain a one-time key in BOTH cohorts.
+        # Use only its ID. Read the stored row under the very same OAuth grant.
         credential_id = await self._provision_credential(jwt_token, "id")
-        if not isinstance(credential_id, str) or not client_id:
+        if not credential_id or not client_id:
             return None
         try:
             credential_id = str(UUID(credential_id))
         except ValueError:
             return None
         async with httpx.AsyncClient(timeout=EXCHANGE_TIMEOUT, follow_redirects=False) as client:
+            detail = await client.get(
+                f"{settings.platform_base_url}/api/v1/credentials/{credential_id}/",
+                headers={"Authorization": f"Bearer {jwt_token}"},
+            )
+            if detail.status_code != 200:
+                return None
+            row = detail.json()
+            if not isinstance(row, dict) or row.get("id") != credential_id:
+                return None
+            if type(row.get("token_once", False)) is not bool:
+                return None
+            if not row.get("token_once"):
+                key = row.get("token")
+                if key is not None and not isinstance(key, str):
+                    return None
+                if key and key.strip():
+                    return key
+            # A protected credential must never fall back to the create response.
+            if resource != self.resource:
+                return None
             grant = _response(
                 await client.post(
                     self.auth + EXCHANGE_PATH,
@@ -261,7 +289,7 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
             scope=MCP_SCOPE,
             max_ttl=15 * 86400,
         )
-        return json.dumps([subject, expiry])
+        return "jwt:" + json.dumps([subject, expiry])
 
     async def load_authorization_code(
         self, client: OAuthClientInformationFull, authorization_code: str
@@ -279,7 +307,9 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
         row = await self._state.take_code(authorization_code.code)
         if not row or row[0] != authorization_code or row[0].expires_at <= time.time():
             raise TokenError("invalid_grant")
-        subject, expiry = json.loads(row[1])
+        if not row[1].startswith("jwt:"):
+            return await self._issue_legacy_token(client, authorization_code, row[1])
+        subject, expiry = json.loads(row[1][4:])
         ttl = int(expiry - time.time())
         if ttl <= 0:
             raise TokenError("invalid_grant")
@@ -391,6 +421,12 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
 
     async def load_access_token(self, token: str) -> AccessToken | None:
         set_request_api_token(None)
+        if not token or len(token) > 32768:
+            return None
+        if "." not in token:
+            legacy = await super().load_access_token(token)
+            return legacy.model_copy(update={"resource": self.resource}) if legacy else None
+        # Dotted tokens must pass Auth's JWT path. Never retry them as raw keys.
         expiry = _subject_expiry(token)
         if expiry <= time.time():
             return None
@@ -415,6 +451,9 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
 
     async def revoke_token(self, token: AccessToken | RefreshToken) -> None:
         set_request_api_token(None)
+        if "." not in token.token:
+            await super().revoke_token(token)
+            return
         if isinstance(token, AccessToken) and JWT_FORMAT.fullmatch(token.token):
             async with httpx.AsyncClient(
                 timeout=EXCHANGE_TIMEOUT, follow_redirects=False
@@ -444,9 +483,29 @@ async def _unavailable(_request: Request, _exc: Exception) -> JSONResponse:
 class ExchangeBoundary:
     """Clear the bearer context around each stateless request and enforce one resource."""
 
-    def __init__(self, app: ASGIApp, resource: str) -> None:
+    def __init__(self, app: ASGIApp, provider: ExchangeProvider) -> None:
         self.app = app
-        self.resource = resource
+        self.provider = provider
+        self.resource = provider.resource
+
+    def _legacy_resource(self, resources: list[str]) -> bool:
+        return resources in ([], [self.provider.issuer], [self.provider.issuer + "/"])
+
+    async def _valid_resource(self, path: str, fields: dict[str, list[str]]) -> bool:
+        values = fields.get("resource", [])
+        if values == [self.resource]:
+            return True
+        if not self._legacy_resource(values):
+            return False
+        if path == "/authorize":
+            return True
+        # The SDK v1 token handler drops resource. Only pre-existing/legacy
+        # codes may proceed without it. Check before consuming the code.
+        codes = fields.get("code", [])
+        if len(codes) != 1:
+            return False
+        row = await self.provider._state.get_code(codes[0])
+        return row is not None and not row[1].startswith("jwt:")
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -456,6 +515,11 @@ class ExchangeBoundary:
         try:
             request = Request(scope, receive)
             path = request.url.path.rstrip("/")
+            if path in ("/sse", "/messages") and "." in request.headers.get("authorization", ""):
+                await JSONResponse({"error": "invalid_token"}, 401, headers=NO_STORE)(
+                    scope, receive, send
+                )
+                return
             if len(request.headers.getlist("authorization")) > 1:
                 await JSONResponse({"error": "invalid_request"}, 400)(scope, receive, send)
                 return
@@ -504,7 +568,7 @@ class ExchangeBoundary:
                         # public clients. ClientAuthenticator still checks secrets.
                         if "client_secret" not in fields:
                             raw.extend(b"&client_secret=")
-                    elif fields.get("resource") != [self.resource]:
+                    elif not await self._valid_resource(path, fields):
                         await JSONResponse({"error": "invalid_target"}, 400, headers=NO_STORE)(
                             scope, receive, send
                         )
@@ -525,6 +589,7 @@ class ExchangeBoundary:
                 request.method == "GET"
                 and path == "/authorize"
                 and request.query_params.getlist("resource") != [self.resource]
+                and not self._legacy_resource(request.query_params.getlist("resource"))
             ):
                 await JSONResponse({"error": "invalid_target"}, 400, headers=NO_STORE)(
                     scope, receive, send
@@ -535,35 +600,23 @@ class ExchangeBoundary:
             set_request_api_token(None)
 
 
-def exchange_app(mcp: FastMCP, provider: ExchangeProvider) -> Starlette:
-    """Use a separate Streamable HTTP deployment, without the legacy SSE/direct-key routes."""
-    mcp.settings.stateless_http = True
-    mcp.settings.json_response = True
-    mcp.settings.streamable_http_path = "/mcp"
+def apply_exchange(app: Starlette, provider: ExchangeProvider) -> None:
+    """Keep existing transports and server metadata on the same endpoint."""
+    from mcp.server.auth.settings import ClientRegistrationOptions, RevocationOptions
+    from pydantic import AnyHttpUrl
 
-    async def health(_request: Request) -> JSONResponse:
-        return JSONResponse({"status": "ok"})
-
-    auth = mcp.settings.auth
-    if (
-        not auth
-        or not auth.client_registration_options
-        or not auth.revocation_options
-        or not auth.client_registration_options.enabled
-        or not auth.revocation_options.enabled
-    ):
-        raise ValueError("Exchange requires OAuth registration and revocation")
     metadata = build_metadata(
-        auth.issuer_url,
-        auth.service_documentation_url,
-        auth.client_registration_options,
-        auth.revocation_options,
+        AnyHttpUrl(provider.issuer),
+        None,
+        ClientRegistrationOptions(
+            enabled=True, valid_scopes=[MCP_SCOPE], default_scopes=[MCP_SCOPE]
+        ),
+        RevocationOptions(enabled=True),
     )
     methods = ["none", "client_secret_post", "client_secret_basic"]
     metadata.grant_types_supported = ["authorization_code"]
     metadata.token_endpoint_auth_methods_supported = methods
     metadata.revocation_endpoint_auth_methods_supported = methods
-    app = mcp.streamable_http_app()
     app.routes.insert(
         0,
         Route(
@@ -572,19 +625,9 @@ def exchange_app(mcp: FastMCP, provider: ExchangeProvider) -> Starlette:
             methods=["GET", "OPTIONS"],
         ),
     )
-    app.add_route("/health", health)
-    app.add_route("/oauth/callback", provider.handle_callback)
     # The SDK validates bearer tokens before Starlette's route exception handler.
     app.add_middleware(
         ExceptionMiddleware,
         handlers={httpx.HTTPError: _unavailable, ExchangeUnavailable: _unavailable},
     )
-    app.add_middleware(ExchangeBoundary, resource=provider.resource)
-    return app
-
-
-def serve_exchange(mcp: FastMCP, provider: ExchangeProvider, port: int) -> None:
-    import uvicorn
-
-    # Callback URLs contain authorization codes.
-    uvicorn.run(exchange_app(mcp, provider), host="0.0.0.0", port=port, access_log=False)
+    app.add_middleware(ExchangeBoundary, provider=provider)

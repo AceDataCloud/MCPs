@@ -48,15 +48,6 @@ def main() -> None:
     import prompts  # noqa: F401, I001
     import tools  # noqa: F401
 
-    if args.transport == "http":
-        from core.server import exchange_provider
-
-        if exchange_provider is not None:
-            from core.exchange import serve_exchange
-
-            serve_exchange(mcp, exchange_provider, args.port)
-            return
-
     if args.transport == "stdio":
         mcp.run(transport="stdio")
         return

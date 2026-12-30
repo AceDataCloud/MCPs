@@ -152,17 +152,6 @@ Environment Variables:
     safe_print("")
 
     # Run the server
-    if args.transport == "http":
-        from core.server import exchange_provider
-
-        if exchange_provider is not None:
-            from core.exchange import serve_exchange
-
-            if args.profile != "all":
-                parser.error("Use the dedicated OAuth server without a direct-key profile")
-            serve_exchange(mcp, exchange_provider, args.port)
-            return
-
     try:
         if args.transport == "http" and args.profile == "gpt-image":
             import uvicorn
