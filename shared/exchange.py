@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
+import hashlib
 import json
 import os
 import re
+import secrets
 import time
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlsplit
 from uuid import UUID
 
 import httpx
+from cryptography.fernet import InvalidToken
 from mcp.server.auth.handlers.metadata import MetadataHandler
 from mcp.server.auth.provider import (
     AccessToken,
@@ -25,6 +29,7 @@ from mcp.server.auth.provider import (
     TokenError,
 )
 from mcp.server.auth.routes import build_metadata, cors_middleware
+from redis.exceptions import RedisError, WatchError
 from starlette.applications import Starlette
 from starlette.datastructures import MutableHeaders
 from starlette.middleware.exceptions import ExceptionMiddleware
@@ -41,6 +46,11 @@ from core.oauth_state import OAuthStateStore
 if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
 
+# Auth does not push out-of-band grant changes to MCP. Gateway checks the
+# live grant on every API call, but local tools must also revalidate soon.
+CACHE_SECONDS = 60
+EXPIRY_MARGIN = 5
+EXCHANGE_TIMEOUT = 10
 MCP_SCOPE = "mcp:access"
 JWT_FORMAT = re.compile(r"[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+")
 EXCHANGE_PATH = "/api/v1/auth/exchange/"
@@ -96,6 +106,19 @@ def _response(response: httpx.Response) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ExchangeUnavailable
     return data
+
+
+def _subject_expiry(token: str) -> int:
+    # This can only shorten a lifetime. Only Auth can authorize a cache fill.
+    if len(token) > 32768 or not JWT_FORMAT.fullmatch(token):
+        return 0
+    try:
+        part = token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+    except (ValueError, RecursionError):
+        return 0
+    exp = claims.get("exp") if isinstance(claims, dict) else None
+    return exp if type(exp) is int else 0
 
 
 def _access_token(
@@ -156,7 +179,8 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
         secret = os.getenv("MCP_EXCHANGE_WORKLOAD_SECRET", "")
         if len(secret) < 32 or not settings.oauth_client_id:
             raise ValueError("Exchange requires a registered OAuth client and workload")
-        self._basic = httpx.BasicAuth(settings.oauth_client_id, secret)
+        self._client_id = settings.oauth_client_id
+        self._basic = httpx.BasicAuth(self._client_id, secret)
         if settings.api_token:
             raise ValueError("Remove ambient API credentials from the exchange deployment")
         if not os.getenv("MCP_OAUTH_REDIS_URL"):
@@ -215,7 +239,7 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
             credential_id = str(UUID(credential_id))
         except ValueError:
             return None
-        async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+        async with httpx.AsyncClient(timeout=EXCHANGE_TIMEOUT, follow_redirects=False) as client:
             grant = _response(
                 await client.post(
                     self.auth + EXCHANGE_PATH,
@@ -263,13 +287,35 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
             access_token=subject, token_type="Bearer", scope=MCP_SCOPE, expires_in=ttl
         )
 
-    async def load_access_token(self, token: str) -> AccessToken | None:
-        set_request_api_token(None)
-        # Syntax is only a preflight. Auth authenticates M and authorizes
-        # this workload for exactly one downstream audience on every request.
-        if not JWT_FORMAT.fullmatch(token):
-            return None
-        async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+    def _cache_key(self, token: str) -> str:
+        # Include the entire bearer, not a caller-supplied user or credential ID.
+        material = [self.auth, self.resource, self._client_id, self.target, token]
+        digest = hashlib.sha256(json.dumps(material).encode()).hexdigest()
+        return self._state._key("api", digest)
+
+    async def _replace(
+        self, key: str, previous: str | None, value: str | None, ttl: int = 0
+    ) -> bool:
+        """Compare and set without holding a Redis connection during an HTTP request."""
+        redis = self._state._redis
+        assert redis is not None
+        async with redis.pipeline() as pipe:
+            try:
+                await pipe.watch(key)
+                if await pipe.get(key) != previous:
+                    return False
+                pipe.multi()
+                if value is None:
+                    pipe.delete(key)
+                else:
+                    pipe.set(key, value, ex=ttl)
+                await pipe.execute()
+                return True
+            except WatchError:
+                return False
+
+    async def _exchange_api(self, token: str) -> tuple[str, str, int] | None:
+        async with httpx.AsyncClient(timeout=EXCHANGE_TIMEOUT, follow_redirects=False) as client:
             data = _response(
                 await client.post(
                     self.auth + EXCHANGE_PATH,
@@ -288,11 +334,75 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
         )
         outer_client = data.get("mcp_client_id")
         if (
-            data["client_id"] != settings.oauth_client_id
+            data["client_id"] != self._client_id
             or not isinstance(outer_client, str)
             or not outer_client
         ):
             raise ExchangeUnavailable
+        return downstream, outer_client, expiry
+
+    async def _api_token(self, token: str, subject_expiry: int) -> tuple[str, str, int] | None:
+        redis = self._state._redis
+        assert redis is not None
+        key = self._cache_key(token)
+        # One short lease per cold bearer, shared across replicas. A crashed
+        # owner cannot block renewal indefinitely or overwrite a later revoke.
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + EXCHANGE_TIMEOUT
+        while loop.time() < deadline:
+            raw = await redis.get(key)
+            now = int(time.time())
+            if raw == "revoked" or subject_expiry <= now:
+                return None
+            if raw and raw.startswith("pending:"):
+                await asyncio.sleep(0.05)
+                continue
+            if raw:
+                bound, downstream, client, expiry, until = json.loads(self._state._unseal(raw))
+                if bound != key:
+                    raise ExchangeUnavailable
+                if now + EXPIRY_MARGIN < min(subject_expiry, expiry, until):
+                    return downstream, client, expiry
+            lease = "pending:" + secrets.token_hex(16)
+            if await self._replace(key, raw, lease, EXCHANGE_TIMEOUT + EXPIRY_MARGIN):
+                break
+        else:
+            raise ExchangeUnavailable
+
+        published = False
+        try:
+            result = await self._exchange_api(token)
+            if result is None:
+                return None
+            downstream, client, expiry = result
+            expiry = min(expiry, subject_expiry)
+            until = min(expiry, now + CACHE_SECONDS)
+            ttl = until - int(time.time())
+            if ttl <= 0:
+                return None
+            sealed = self._state._seal(json.dumps([key, downstream, client, expiry, until]))
+            published = await self._replace(key, lease, sealed, ttl)
+            if not published:
+                return None
+            return downstream, client, expiry
+        finally:
+            if not published:
+                await self._replace(key, lease, None)
+
+    async def load_access_token(self, token: str) -> AccessToken | None:
+        set_request_api_token(None)
+        expiry = _subject_expiry(token)
+        if expiry <= time.time():
+            return None
+        try:
+            result = await self._api_token(token, expiry)
+        except (RedisError, InvalidToken, ValueError, TypeError) as exc:
+            raise ExchangeUnavailable from exc
+        if result is None:
+            return None
+        downstream, outer_client, expiry = result
+        if expiry <= time.time():
+            return None
         identity = AccessToken(
             token=token,
             client_id=outer_client,
@@ -306,7 +416,9 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
     async def revoke_token(self, token: AccessToken | RefreshToken) -> None:
         set_request_api_token(None)
         if isinstance(token, AccessToken) and JWT_FORMAT.fullmatch(token.token):
-            async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+            async with httpx.AsyncClient(
+                timeout=EXCHANGE_TIMEOUT, follow_redirects=False
+            ) as client:
                 response = await client.post(
                     self.auth + "/oauth2/revoke",
                     auth=self._basic,
@@ -314,6 +426,15 @@ class ExchangeProvider(AceDataCloudOAuthProvider):
                 )
             if response.status_code != 200:
                 raise ExchangeUnavailable
+            # FastMCP has verified the external client. Replace both cached
+            # values and in-flight leases only after Auth confirms revocation.
+            redis = self._state._redis
+            assert redis is not None
+            ttl = max(1, _subject_expiry(token.token) - int(time.time()))
+            try:
+                await redis.set(self._cache_key(token.token), "revoked", ex=ttl)
+            except RedisError as exc:
+                raise ExchangeUnavailable from exc
 
 
 async def _unavailable(_request: Request, _exc: Exception) -> JSONResponse:
