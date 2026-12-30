@@ -7,6 +7,9 @@ from pathlib import Path
 from scripts.sync_oauth import (
     DEPLOY_SERVERS,
     DEPLOY_SOURCE,
+    EXCHANGE_HEADER,
+    EXCHANGE_SERVERS,
+    EXCHANGE_SOURCE,
     HEADER,
     LOCAL_SERVERS,
     SHARED_SERVERS,
@@ -26,6 +29,7 @@ class SyncOAuthTests(unittest.TestCase):
         source = self.root / SOURCE
         source.parent.mkdir()
         source.write_text('"""Shared provider."""\nVALUE = 1\n')
+        (self.root / EXCHANGE_SOURCE).write_text("EXCHANGE = True\n")
         (self.root / STATE_SOURCE).write_text('"""Shared store."""\nVALUE = 2\n')
         (self.root / DEPLOY_SOURCE).write_text("#!/bin/sh\necho shared\n")
         for server in set(SHARED_SERVERS) | LOCAL_SERVERS.keys():
@@ -40,7 +44,10 @@ class SyncOAuthTests(unittest.TestCase):
         }
         self.assertEqual(
             len(sync(self.root)),
-            len(SHARED_SERVERS) + len(STATE_SERVERS) + len(DEPLOY_SERVERS),
+            len(SHARED_SERVERS)
+            + len(EXCHANGE_SERVERS)
+            + len(STATE_SERVERS)
+            + len(DEPLOY_SERVERS),
         )
         self.assertEqual(sync(self.root), [])
         expected = HEADER.encode() + (self.root / SOURCE).read_bytes()
@@ -66,7 +73,7 @@ class SyncOAuthTests(unittest.TestCase):
 
     def test_check_detects_manual_edits_without_writing(self):
         sync(self.root)
-        relative = Path("suno/core/oauth.py")
+        relative = Path("aichat/core/oauth.py")
         (self.root / relative).write_text("# manual change\n")
         self.assertEqual(sync(self.root, check=True), [relative])
         self.assertEqual((self.root / relative).read_text(), "# manual change\n")
@@ -81,24 +88,40 @@ class SyncOAuthTests(unittest.TestCase):
         (self.root / STATE_SOURCE).write_text("VALUE = 3\n")
         self.assertEqual(len(sync(self.root, check=True)), len(STATE_SERVERS))
 
+    def test_exchange_provider_is_synced_only_to_suno(self):
+        self.assertIn("suno", LOCAL_SERVERS)
+        self.assertIn("suno", STATE_SERVERS)
+        self.assertIn("suno", DEPLOY_SERVERS)
+        sync(self.root)
+        relative = Path("suno/core/exchange.py")
+        self.assertEqual(
+            list(self.root.glob("*/core/exchange.py")), [self.root / relative]
+        )
+        self.assertEqual(
+            (self.root / relative).read_bytes(),
+            EXCHANGE_HEADER.encode() + (self.root / EXCHANGE_SOURCE).read_bytes(),
+        )
+        (self.root / EXCHANGE_SOURCE).write_text("EXCHANGE = False\n")
+        self.assertEqual(sync(self.root, check=True), [relative])
+
     def test_shared_deploy_change_requires_all_consumers_to_update(self):
         sync(self.root)
         (self.root / DEPLOY_SOURCE).write_text("#!/bin/sh\necho changed\n")
         self.assertEqual(len(sync(self.root, check=True)), len(DEPLOY_SERVERS))
 
     def test_unclassified_or_missing_server_fails_before_writing(self):
-        original = (self.root / "suno/core/oauth.py").read_bytes()
+        original = (self.root / "aichat/core/oauth.py").read_bytes()
         unexpected = self.root / "new-server/core/oauth.py"
         unexpected.parent.mkdir(parents=True)
         unexpected.write_text("# new provider\n")
         with self.assertRaisesRegex(ValueError, "Unclassified:.*new-server"):
             sync(self.root)
-        self.assertEqual((self.root / "suno/core/oauth.py").read_bytes(), original)
+        self.assertEqual((self.root / "aichat/core/oauth.py").read_bytes(), original)
         unexpected.unlink()
         (self.root / "happyhorse/core/oauth.py").unlink()
         with self.assertRaisesRegex(ValueError, "missing:.*happyhorse"):
             sync(self.root)
-        self.assertEqual((self.root / "suno/core/oauth.py").read_bytes(), original)
+        self.assertEqual((self.root / "aichat/core/oauth.py").read_bytes(), original)
 
 
 if __name__ == "__main__":
