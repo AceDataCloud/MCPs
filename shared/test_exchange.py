@@ -282,7 +282,6 @@ async def test_concurrent_calls_isolated_without_process_cache(factory, respx_mo
 @pytest.mark.asyncio
 async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, respx_mock):
     provider = factory()
-    await provider.register_client(client_info())
     mcp = FastMCP(
         "exchange",
         host="0.0.0.0",
@@ -304,7 +303,6 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
         return "ok"
 
     app = exchange.exchange_app(mcp, provider)
-    mock_grant(respx_mock)
     respx_mock.route(host="mcp.example.com").pass_through()
     async with (
         app.router.lifespan_context(app),
@@ -318,10 +316,29 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
         assert resource_info["resource"] == RESOURCE
         assert resource_info["authorization_servers"] == [metadata["issuer"]]
         assert (await http.post("/mcp")).status_code == 401
+        metadata_request = {
+            "redirect_uris": [REDIRECT],
+            "grant_types": ["authorization_code"],
+            "token_endpoint_auth_method": "none",
+        }
+        for invalid in (
+            {"scope": "admin"},
+            {"redirect_uris": ["http://remote.example/callback"]},
+            {"redirect_uris": [REDIRECT + "#fragment"]},
+            {"grant_types": ["refresh_token"]},
+        ):
+            rejected = await http.post("/register", json={**metadata_request, **invalid})
+            assert rejected.status_code == 400
+        registered = await http.post("/register", json=metadata_request)
+        assert registered.status_code == 201
+        assert registered.json()["grant_types"] == ["authorization_code"]
+        assert "client_secret" not in registered.json()
+        client_id = registered.json()["client_id"]
+        mock_grant(respx_mock, client_id=client_id)
         result = await http.get(
             "/authorize",
             params={
-                "client_id": "host",
+                "client_id": client_id,
                 "response_type": "code",
                 "redirect_uri": REDIRECT,
                 "scope": "mcp:access",
@@ -339,7 +356,7 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
             "code": code,
             "code_verifier": VERIFIER,
             "resource": RESOURCE,
-            "client_id": "host",
+            "client_id": client_id,
             "redirect_uri": REDIRECT,
         }
         assert (await http.post("/token", data={**body, "resource": ORIGIN})).status_code == 400
@@ -347,7 +364,7 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
             await http.post("/token", data={**body, "code_verifier": "other"})
         ).status_code == 400
         assert (await http.post("/token", data=body)).json()["access_token"] == SUBJECT
-        route = respx_mock.post(TOKEN).respond(200, json=session())
+        route = respx_mock.post(TOKEN).respond(200, json={**session(), "mcp_client_id": client_id})
         headers = {
             "Authorization": "Bearer " + SUBJECT,
             "Accept": "application/json, text/event-stream",
@@ -362,6 +379,11 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
         assert response.status_code == 200
         assert seen == [session()["access_token"]]
         assert get_request_api_token() is None
+        revocation = respx_mock.post(AUTH + "/oauth2/revoke").respond(200)
+        assert (
+            await http.post("/revoke", data={"client_id": client_id, "token": SUBJECT})
+        ).status_code == 200
+        assert revocation.called
         route.respond(401)
         assert (await http.post("/mcp", headers=headers, json=request)).status_code == 401
         route.respond(500, text="hidden details")

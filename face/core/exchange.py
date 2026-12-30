@@ -14,8 +14,10 @@ import time
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlencode, urlsplit
+from uuid import uuid4
 
 import httpx
+from mcp.server.auth.middleware.client_auth import AuthenticationError, ClientAuthenticator
 from mcp.server.auth.provider import (
     AccessToken,
     AuthorizationCode,
@@ -26,10 +28,12 @@ from mcp.server.auth.provider import (
     RefreshToken,
     TokenError,
 )
+from mcp.shared.auth import OAuthClientMetadata
 from starlette.applications import Starlette
+from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.exceptions import ExceptionMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse, RedirectResponse
+from starlette.responses import JSONResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -67,6 +71,18 @@ def _origin(raw: str) -> str:
     ):
         raise ValueError("An HTTPS origin without credentials, path or query is required")
     return raw.rstrip("/")
+
+
+def _redirect_allowed(uri: str) -> bool:
+    parsed = urlsplit(uri)
+    if parsed.fragment or parsed.username is not None:
+        return False
+    if parsed.scheme == "https":
+        return bool(parsed.hostname)
+    if parsed.scheme == "http":
+        return parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+    # RFC 8252 native apps may use a reverse-domain private-use scheme.
+    return "." in parsed.scheme and not parsed.netloc and parsed.path.startswith("/")
 
 
 class ExchangeUnavailable(Exception):
@@ -166,7 +182,7 @@ class ExchangeProvider:
         if (
             not client.client_id
             or redirect not in {str(uri) for uri in client.redirect_uris or []}
-            or urlsplit(redirect).fragment
+            or not _redirect_allowed(redirect)
             or params.resource != self.resource
             or not params.code_challenge
         ):
@@ -377,38 +393,47 @@ class ExchangeBoundary:
             if len(request.headers.getlist("authorization")) > 1:
                 await JSONResponse({"error": "invalid_request"}, 400)(scope, receive, send)
                 return
-            # FastMCP checks PKCE and redirect_uri but its provider API does not
-            # expose the resource in POST /token. Verify before it consumes the code.
-            if request.method != "OPTIONS" and path in {"/authorize", "/token"}:
-                if request.method == "POST":
-                    raw = bytearray()
-                    async for part in request.stream():
-                        raw.extend(part)
-                        if len(raw) > 16384:
-                            await JSONResponse({"error": "invalid_request"}, 413)(
-                                scope, receive, send
-                            )
-                            return
+            # FastMCP's provider API does not expose the resource in POST
+            # /token. Reject ambiguity before it consumes an authorization code.
+            if request.method == "POST" and path in {
+                "/authorize",
+                "/token",
+                "/register",
+                "/revoke",
+            }:
+                raw = bytearray()
+                async for part in request.stream():
+                    raw.extend(part)
+                    if len(raw) > 16384:
+                        await JSONResponse({"error": "invalid_request"}, 413)(scope, receive, send)
+                        return
+                original_receive = receive
+                buffered = True
+
+                async def replay() -> Message:
+                    nonlocal buffered
+                    if buffered:
+                        buffered = False
+                        return {"type": "http.request", "body": bytes(raw)}
+                    return await original_receive()
+
+                receive = replay
+                if path in {"/authorize", "/token"}:
                     fields = parse_qs(raw.decode("ascii", errors="replace"), keep_blank_values=True)
-
-                    original_receive = receive
-                    buffered = True
-
-                    async def replay() -> Message:
-                        nonlocal buffered
-                        if buffered:
-                            buffered = False
-                            return {"type": "http.request", "body": bytes(raw)}
-                        return await original_receive()
-
-                    receive = replay
-                else:
-                    fields = parse_qs(request.url.query, keep_blank_values=True)
-                if fields.get("resource") != [self.resource]:
-                    await JSONResponse({"error": "invalid_target"}, 400, headers=NO_STORE)(
-                        scope, receive, send
-                    )
-                    return
+                    if fields.get("resource") != [self.resource]:
+                        await JSONResponse({"error": "invalid_target"}, 400, headers=NO_STORE)(
+                            scope, receive, send
+                        )
+                        return
+            elif (
+                request.method == "GET"
+                and path == "/authorize"
+                and request.query_params.getlist("resource") != [self.resource]
+            ):
+                await JSONResponse({"error": "invalid_target"}, 400, headers=NO_STORE)(
+                    scope, receive, send
+                )
+                return
             await self.app(scope, receive, send)
         finally:
             set_request_api_token(None)
@@ -451,6 +476,64 @@ def exchange_app(mcp: FastMCP, provider: ExchangeProvider) -> Starlette:
             headers={"Access-Control-Allow-Origin": "*"},
         )
 
+    async def register(request: Request) -> JSONResponse:
+        # The SDK registration handler currently requires refresh_token even
+        # for code-only clients. Keep validation and storage on its public types.
+        try:
+            registration = OAuthClientMetadata.model_validate_json(await request.body())
+        except ValueError:
+            return JSONResponse({"error": "invalid_client_metadata"}, 400, headers=NO_STORE)
+        method = registration.token_endpoint_auth_method or "client_secret_post"
+        if (
+            not registration.redirect_uris
+            or not all(_redirect_allowed(str(uri)) for uri in registration.redirect_uris)
+            or method not in {"none", "client_secret_post", "client_secret_basic"}
+            or registration.scope not in {None, MCP_SCOPE}
+            or registration.response_types != ["code"]
+            or "authorization_code" not in registration.grant_types
+            or set(registration.grant_types) - {"authorization_code", "refresh_token"}
+        ):
+            return JSONResponse({"error": "invalid_client_metadata"}, 400, headers=NO_STORE)
+        info = OAuthClientInformationFull.model_validate(
+            {
+                **registration.model_dump(),
+                "client_id": str(uuid4()),
+                "client_id_issued_at": int(time.time()),
+                "client_secret": None if method == "none" else secrets.token_urlsafe(32),
+                "token_endpoint_auth_method": method,
+                "scope": MCP_SCOPE,
+                "grant_types": ["authorization_code"],
+            }
+        )
+        await provider.register_client(info)
+        return JSONResponse(info.model_dump(mode="json", exclude_none=True), 201, headers=NO_STORE)
+
+    async def revoke(request: Request) -> Response:
+        # Public clients omit client_secret. Auth still verifies the subject,
+        # workload and original grant before revoking the authorization.
+        try:
+            client = await ClientAuthenticator(provider).authenticate_request(request)
+        except AuthenticationError:
+            return JSONResponse({"error": "invalid_client"}, 401, headers=NO_STORE)
+        form = await request.form()
+        value = form.get("token")
+        if not isinstance(value, str) or not value or len(form.getlist("token")) != 1:
+            return JSONResponse({"error": "invalid_request"}, 400, headers=NO_STORE)
+        token = await provider.load_access_token(value)
+        if token and token.client_id == client.client_id:
+            await provider.revoke_token(token)
+        return Response(status_code=200, headers=NO_STORE)
+
+    # Keep CORS limited to the same public OAuth endpoints as the SDK.
+    def public_route(route: Route) -> Route:
+        route.app = CORSMiddleware(
+            route.app,
+            allow_origins=["*"],
+            allow_methods=["POST"],
+            allow_headers=["Authorization", "Content-Type", "MCP-Protocol-Version"],
+        )
+        return route
+
     transport = mcp.streamable_http_app()
     # BearerAuthBackend runs before Starlette's route exception handler.
     transport.add_middleware(
@@ -460,6 +543,8 @@ def exchange_app(mcp: FastMCP, provider: ExchangeProvider) -> Starlette:
     app = Starlette(
         routes=[
             Route("/health", health),
+            public_route(Route("/register", register, methods=["POST", "OPTIONS"])),
+            public_route(Route("/revoke", revoke, methods=["POST", "OPTIONS"])),
             Route("/.well-known/oauth-authorization-server", metadata),
             Route("/oauth/callback", provider.handle_callback),
             Mount("/", app=transport),
