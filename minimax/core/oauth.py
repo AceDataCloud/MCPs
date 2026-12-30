@@ -144,8 +144,8 @@ class AceDataCloudOAuthProvider:
             if not api_token:
                 return JSONResponse(
                     {
-                        "error": "No API credential found. Please create an API key at "
-                        "https://platform.acedata.cloud first."
+                        "error": "Could not issue a credential for this connector. "
+                        "Please reconnect. If the problem persists, contact support."
                     },
                     status_code=403,
                 )
