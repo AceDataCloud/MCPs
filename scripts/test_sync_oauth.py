@@ -12,6 +12,8 @@ from scripts.sync_oauth import (
     EXCHANGE_SOURCE,
     HEADER,
     LOCAL_SERVERS,
+    PROFILE_SERVERS,
+    PROFILE_SOURCE,
     SHARED_SERVERS,
     SOURCE,
     STATE_HEADER,
@@ -29,6 +31,7 @@ class SyncOAuthTests(unittest.TestCase):
         source = self.root / SOURCE
         source.parent.mkdir()
         source.write_text('"""Shared provider."""\nVALUE = 1\n')
+        (self.root / PROFILE_SOURCE).write_text("PROFILE = True\n")
         (self.root / EXCHANGE_SOURCE).write_text("EXCHANGE = True\n")
         (self.root / STATE_SOURCE).write_text('"""Shared store."""\nVALUE = 2\n')
         (self.root / DEPLOY_SOURCE).write_text("#!/bin/sh\necho shared\n")
@@ -45,6 +48,7 @@ class SyncOAuthTests(unittest.TestCase):
         self.assertEqual(
             len(sync(self.root)),
             len(SHARED_SERVERS)
+            + len(PROFILE_SERVERS)
             + len(EXCHANGE_SERVERS)
             + len(STATE_SERVERS)
             + len(DEPLOY_SERVERS),
@@ -88,21 +92,53 @@ class SyncOAuthTests(unittest.TestCase):
         (self.root / STATE_SOURCE).write_text("VALUE = 3\n")
         self.assertEqual(len(sync(self.root, check=True)), len(STATE_SERVERS))
 
-    def test_exchange_provider_is_synced_only_to_suno(self):
-        self.assertIn("suno", LOCAL_SERVERS)
-        self.assertIn("suno", STATE_SERVERS)
-        self.assertIn("suno", DEPLOY_SERVERS)
+    def test_exchange_provider_is_limited_to_the_mixed_http_inventory(self):
         sync(self.root)
-        relative = Path("suno/core/exchange.py")
+        targets = {Path(server) / "core/exchange.py" for server in EXCHANGE_SERVERS}
         self.assertEqual(
-            list(self.root.glob("*/core/exchange.py")), [self.root / relative]
+            {p.relative_to(self.root) for p in self.root.glob("*/core/exchange.py")},
+            targets,
         )
-        self.assertEqual(
-            (self.root / relative).read_bytes(),
-            EXCHANGE_HEADER.encode() + (self.root / EXCHANGE_SOURCE).read_bytes(),
+        self.assertIn("suno", LOCAL_SERVERS)
+        self.assertIn("suno", EXCHANGE_SERVERS)
+        self.assertIn("suno", STATE_SERVERS)
+        self.assertTrue(set(SHARED_SERVERS) <= set(EXCHANGE_SERVERS))
+        self.assertTrue(set(EXCHANGE_SERVERS) <= set(DEPLOY_SERVERS))
+        self.assertTrue(
+            set(EXCHANGE_SERVERS).isdisjoint(
+                {
+                    "acedatacloud",
+                    "digitalhuman",
+                    "hcaptcha",
+                    "image2text",
+                    "recaptcha",
+                    "sora",
+                    "turnstile",
+                }
+            )
         )
+        expected = EXCHANGE_HEADER.encode() + (self.root / EXCHANGE_SOURCE).read_bytes()
+        for path in targets:
+            self.assertEqual((self.root / path).read_bytes(), expected)
         (self.root / EXCHANGE_SOURCE).write_text("EXCHANGE = False\n")
-        self.assertEqual(sync(self.root, check=True), [relative])
+        self.assertEqual(set(sync(self.root, check=True)), targets)
+
+    def test_specialized_providers_and_profile_routes(self):
+        sync(self.root)
+        for server in ("midjourney", "happyhorse"):
+            self.assertIn(server, LOCAL_SERVERS)
+            self.assertIn(server, EXCHANGE_SERVERS)
+        self.assertEqual(set(PROFILE_SERVERS), {"grok", "openai"})
+        targets = {Path(server) / "core/profile_oauth.py" for server in PROFILE_SERVERS}
+        self.assertEqual(
+            {
+                p.relative_to(self.root)
+                for p in self.root.glob("*/core/profile_oauth.py")
+            },
+            targets,
+        )
+        (self.root / PROFILE_SOURCE).write_text("PROFILE = False\n")
+        self.assertEqual(set(sync(self.root, check=True)), targets)
 
     def test_shared_deploy_change_requires_all_consumers_to_update(self):
         sync(self.root)

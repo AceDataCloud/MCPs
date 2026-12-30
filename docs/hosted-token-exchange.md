@@ -1,6 +1,17 @@
-# Hosted Suno MCP token exchange
+# Hosted generation MCP token exchange
 
-Suno is the first hosted server with credential-based routing. The Account server, local stdio and other services keep their existing flows. The public server address, discovery, health, server card, direct API keys, SSE transport and existing OAuth registration store remain in place.
+The 27 hosted services listed in
+[`EXCHANGE_SERVERS`](../scripts/sync_oauth.py) can accept a hosted MCP JWT and
+legacy API keys on the same public endpoint. Exchange stays off by default.
+Existing clients keep their keys until they explicitly reconnect. Local stdio,
+discovery, server cards, health probes, OAuth registration and callbacks keep
+their original routes and storage.
+
+The account MCP uses PlatformToken. HappyHorse keeps its redirect checks and
+revocation tracking. Midjourney keeps its callback and PKCE implementation.
+Both use the same exchange protocol at the main HTTP endpoint. Retired services
+and packages without hosted credential mappings do not receive the exchange
+module. Keep those deployments unchanged.
 
 ## Selection at OAuth consent
 
@@ -15,6 +26,21 @@ Suno is the first hosted server with credential-based routing. The Account serve
 | MCP access (M) | MCP origin with trailing slash | MCP URI ending in `/mcp` | `mcp:access` | 15 days |
 | API access (A) | Auth origin | `https://api.acedata.cloud/` | `api.invoke` | 1 hour |
 
+## HTTP compatibility
+
+The shared HTTP adapter keeps the SSE discovery resource at the issuer root.
+Only original API keys can enter `/sse` and `/messages/`. The SDK validates the
+`/mcp` resource on Streamable HTTP. A protected credential needs a client that
+sends this exact resource on both OAuth steps. If a legacy client cannot do so,
+keep its existing credential and do not start a new protected consent flow.
+
+OpenAI and Grok keep the mounted `/gpt-image/mcp` and `/video/mcp` profiles
+on API keys. These endpoints retain the root discovery URL, tool subsets and
+existing revocation store. They reject a JWT bearer before any exchange and
+cannot redeem a code containing the main endpoint's JWT. A client requiring
+a protected credential should reconnect to the service's main `/mcp` resource.
+The standalone GPT Image profile continues to use caller-supplied keys.
+
 ## API JWT cache
 
 Replicas share a short-lived entry in the existing OAuth Redis instance. The key hashes the complete MCP bearer, service identity, resource and endpoints. The encrypted value binds the API JWT and external client ID to that key. A hit never extends its lifetime. Concurrent misses for the same bearer share one exchange. An abandoned reservation expires after 15 seconds.
@@ -28,8 +54,18 @@ A successful MCP revocation replaces the entry with a rejection marker until M e
 - Leave both the workload secret and `MCP_TOKEN_EXCHANGE_ENABLED` absent to use the original deployment. Gateway requires Auth verification keys. Auth requires `API_TOKEN_EXCHANGE_ENABLED=true` and a matching client registration in `AUTH_EXCHANGE_CLIENTS_JSON` with the secret digest and exact resource. Keep the existing callback, OAuth client, encrypted Redis and state key. Do not supply an ambient API key.
 - Install `MCP_EXCHANGE_WORKLOAD_SECRET` from the secret manager first. Wait for all replicas to accept both forms before enabling new issuance with `MCP_TOKEN_EXCHANGE_ENABLED=true`. The effective cohort follows Platform's stored credential protection, including the existing `api-key-once` flag. Do not broaden that flag as part of this release.
 - To pause new exchange issuance, turn off the issuance switch while retaining readers, the secret and Auth registration for outstanding JWTs and codes. Do not remove readers until grants expire or are revoked. Never replay paid tools.
-- This hosted-only change uses a merge subject containing `[hosted-only]`. The sync job preserves the downstream image workflow. The Suno distribution workflow skips public releases for that subject.
+- Use a squash subject beginning with `[hosted-only]` on the parent and each service PR. The parent marker skips whole-repository synchronization. Apply the reviewed files in separate service PRs. Preserve service-owned build workflows and verify that the distribution build and all dependent jobs are skipped. An explicit manual sync or publish is independent of these push guards.
+- The image workflows build Linux amd64 containers and annotate each index with its source commit. Verify the merged tree, workflow, pushed image digest and running replicas before enabling issuance. Do not apply legacy cluster scripts or publish client packages to roll out a hosted pilot.
 
 ## Development
 
-Suno owns its OAuth adapter. Edit `shared/exchange.py` and run `python3 scripts/sync_oauth.py` to update the Suno package. Run `python3 scripts/sync_oauth.py --check`, `python3 scripts/check_oauth_contract.py`, `python3 -m unittest` and `PYTHONPATH=suno python -m pytest` with the Suno test dependencies installed.
+Edit `shared/oauth.py` for the common provider and `shared/exchange.py` for
+the exchange protocol. Edit `shared/profile_oauth.py` for the two mounted
+profiles. Run `python3 scripts/sync_oauth.py` to refresh package
+copies. Suno, HappyHorse and Midjourney maintain their own `core/oauth.py` adapters. Verify with
+`python3 scripts/sync_oauth.py --check`, `python3 scripts/check_oauth_contract.py`,
+`python3 -m unittest`, and `PYTHONPATH=aichat python -m pytest` with the test
+dependencies installed. The HTTP tests use local ASGI transports to cover legacy SSE, both mounted
+profiles and the independent callbacks. To exercise the exchange suite for an
+individual implementation, set `PYTHONPATH` to that package before running
+`python3 -m pytest shared/test_exchange.py`.

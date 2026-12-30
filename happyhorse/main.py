@@ -62,7 +62,8 @@ def main() -> None:
     from starlette.responses import JSONResponse, RedirectResponse
     from starlette.routing import BaseRoute, Mount, Route
 
-    from core.server import oauth_provider
+    from core.oauth import sse_routes
+    from core.server import exchange_provider, oauth_provider
 
     async def health(_request: Request) -> JSONResponse:
         return JSONResponse({"status": "ok"})
@@ -105,7 +106,7 @@ def main() -> None:
     ]
     if oauth_provider:
         routes.append(Route("/oauth/callback", oauth_provider.handle_callback))
-    routes.extend(mcp.sse_app().routes)
+    routes.extend(sse_routes(mcp, mixed=exchange_provider is not None))
     # Keep the legacy SSE metadata at the issuer root. Advertise the
     # exact resource URI used by Streamable HTTP clients (RFC 9728).
     if mcp.settings.auth:
@@ -114,7 +115,12 @@ def main() -> None:
         )
     routes.append(Mount("/", app=mcp.streamable_http_app()))
 
-    uvicorn.run(Starlette(routes=routes, lifespan=lifespan), host="0.0.0.0", port=args.port)
+    app = Starlette(routes=routes, lifespan=lifespan)
+    if exchange_provider is not None:
+        from core.exchange import apply_exchange
+
+        apply_exchange(app, exchange_provider)
+    uvicorn.run(app, host="0.0.0.0", port=args.port, access_log=exchange_provider is None)
 
 
 if __name__ == "__main__":

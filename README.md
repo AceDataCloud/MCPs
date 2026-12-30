@@ -254,7 +254,7 @@ to their standalone repositories for publishing.
 
 ### Shared OAuth
 
-The 28 servers listed in [`scripts/sync_oauth.py`](scripts/sync_oauth.py) maintain
+The 24 servers in `SHARED_SERVERS` in [`scripts/sync_oauth.py`](scripts/sync_oauth.py) maintain
 their identical OAuth implementation in [`shared/oauth.py`](shared/oauth.py).
 Edit that source, then run:
 
@@ -272,9 +272,12 @@ its own directory, with no new dependency or shared service to deploy.
 
 `acedatacloud` keeps its PlatformToken flow. `digitalhuman` and `happyhorse` keep
 their additional redirect validation and revoked-token tracking. `midjourney`
-keeps its distinct callback/token-exchange implementation. Their local files are
-never generated; the sync script requires every OAuth server to be classified
-explicitly before writing any copies.
+keeps its distinct callback and token exchange implementation. Suno retains its
+pilot adapter. Packages in `LEGACY_SERVERS` retain their previous OAuth adapters
+where hosted mappings are missing or the service has retired. The sync script only generates
+`core/exchange.py` for `EXCHANGE_SERVERS` and checks the complete inventory
+before writing. See [hosted exchange](docs/hosted-token-exchange.md) for the
+activation order and compatibility boundary.
 
 Hosted OAuth requests use canonical AuthBackend scopes: API-credential servers
 request `profile:read`, `applications:read`, `applications:write`,
