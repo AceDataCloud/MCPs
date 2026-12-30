@@ -103,7 +103,7 @@ jobs:
 
   publish-jetbrains:
     name: Publish JetBrains Plugin
-    if: needs.build.result == 'success' && (github.event_name == 'workflow_dispatch' && inputs.publish_service_plugin)
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_service_plugin
     needs: [build]
     runs-on: ubuntu-latest
     steps:

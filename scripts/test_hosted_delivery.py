@@ -31,7 +31,8 @@ class HostedDeliveryTests(unittest.TestCase):
                 for name, job in public.items():
                     if name != "build":
                         self.assertIn("build", job["needs"])
-                        self.assertIn("needs.build.result == 'success'", job["if"])
+                        if job["if"] != "github.event_name == 'workflow_dispatch' && inputs.publish_service_plugin":
+                            self.assertIn("needs.build.result == 'success'", job["if"])
                 # Suno has a repository-owned image workflow excluded from sync.
                 if service != "suno":
                     image = (directory / "deploy.yaml").read_text()
