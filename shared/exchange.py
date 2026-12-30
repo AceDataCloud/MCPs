@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -40,9 +41,8 @@ if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
 
 MCP_SCOPE = "mcp:access"
-SUBJECT_PREFIX = "ace-mcp-v1."
-ACCESS_TOKEN = "urn:ietf:params:oauth:token-type:access_token"
-EXCHANGE_GRANT = "urn:ietf:params:oauth:grant-type:token-exchange"
+JWT_FORMAT = re.compile(r"[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+")
+EXCHANGE_PATH = "/api/v1/auth/exchange/"
 NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
 
 
@@ -72,7 +72,7 @@ class ExchangeUnavailable(Exception):
 
 
 def _response(response: httpx.Response) -> dict[str, Any]:
-    if response.status_code in {400, 401, 403, 404}:
+    if response.status_code in {400, 401, 403}:
         return {}
     if response.status_code not in {200, 201}:
         raise ExchangeUnavailable
@@ -85,21 +85,49 @@ def _response(response: httpx.Response) -> dict[str, Any]:
     return data
 
 
-def _token(data: dict[str, Any], prefix: str) -> tuple[str, int]:
-    value, ttl = data.get("access_token"), data.get("expires_in")
+def _access_token(
+    data: dict[str, Any], *, audience: str, scope: str, issuer: str, max_ttl: int
+) -> tuple[str, int]:
+    """Check the wire contract on the trusted Auth response, never on caller claims.
+
+    Only Auth verifies incoming signatures. Bound the advertised lifetime by
+    both its response and the actual expiry, including time spent in Redis.
+    """
+    token = data.get("access_token")
+    ttl = data.get("expires_in")
     if (
-        not isinstance(value, str)
-        or not value.startswith(prefix)
-        or not value[len(prefix) :]
-        or not value.isascii()
-        or not value.isprintable()
-        or " " in value
+        not isinstance(token, str)
+        or not JWT_FORMAT.fullmatch(token)
         or type(ttl) is not int
-        or ttl <= 0
+        or not 0 < ttl <= max_ttl
         or data.get("token_type") != "Bearer"
+        or data.get("scope") != scope
+        or not isinstance(data.get("client_id"), str)
+        or not data["client_id"]
     ):
         raise ExchangeUnavailable
-    return value, ttl
+    try:
+        header, claims = (
+            json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+            for part in token.split(".")[:2]
+        )
+    except (ValueError, RecursionError):
+        raise ExchangeUnavailable from None
+    if (
+        not isinstance(header, dict)
+        or header.get("typ") != "at+jwt"
+        or header.get("alg") != "RS256"
+        or not isinstance(claims, dict)
+        or claims.get("aud") != audience
+        or claims.get("iss") != issuer
+        or type(claims.get("exp")) is not int
+        or claims["exp"] > time.time() + max_ttl + 30
+    ):
+        raise ExchangeUnavailable
+    expiry = min(claims["exp"], int(time.time()) + ttl)
+    if expiry <= time.time():
+        raise ExchangeUnavailable
+    return token, expiry
 
 
 class ExchangeProvider:
@@ -109,10 +137,6 @@ class ExchangeProvider:
         self.issuer = _origin(settings.server_url)
         self.resource = self.issuer + "/mcp"
         self.auth = _origin(settings.auth_base_url)
-        self.platform = _origin(
-            os.getenv("MCP_EXCHANGE_PLATFORM_ORIGIN", "https://platform.acedata.cloud")
-        )
-        self.internal = _origin(os.getenv("MCP_EXCHANGE_INTERNAL_ORIGIN", self.platform))
         self._workload = os.getenv("MCP_EXCHANGE_WORKLOAD_SECRET", "")
         if len(self._workload) < 32 or not settings.oauth_client_id:
             raise ValueError("Exchange requires a registered OAuth client and workload")
@@ -120,7 +144,7 @@ class ExchangeProvider:
             raise ValueError("Remove ambient API credentials from the exchange deployment")
         if not os.getenv("MCP_OAUTH_REDIS_URL"):
             raise ValueError("Exchange requires shared OAuth state")
-        self._state = OAuthStateStore("exchange-v1:" + self.resource)
+        self._state = OAuthStateStore("exchange-jwt-v1:" + self.resource)
         self.account = account
         self.scope = "platform.manage" if account else "api.invoke"
         self.target = "https://platform.acedata.cloud/" if account else "https://api.acedata.cloud/"
@@ -199,13 +223,9 @@ class ExchangeProvider:
                 return JSONResponse({"error": "invalid_grant"}, 400, headers=NO_STORE)
             grant = _response(
                 await client.post(
-                    self.platform + "/api/v1/credentials/mcp-grants/",
+                    self.auth + EXCHANGE_PATH,
                     headers={"Authorization": "Bearer " + jwt, "X-Ace-Workload": self._workload},
-                    json={
-                        "resource": self.resource,
-                        "client_id": pending["client_id"],
-                        "scope": MCP_SCOPE,
-                    },
+                    json={"audience": self.resource, "client_id": pending["client_id"]},
                 )
             )
         if not grant:
@@ -217,18 +237,26 @@ class ExchangeProvider:
                 403,
                 headers=NO_STORE,
             )
-        subject, ttl = _token(grant, SUBJECT_PREFIX)
+        subject, expiry = _access_token(
+            grant,
+            audience=self.resource,
+            issuer=self.issuer + "/",
+            scope=MCP_SCOPE,
+            max_ttl=15 * 86400,
+        )
+        if grant["client_id"] != pending["client_id"]:
+            raise ExchangeUnavailable
         code = AuthorizationCode(
             code=secrets.token_urlsafe(48),
             scopes=[MCP_SCOPE],
-            expires_at=time.time() + min(ttl, STATE_TTL_SECONDS),
+            expires_at=min(expiry, time.time() + STATE_TTL_SECONDS),
             client_id=pending["client_id"],
             code_challenge=pending["challenge"],
             redirect_uri=pending["redirect_uri"],
             redirect_uri_provided_explicitly=pending["explicit"],
             resource=self.resource,
         )
-        await self._state.put_code(code, json.dumps([subject, int(time.time()) + ttl]))
+        await self._state.put_code(code, json.dumps([subject, expiry]))
         redirect = pending["redirect_uri"]
         values = {"code": code.code}
         if pending["state"]:
@@ -278,40 +306,35 @@ class ExchangeProvider:
 
     async def load_access_token(self, token: str) -> AccessToken | None:
         set_request_api_token(None)
-        if not token.startswith(SUBJECT_PREFIX):
+        # Syntax is only a preflight. Auth authenticates M and authorizes
+        # this workload for exactly one downstream audience on every request.
+        if not JWT_FORMAT.fullmatch(token):
             return None
         async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
             data = _response(
                 await client.post(
-                    self.internal + "/internal/oauth2/token",
-                    headers={"X-Ace-Workload": self._workload},
-                    data={
-                        "grant_type": EXCHANGE_GRANT,
-                        "subject_token": token,
-                        "subject_token_type": ACCESS_TOKEN,
-                        "requested_token_type": ACCESS_TOKEN,
-                        "subject_resource": self.resource,
-                        "resource": self.target,
-                        "scope": self.scope,
-                    },
+                    self.auth + EXCHANGE_PATH,
+                    headers={"Authorization": "Bearer " + token, "X-Ace-Workload": self._workload},
+                    json={"audience": self.target},
                 )
             )
         if not data:
             return None
-        downstream, ttl = _token(data, "ace-management-v1." if self.account else "ace-session-v1.")
-        if (
-            data.get("scope") != self.scope
-            or data.get("issued_token_type") != ACCESS_TOKEN
-            or not isinstance(data.get("client_id"), str)
-            or not data["client_id"]
-            or ttl > 300
-        ):
+        downstream, expiry = _access_token(
+            data,
+            audience=self.target,
+            scope=self.scope,
+            issuer=self.auth,
+            max_ttl=300 if self.account else 3600,
+        )
+        outer_client = data.get("mcp_client_id")
+        if not isinstance(outer_client, str) or not outer_client:
             raise ExchangeUnavailable
         identity = AccessToken(
             token=token,
-            client_id=data["client_id"],
+            client_id=outer_client,
             scopes=[MCP_SCOPE],
-            expires_at=int(time.time()) + ttl,
+            expires_at=expiry,
             resource=self.resource,
         )
         set_request_api_token(downstream)
@@ -319,14 +342,14 @@ class ExchangeProvider:
 
     async def revoke_token(self, token: AccessToken | RefreshToken) -> None:
         set_request_api_token(None)
-        if isinstance(token, AccessToken) and token.token.startswith(SUBJECT_PREFIX):
+        if isinstance(token, AccessToken) and JWT_FORMAT.fullmatch(token.token):
             async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
                 response = await client.post(
-                    self.internal + "/internal/oauth2/revoke",
+                    self.auth + "/oauth2/revoke",
                     headers={"X-Ace-Workload": self._workload},
                     data={"token": token.token},
                 )
-            if response.status_code != 204:
+            if response.status_code != 200:
                 raise ExchangeUnavailable
 
 

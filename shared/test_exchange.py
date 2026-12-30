@@ -4,6 +4,7 @@ import asyncio
 import base64
 import hashlib
 import json
+import time
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
@@ -28,9 +29,27 @@ from shared import exchange
 WORKLOAD = "test-only-" * 4
 ORIGIN = "https://mcp.example.com"
 RESOURCE = ORIGIN + "/mcp"
-GRANT = "https://platform.acedata.cloud/api/v1/credentials/mcp-grants/"
-TOKEN = "https://exchange.example.com/internal/oauth2/token"
-SUBJECT = "ace-mcp-v1.test"
+AUTH = "https://auth.example.com"
+TOKEN = AUTH + "/api/v1/auth/exchange/"
+NOW = int(time.time())
+
+
+def token_fixture(issuer, audience, ttl, *, typ="at+jwt", alg="RS256", suffix="fixture"):
+    # Auth is the sole signing and verification service. These mock HTTP
+    # responses exercise only the MCP wire contract, not JWT verification.
+    def part(obj):
+        return base64.urlsafe_b64encode(json.dumps(obj).encode()).decode().rstrip("=")
+
+    return ".".join(
+        [
+            part({"typ": typ, "alg": alg}),
+            part({"aud": audience, "iss": issuer, "exp": NOW + ttl}),
+            suffix,
+        ]
+    )
+
+
+SUBJECT = token_fixture(ORIGIN + "/", RESOURCE, 3600)
 REDIRECT = "https://host.example.com/callback"
 VERIFIER = "a" * 64
 CHALLENGE = (
@@ -42,7 +61,6 @@ CHALLENGE = (
 def factory(monkeypatch):
     server = fakeredis.FakeServer()
     monkeypatch.setenv("MCP_EXCHANGE_WORKLOAD_SECRET", WORKLOAD)
-    monkeypatch.setenv("MCP_EXCHANGE_INTERNAL_ORIGIN", "https://exchange.example.com")
     monkeypatch.setenv("MCP_OAUTH_REDIS_URL", "redis://example.com")
     monkeypatch.setenv("MCP_OAUTH_STATE_KEY", "1" * 64)
     monkeypatch.setattr(
@@ -94,23 +112,36 @@ def callback(state):
     return Request({"type": "http", "query_string": f"state={state}&code=auth-code".encode()})
 
 
-def mock_grant(respx_mock):
+def mock_grant(respx_mock, **changes):
     respx_mock.post("https://auth.example.com/oauth2/token").respond(
         200, json={"access_token": "login-fixture"}
     )
-    return respx_mock.post(GRANT).respond(
-        201, json={"access_token": SUBJECT, "expires_in": 3600, "token_type": "Bearer"}
+    return respx_mock.post(TOKEN).respond(
+        200,
+        json={
+            "access_token": SUBJECT,
+            "expires_in": 3600,
+            "token_type": "Bearer",
+            "client_id": "host",
+            "scope": "mcp:access",
+            **changes,
+        },
     )
 
 
-def session(account=False):
+def session(account=False, suffix="fixture"):
     return {
-        "access_token": "ace-management-v1.demo" if account else "ace-session-v1.demo",
-        "expires_in": 300,
+        "access_token": token_fixture(
+            AUTH,
+            "https://platform.acedata.cloud/" if account else "https://api.acedata.cloud/",
+            300 if account else 3600,
+            suffix=suffix,
+        ),
+        "expires_in": 300 if account else 3600,
         "scope": "platform.manage" if account else "api.invoke",
-        "client_id": "host",
+        "client_id": "service",
+        "mcp_client_id": "host",
         "token_type": "Bearer",
-        "issued_token_type": exchange.ACCESS_TOKEN,
     }
 
 
@@ -151,9 +182,8 @@ async def test_cross_replica_pkce_grant_exchange_revocation(factory, account, re
     assert (await second.handle_callback(callback(state))).status_code == 400
     grant_request = grants.calls.last.request
     assert json.loads(grant_request.content) == {
-        "resource": RESOURCE,
+        "audience": RESOURCE,
         "client_id": "host",
-        "scope": "mcp:access",
     }
     assert grant_request.headers["authorization"] == "Bearer login-fixture"
     assert grant_request.headers["x-ace-workload"] == WORKLOAD
@@ -176,21 +206,14 @@ async def test_cross_replica_pkce_grant_exchange_revocation(factory, account, re
     assert identity.client_id == "host" and identity.resource == RESOURCE
     assert identity.token == SUBJECT
     assert get_request_api_token() == session(account)["access_token"]
-    form = parse_qs(route.calls.last.request.content.decode())
-    assert form == {
-        "subject_token": [SUBJECT],
-        "subject_token_type": [exchange.ACCESS_TOKEN],
-        "requested_token_type": [exchange.ACCESS_TOKEN],
-        "grant_type": [exchange.EXCHANGE_GRANT],
-        "subject_resource": [RESOURCE],
-        "resource": [second.target],
-        "scope": [second.scope],
-    }
-    assert "authorization" not in route.calls.last.request.headers
+    assert json.loads(route.calls.last.request.content) == {"audience": second.target}
+    assert route.calls.last.request.headers["authorization"] == "Bearer " + SUBJECT
     assert route.calls.last.request.headers["x-ace-workload"] == WORKLOAD
-    revoke = respx_mock.post("https://exchange.example.com/internal/oauth2/revoke").respond(204)
+    revoke = respx_mock.post(AUTH + "/oauth2/revoke").respond(200)
     await second.revoke_token(identity)
     assert parse_qs(revoke.calls.last.request.content.decode()) == {"token": [SUBJECT]}
+    assert revoke.calls.last.request.headers["x-ace-workload"] == WORKLOAD
+    assert "authorization" not in revoke.calls.last.request.headers
     route.respond(400, json={"error": "invalid_grant"})
     assert await first.load_access_token(SUBJECT) is None
     assert get_request_api_token() is None
@@ -207,18 +230,26 @@ async def test_scope_and_resource_are_fixed(factory, respx_mock):
     ):
         with pytest.raises(AuthorizeError):
             await provider.authorize(client_info(), authorize_params().model_copy(update=change))
-    for raw in ("legacy-key", "ace-session-v1.test", "platform-example"):
+    for raw in ("legacy-key", "wrong.syntax", "platform-example"):
         assert await provider.load_access_token(raw) is None
     assert len(respx_mock.calls) == 0
-    route = respx_mock.post(TOKEN)
+    route = respx_mock.post(TOKEN).respond(401)
+    assert await provider.load_access_token(SUBJECT) is None
+    assert route.call_count == 1
+    assert get_request_api_token() is None
     for change in (
         {"access_token": SUBJECT},
         {"scope": "platform.manage"},
-        {"expires_in": 301},
+        {"expires_in": 3601},
         {"expires_in": 0},
         {"token_type": "unknown"},
         {"client_id": None},
-        {"issued_token_type": "other"},
+        {"mcp_client_id": None},
+        {"access_token": token_fixture(AUTH, provider.target, -1)},
+        {"access_token": token_fixture(AUTH, provider.target, 60, typ="JWT")},
+        {"access_token": token_fixture("https://other.example", provider.target, 60)},
+        {"access_token": token_fixture(AUTH, "https://platform.acedata.cloud/", 60)},
+        {"access_token": "x.y.z"},
     ):
         route.respond(200, json={**session(), **change})
         with pytest.raises(exchange.ExchangeUnavailable):
@@ -231,10 +262,7 @@ async def test_concurrent_calls_isolated_without_process_cache(factory, respx_mo
     provider = factory()
 
     async def reply(request):
-        subject = parse_qs(request.content.decode())["subject_token"][0]
-        return httpx.Response(
-            200, json={**session(), "access_token": "ace-session-v1." + subject[-1]}
-        )
+        return httpx.Response(200, json=session(suffix=request.headers["authorization"][-1]))
 
     route = respx_mock.post(TOKEN).mock(side_effect=reply)
 
@@ -244,9 +272,9 @@ async def test_concurrent_calls_isolated_without_process_cache(factory, respx_mo
         return get_request_api_token()
 
     assert await asyncio.gather(call("a"), call("b"), call("a")) == [
-        "ace-session-v1.a",
-        "ace-session-v1.b",
-        "ace-session-v1.a",
+        session(suffix="a")["access_token"],
+        session(suffix="b")["access_token"],
+        session(suffix="a")["access_token"],
     ]
     assert route.call_count == 3 and get_request_api_token() is None
 
@@ -332,7 +360,7 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
         }
         response = await http.post("/mcp", headers=headers, json=request)
         assert response.status_code == 200
-        assert seen == ["ace-session-v1.demo"]
+        assert seen == [session()["access_token"]]
         assert get_request_api_token() is None
         route.respond(401)
         assert (await http.post("/mcp", headers=headers, json=request)).status_code == 401
@@ -341,3 +369,50 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
         assert error.status_code == 503
         assert "hidden details" not in error.text
         assert get_request_api_token() is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"access_token": token_fixture(ORIGIN, RESOURCE, 600)},
+        {"access_token": token_fixture(ORIGIN + "/", "https://other.example/mcp", 600)},
+        {"access_token": token_fixture(ORIGIN + "/", RESOURCE, 600, typ="JWT")},
+        {"access_token": token_fixture(ORIGIN + "/", RESOURCE, 600, alg="other")},
+        {"client_id": "someone-else"},
+        {"scope": "api.invoke"},
+        {"expires_in": 15 * 86400 + 1},
+    ],
+)
+async def test_wrong_auth_response_cannot_issue_mcp_code(factory, respx_mock, change):
+    provider = factory()
+    url = await provider.authorize(client_info(), authorize_params())
+    state = parse_qs(urlsplit(url).query)["state"][0]
+    mock_grant(respx_mock, **change)
+    with pytest.raises(exchange.ExchangeUnavailable):
+        await provider.handle_callback(callback(state))
+
+
+@pytest.mark.asyncio
+async def test_remaining_lifetime_survives_code_redemption(factory, respx_mock, monkeypatch):
+    provider = factory()
+    info = client_info()
+    url = await provider.authorize(info, authorize_params())
+    state = parse_qs(urlsplit(url).query)["state"][0]
+    mock_grant(respx_mock, access_token=token_fixture(ORIGIN + "/", RESOURCE, 120), expires_in=125)
+    monkeypatch.setattr(exchange, "time", SimpleNamespace(time=lambda: NOW))
+    response = await provider.handle_callback(callback(state))
+    code = parse_qs(urlsplit(response.headers["location"]).query)["code"][0]
+    loaded = await provider.load_authorization_code(info, code)
+    assert loaded.expires_at == NOW + 120
+    monkeypatch.setattr(exchange, "time", SimpleNamespace(time=lambda: NOW + 75))
+    redeemed = await provider.exchange_authorization_code(info, loaded)
+    assert redeemed.expires_in == 45
+
+
+@pytest.mark.asyncio
+async def test_account_token_lifetime_is_narrower(factory, respx_mock):
+    provider = factory(True)
+    respx_mock.post(TOKEN).respond(200, json={**session(True), "expires_in": 301})
+    with pytest.raises(exchange.ExchangeUnavailable):
+        await provider.load_access_token(SUBJECT)
