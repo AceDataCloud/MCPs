@@ -6,6 +6,11 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+if __package__:
+    from .sync_oauth import EXCHANGE_SERVERS
+else:
+    from sync_oauth import EXCHANGE_SERVERS
+
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM_TOKEN_EXEMPTION = "acedatacloud"
 
@@ -22,7 +27,7 @@ def main() -> None:
             server = (path.parent / "server.py").read_text()
             if "exchange_enabled" in server or (path.parent / "exchange.py").exists():
                 failures.append(f"{name}: keep account MCP on PlatformToken")
-        elif name == "suno":
+        elif name in EXCHANGE_SERVERS:
             server = (path.parent / "server.py").read_text()
             entry = (path.parents[1] / "main.py").read_text()
             if (
@@ -30,10 +35,17 @@ def main() -> None:
                 or "exchange_provider or AceDataCloudOAuthProvider()" not in server
                 or "apply_exchange(app, exchange_provider)" not in entry
                 or "serve_exchange(" in entry
+                or ("mcp.sse_app()" not in entry and "sse_routes(mcp," not in entry)
+                or "mcp.streamable_http_app()" not in entry
+                or '"/oauth/callback"' not in entry
+                or not (path.parent / "exchange.py").is_file()
             ):
                 failures.append(
                     f"{name}: exchange must use the existing HTTP entry point"
                 )
+
+        elif (path.parent / "exchange.py").exists():
+            failures.append(f"{name}: exchange requires an approved HTTP adapter")
 
         # The account MCP asks AuthBackend to resolve the current account's
         # delegable scopes for consent. Generation MCPs retain their fixed

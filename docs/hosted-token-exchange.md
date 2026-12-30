@@ -1,6 +1,16 @@
-# Hosted Suno MCP token exchange
+# Hosted generation MCP token exchange
 
-Suno is the first hosted server with credential-based routing. The Account server, local stdio and other services keep their existing flows. The public server address, discovery, health, server card, direct API keys, SSE transport and existing OAuth registration store remain in place.
+Suno and the single-resource services listed in
+[`EXCHANGE_SERVERS`](../scripts/sync_oauth.py) can accept a hosted MCP JWT and
+legacy API keys on the same public endpoint. Both settings are absent by default.
+Existing clients keep their keys until they explicitly reconnect. Local stdio,
+discovery, server cards, health probes, OAuth registration and callbacks keep
+their original routes and storage.
+
+The account MCP uses PlatformToken. HappyHorse and Midjourney retain independent
+adapters. Grok and OpenAI retain their extra HTTP profiles and original OAuth
+flow. Retired services and packages without hosted credential mappings do not
+receive the exchange module. Keep those deployments unchanged.
 
 ## Selection at OAuth consent
 
@@ -15,6 +25,14 @@ Suno is the first hosted server with credential-based routing. The Account serve
 | MCP access (M) | MCP origin with trailing slash | MCP URI ending in `/mcp` | `mcp:access` | 15 days |
 | API access (A) | Auth origin | `https://api.acedata.cloud/` | `api.invoke` | 1 hour |
 
+## HTTP compatibility
+
+The shared HTTP adapter keeps the SSE discovery resource at the issuer root.
+Only original API keys can enter `/sse` and `/messages/`. The SDK validates the
+`/mcp` resource on Streamable HTTP. A protected credential needs a client that
+sends this exact resource on both OAuth steps. If a legacy client cannot do so,
+keep its existing credential and do not start a new protected consent flow.
+
 ## API JWT cache
 
 Replicas share a short-lived entry in the existing OAuth Redis instance. The key hashes the complete MCP bearer, service identity, resource and endpoints. The encrypted value binds the API JWT and external client ID to that key. A hit never extends its lifetime. Concurrent misses for the same bearer share one exchange. An abandoned reservation expires after 15 seconds.
@@ -28,8 +46,17 @@ A successful MCP revocation replaces the entry with a rejection marker until M e
 - Leave both the workload secret and `MCP_TOKEN_EXCHANGE_ENABLED` absent to use the original deployment. Gateway requires Auth verification keys. Auth requires `API_TOKEN_EXCHANGE_ENABLED=true` and a matching client registration in `AUTH_EXCHANGE_CLIENTS_JSON` with the secret digest and exact resource. Keep the existing callback, OAuth client, encrypted Redis and state key. Do not supply an ambient API key.
 - Install `MCP_EXCHANGE_WORKLOAD_SECRET` from the secret manager first. Wait for all replicas to accept both forms before enabling new issuance with `MCP_TOKEN_EXCHANGE_ENABLED=true`. The effective cohort follows Platform's stored credential protection, including the existing `api-key-once` flag. Do not broaden that flag as part of this release.
 - To pause new exchange issuance, turn off the issuance switch while retaining readers, the secret and Auth registration for outstanding JWTs and codes. Do not remove readers until grants expire or are revoked. Never replay paid tools.
-- This hosted-only change uses a merge subject containing `[hosted-only]`. The sync job preserves the downstream image workflow. The Suno distribution workflow skips public releases for that subject.
+- Review service distribution separately before merging. The pilot's
+  `[hosted-only]` publishing exemption applies to Suno. Other service directories
+  can trigger their normal downstream sync and public release workflows.
+  No cluster configuration, GitHub workflow or distribution rule is changed here.
 
 ## Development
 
-Suno owns its OAuth adapter. Edit `shared/exchange.py` and run `python3 scripts/sync_oauth.py` to update the Suno package. Run `python3 scripts/sync_oauth.py --check`, `python3 scripts/check_oauth_contract.py`, `python3 -m unittest` and `PYTHONPATH=suno python -m pytest` with the Suno test dependencies installed.
+Edit `shared/oauth.py` for the common provider and `shared/exchange.py` for
+the exchange protocol. Run `python3 scripts/sync_oauth.py` to refresh package
+copies. The Suno pilot has its own `core/oauth.py`. Verify with
+`python3 scripts/sync_oauth.py --check`, `python3 scripts/check_oauth_contract.py`,
+`python3 -m unittest`, and `PYTHONPATH=aichat python -m pytest` with the test
+dependencies installed. The HTTP tests exercise the standard, Maestro and Tripo
+entry points using local ASGI transports.

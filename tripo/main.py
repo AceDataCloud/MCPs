@@ -13,7 +13,8 @@ from starlette.routing import BaseRoute, Mount, Route
 
 import tools  # noqa: F401
 from core.config import settings
-from core.server import mcp, oauth_provider
+from core.oauth import sse_routes
+from core.server import exchange_provider, mcp, oauth_provider
 from core.server_card import registered_tool_cards
 
 
@@ -54,10 +55,15 @@ def http_app() -> Starlette:
         Route("/health", health),
         Route("/.well-known/mcp/server-card.json", server_card),
         Route("/oauth/callback", oauth_provider.handle_callback),
-        *mcp.sse_app().routes,
+        *sse_routes(mcp, mixed=exchange_provider is not None),
         Mount("/", app=mcp.streamable_http_app()),
     ]
-    return Starlette(routes=routes, lifespan=lifespan)
+    app = Starlette(routes=routes, lifespan=lifespan)
+    if exchange_provider is not None:
+        from core.exchange import apply_exchange
+
+        apply_exchange(app, exchange_provider)
+    return app
 
 
 def main() -> None:
@@ -67,7 +73,9 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     if args.transport == "http":
-        uvicorn.run(http_app(), host="0.0.0.0", port=args.port)
+        uvicorn.run(
+            http_app(), host="0.0.0.0", port=args.port, access_log=exchange_provider is None
+        )
     else:
         settings.validate()
         mcp.run(transport="stdio")

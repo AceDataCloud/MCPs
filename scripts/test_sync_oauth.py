@@ -88,21 +88,40 @@ class SyncOAuthTests(unittest.TestCase):
         (self.root / STATE_SOURCE).write_text("VALUE = 3\n")
         self.assertEqual(len(sync(self.root, check=True)), len(STATE_SERVERS))
 
-    def test_exchange_provider_is_synced_only_to_suno(self):
-        self.assertIn("suno", LOCAL_SERVERS)
-        self.assertIn("suno", STATE_SERVERS)
-        self.assertIn("suno", DEPLOY_SERVERS)
+    def test_exchange_provider_is_limited_to_the_mixed_http_inventory(self):
         sync(self.root)
-        relative = Path("suno/core/exchange.py")
+        targets = {Path(server) / "core/exchange.py" for server in EXCHANGE_SERVERS}
         self.assertEqual(
-            list(self.root.glob("*/core/exchange.py")), [self.root / relative]
+            {p.relative_to(self.root) for p in self.root.glob("*/core/exchange.py")},
+            targets,
         )
-        self.assertEqual(
-            (self.root / relative).read_bytes(),
-            EXCHANGE_HEADER.encode() + (self.root / EXCHANGE_SOURCE).read_bytes(),
+        self.assertIn("suno", LOCAL_SERVERS)
+        self.assertIn("suno", EXCHANGE_SERVERS)
+        self.assertIn("suno", STATE_SERVERS)
+        self.assertTrue(set(SHARED_SERVERS) <= set(EXCHANGE_SERVERS))
+        self.assertTrue(set(EXCHANGE_SERVERS) <= set(DEPLOY_SERVERS))
+        self.assertTrue(
+            set(EXCHANGE_SERVERS).isdisjoint(
+                {
+                    "acedatacloud",
+                    "digitalhuman",
+                    "happyhorse",
+                    "midjourney",
+                    "grok",
+                    "openai",
+                    "hcaptcha",
+                    "image2text",
+                    "recaptcha",
+                    "sora",
+                    "turnstile",
+                }
+            )
         )
+        expected = EXCHANGE_HEADER.encode() + (self.root / EXCHANGE_SOURCE).read_bytes()
+        for path in targets:
+            self.assertEqual((self.root / path).read_bytes(), expected)
         (self.root / EXCHANGE_SOURCE).write_text("EXCHANGE = False\n")
-        self.assertEqual(sync(self.root, check=True), [relative])
+        self.assertEqual(set(sync(self.root, check=True)), targets)
 
     def test_shared_deploy_change_requires_all_consumers_to_update(self):
         sync(self.root)

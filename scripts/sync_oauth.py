@@ -26,41 +26,53 @@ SHARED_SERVERS = (
     "fish",
     "flux",
     "glm",
-    "grok",
     "hailuo",
-    "hcaptcha",
-    "image2text",
     "kling",
     "luma",
     "maestro",
     "minimax",
     "nanobanana",
-    "openai",
     "producer",
     "qwen-image",
-    "recaptcha",
     "seedance",
     "seedream",
     "serp",
     "shorturl",
-    "sora",
     "tripo",
-    "turnstile",
     "veo",
     "wan",
     "webextrator",
 )
 
+# Keep the previous provider in packages awaiting route support or a hosted
+# mapping, and in retired packages. Leave their previous copies unchanged.
+LEGACY_SERVERS = (
+    "grok",
+    "hcaptcha",
+    "image2text",
+    "openai",
+    "recaptcha",
+    "sora",
+    "turnstile",
+)
+
 # These implementations have different behavior and must not be overwritten.
 LOCAL_SERVERS = {
+    **dict.fromkeys(LEGACY_SERVERS, "previous hosted OAuth adapter"),
     "acedatacloud": "PlatformToken instead of an API Credential",
     "digitalhuman": "redirect validation and revoked-token tracking",
     "happyhorse": "redirect validation and revoked-token tracking",
     "midjourney": "distinct callback/token-exchange implementation",
     "suno": "mixed API key and token exchange callbacks",
 }
-EXCHANGE_SERVERS = ("suno",)
-STATE_SERVERS = (*SHARED_SERVERS, "digitalhuman", "happyhorse", "midjourney", "suno")
+EXCHANGE_SERVERS = (*SHARED_SERVERS, "suno")
+STATE_SERVERS = (
+    *EXCHANGE_SERVERS,
+    *LEGACY_SERVERS,
+    "digitalhuman",
+    "happyhorse",
+    "midjourney",
+)
 DEPLOY_SERVERS = tuple(
     server
     for server in STATE_SERVERS
