@@ -54,10 +54,8 @@ A successful MCP revocation replaces the entry with a rejection marker until M e
 - Leave both the workload secret and `MCP_TOKEN_EXCHANGE_ENABLED` absent to use the original deployment. Gateway requires Auth verification keys. Auth requires `API_TOKEN_EXCHANGE_ENABLED=true` and a matching client registration in `AUTH_EXCHANGE_CLIENTS_JSON` with the secret digest and exact resource. Keep the existing callback, OAuth client, encrypted Redis and state key. Do not supply an ambient API key.
 - Install `MCP_EXCHANGE_WORKLOAD_SECRET` from the secret manager first. Wait for all replicas to accept both forms before enabling new issuance with `MCP_TOKEN_EXCHANGE_ENABLED=true`. The effective cohort follows Platform's stored credential protection, including the existing `api-key-once` flag. Do not broaden that flag as part of this release.
 - To pause new exchange issuance, turn off the issuance switch while retaining readers, the secret and Auth registration for outstanding JWTs and codes. Do not remove readers until grants expire or are revoked. Never replay paid tools.
-- Review service distribution separately before merging. The pilot's
-  `[hosted-only]` publishing exemption applies to Suno. Other service directories
-  can trigger their normal downstream sync and public release workflows.
-  No cluster configuration, GitHub workflow or distribution rule is changed here.
+- Use a squash subject beginning with `[hosted-only]` on the parent and each service PR. The parent marker skips whole-repository synchronization. Apply the reviewed files in separate service PRs. Preserve service-owned build workflows and verify that the distribution build and all dependent jobs are skipped. An explicit manual sync or publish is independent of these push guards.
+- The image workflows build Linux amd64 containers and annotate each index with its source commit. Verify the merged tree, workflow, pushed image digest and running replicas before enabling issuance. Do not apply legacy cluster scripts or publish client packages to roll out a hosted pilot.
 
 ## Development
 

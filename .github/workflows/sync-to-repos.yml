@@ -17,6 +17,9 @@ on:
 
 jobs:
   detect-changes:
+    # Hosted-only deployments ship through reviewed service PRs. A full
+    # sync would overwrite repository-owned files and publish distributions.
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[hosted-only]')
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.changes.outputs.matrix }}
