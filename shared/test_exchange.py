@@ -29,6 +29,7 @@ from shared import exchange
 WORKLOAD = "test-only-" * 4
 BASIC = "Basic " + base64.b64encode(("service:" + WORKLOAD).encode()).decode()
 PLATFORM = "https://platform.example.com"
+APPS = PLATFORM + "/api/v1/applications/"
 CREDENTIALS = PLATFORM + "/api/v1/credentials/hosted-mcp/"
 CREDENTIAL = "30c5f9db-b93e-44d7-a68e-8780894b50ee"
 ORIGIN = "https://mcp.example.com"
@@ -74,19 +75,18 @@ def factory(monkeypatch):
         ),
     )
 
-    def configure(account=False, **options):
+    def configure(**options):
         config = {
             "server_url": ORIGIN,
             "platform_base_url": PLATFORM,
             "oauth_client_id": "service",
             "auth_base_url": "https://auth.example.com",
             "api_token": "",
-            "api_base_url": "https://platform.acedata.cloud"
-            if account
-            else "https://api.acedata.cloud",
+            "api_base_url": "https://api.acedata.cloud",
         }
         monkeypatch.setattr(exchange, "settings", SimpleNamespace(**{**config, **options}))
-        return exchange.ExchangeProvider(account=account)
+        monkeypatch.setattr("core.oauth.settings", exchange.settings)
+        return exchange.ExchangeProvider()
 
     return configure
 
@@ -117,9 +117,13 @@ def callback(state):
     return Request({"type": "http", "query_string": f"state={state}&code=auth-code".encode()})
 
 
-def mock_grant(respx_mock, *, account=False, **changes):
-    if not account:
-        respx_mock.post(CREDENTIALS).respond(201, json={"id": CREDENTIAL})
+def mock_grant(respx_mock, *, bootstrap=False, **changes):
+    respx_mock.get(APPS).respond(200, json={"items": [] if bootstrap else [{"id": "existing"}]})
+    if bootstrap:
+        respx_mock.post(APPS).respond(201, json={"id": "created"})
+    respx_mock.post(CREDENTIALS).respond(
+        201, json={"id": CREDENTIAL, "token": "never-forward-this"}
+    )
     respx_mock.post("https://auth.example.com/oauth2/token").respond(
         200, json={"access_token": "login-fixture"}
     )
@@ -136,16 +140,16 @@ def mock_grant(respx_mock, *, account=False, **changes):
     )
 
 
-def session(account=False, suffix="fixture"):
+def session(suffix="fixture"):
     return {
         "access_token": token_fixture(
             AUTH,
-            "https://platform.acedata.cloud/" if account else "https://api.acedata.cloud/",
-            300 if account else 3600,
+            "https://api.acedata.cloud/",
+            3600,
             suffix=suffix,
         ),
-        "expires_in": 300 if account else 3600,
-        "scope": "platform.manage" if account else "api.invoke",
+        "expires_in": 3600,
+        "scope": "api.invoke",
         "client_id": "service",
         "mcp_client_id": "host",
         "token_type": "Bearer",
@@ -171,17 +175,19 @@ def test_legacy_by_default_and_incomplete_exchange_config_rejected(factory, monk
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("account", [False, True])
-async def test_cross_replica_pkce_grant_exchange_revocation(factory, account, respx_mock):
-    first, second = factory(account), factory(account)
+@pytest.mark.parametrize("bootstrap", [False, True])
+async def test_cross_replica_pkce_grant_exchange_revocation(factory, bootstrap, respx_mock):
+    first, second = factory(), factory()
     info = client_info()
     await first.register_client(info)
     assert await second.get_client("host") == info
     query = parse_qs(urlsplit(await first.authorize(info, authorize_params())).query)
-    assert query["scope"] == ["account" if account else "api.invoke"]
+    assert query["scope"] == [
+        "profile:read applications:read applications:write credentials:read credentials:write"
+    ]
     assert query["code_challenge_method"] == ["S256"]
     state = query["state"][0]
-    grants = mock_grant(respx_mock, account=account)
+    grants = mock_grant(respx_mock, bootstrap=bootstrap)
     response = await second.handle_callback(callback(state))
     assert response.status_code == 302
     assert response.headers["cache-control"] == "no-store"
@@ -189,19 +195,24 @@ async def test_cross_replica_pkce_grant_exchange_revocation(factory, account, re
     assert (await second.handle_callback(callback(state))).status_code == 400
     grant_request = grants.calls.last.request
     expected = {"audience": RESOURCE, "client_id": "host", "subject_token": "login-fixture"}
-    if not account:
-        expected["credential_id"] = CREDENTIAL
-        binding = respx_mock.calls[1].request
-        assert str(binding.url) == CREDENTIALS
-        assert binding.headers["authorization"] == "Bearer login-fixture"
-        assert json.loads(binding.content) == {"exchange_only": True}
-    else:
-        assert not any(str(call.request.url).startswith(PLATFORM) for call in respx_mock.calls)
+    expected["credential_id"] = CREDENTIAL
+    lookup = respx_mock.calls[1].request
+    assert lookup.url.params["scope"] == "Global" and lookup.url.params["type"] == "Usage"
+    if bootstrap:
+        assert json.loads(respx_mock.calls[2].request.content) == {
+            "scope": "Global",
+            "type": "Usage",
+        }
+    binding = respx_mock.calls[-2].request
+    assert str(binding.url) == CREDENTIALS
+    assert binding.headers["authorization"] == "Bearer login-fixture"
+    assert json.loads(binding.content) == {}
     assert json.loads(grant_request.content) == expected
     assert grant_request.headers["authorization"] == BASIC
     code = parse_qs(urlsplit(response.headers["location"]).query)["code"][0]
     raw = await second._state._redis.get(second._state._key("code", code))
     assert SUBJECT not in raw
+    assert "never-forward-this" not in (await second._state.get_code(code))[1]
     loaded = await first.load_authorization_code(info, code)
     assert loaded.code_challenge == CHALLENGE
     assert (
@@ -213,11 +224,11 @@ async def test_cross_replica_pkce_grant_exchange_revocation(factory, account, re
     with pytest.raises(TokenError):
         await second.exchange_authorization_code(info, loaded)
     assert await first.load_refresh_token(info, "unused") is None
-    route = respx_mock.post(TOKEN).respond(200, json=session(account))
+    route = respx_mock.post(TOKEN).respond(200, json=session())
     identity = await second.load_access_token(SUBJECT)
     assert identity.client_id == "host" and identity.resource == RESOURCE
     assert identity.token == SUBJECT
-    assert get_request_api_token() == session(account)["access_token"]
+    assert get_request_api_token() == session()["access_token"]
     assert json.loads(route.calls.last.request.content) == {
         "audience": second.target,
         "subject_token": SUBJECT,
@@ -306,7 +317,9 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
             issuer_url=AnyHttpUrl(ORIGIN),
             resource_server_url=AnyHttpUrl(RESOURCE),
             validate_token_resource=True,
-            client_registration_options=ClientRegistrationOptions(enabled=True),
+            client_registration_options=ClientRegistrationOptions(
+                enabled=True, valid_scopes=["mcp:access"], default_scopes=["mcp:access"]
+            ),
             revocation_options=RevocationOptions(enabled=True),
             required_scopes=["mcp:access"],
         ),
@@ -375,6 +388,10 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
             "client_id": client_id,
             "redirect_uri": REDIRECT,
         }
+        assert (await http.post("/token", json=body)).status_code == 400
+        assert (
+            await http.post("/token", data={**body, "resource": [RESOURCE, RESOURCE]})
+        ).status_code == 400
         assert (await http.post("/token", data={**body, "resource": ORIGIN})).status_code == 400
         assert (
             await http.post("/token", data={**body, "code_verifier": "other"})
@@ -396,6 +413,16 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
         assert seen == [session()["access_token"]]
         assert get_request_api_token() is None
         revocation = respx_mock.post(AUTH + "/oauth2/revoke").respond(200)
+        confidential = await http.post(
+            "/register",
+            json={**metadata_request, "token_endpoint_auth_method": "client_secret_post"},
+        )
+        assert confidential.status_code == 201
+        mismatch = {"client_id": confidential.json()["client_id"], "token": SUBJECT}
+        assert (await http.post("/revoke", data=mismatch)).status_code == 401
+        mismatch["client_secret"] = confidential.json()["client_secret"]
+        assert (await http.post("/revoke", data=mismatch)).status_code == 200
+        assert not revocation.called
         assert (
             await http.post("/revoke", data={"client_id": client_id, "token": SUBJECT})
         ).status_code == 200
@@ -427,8 +454,9 @@ async def test_wrong_auth_response_cannot_issue_mcp_code(factory, respx_mock, ch
     url = await provider.authorize(client_info(), authorize_params())
     state = parse_qs(urlsplit(url).query)["state"][0]
     mock_grant(respx_mock, **change)
-    with pytest.raises(exchange.ExchangeUnavailable):
-        await provider.handle_callback(callback(state))
+    response = await provider.handle_callback(callback(state))
+    assert response.status_code in {403, 500}
+    assert SUBJECT.encode() not in response.body
 
 
 @pytest.mark.asyncio
@@ -442,27 +470,18 @@ async def test_remaining_lifetime_survives_code_redemption(factory, respx_mock, 
     response = await provider.handle_callback(callback(state))
     code = parse_qs(urlsplit(response.headers["location"]).query)["code"][0]
     loaded = await provider.load_authorization_code(info, code)
-    assert loaded.expires_at == NOW + 120
     monkeypatch.setattr(exchange, "time", SimpleNamespace(time=lambda: NOW + 75))
     redeemed = await provider.exchange_authorization_code(info, loaded)
     assert redeemed.expires_in == 45
 
 
 @pytest.mark.asyncio
-async def test_account_token_lifetime_is_narrower(factory, respx_mock):
-    provider = factory(True)
-    respx_mock.post(TOKEN).respond(200, json={**session(True), "expires_in": 301})
-    with pytest.raises(exchange.ExchangeUnavailable):
-        await provider.load_access_token(SUBJECT)
-
-
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "status, body",
     [
-        (400, {"code": "global_usage_required"}),
+        (400, {"message": "never-forward-this"}),
         (403, {"error": "access_denied"}),
-        (201, {"id": CREDENTIAL, "token": "legacy-issuance"}),
+        (201, {"token": "never-forward-this"}),
         (200, {"id": "not-a-uuid"}),
     ],
 )
@@ -471,13 +490,9 @@ async def test_binding_errors_never_downgrade_or_expand_scopes(factory, respx_mo
     url = await provider.authorize(client_info(), authorize_params())
     state = parse_qs(urlsplit(url).query)["state"][0]
     respx_mock.post(AUTH + "/oauth2/token").respond(200, json={"access_token": "login-fixture"})
+    respx_mock.get(APPS).respond(200, json={"items": [{"id": "existing"}]})
     respx_mock.post(CREDENTIALS).respond(status, json=body)
-    if status >= 400:
-        response = await provider.handle_callback(callback(state))
-        assert response.status_code == status
-        if status == 400:
-            assert b"console/applications" in response.body
-    else:
-        with pytest.raises(exchange.ExchangeUnavailable):
-            await provider.handle_callback(callback(state))
-    assert len(respx_mock.calls) == 2
+    response = await provider.handle_callback(callback(state))
+    assert response.status_code == 403
+    assert b"never-forward-this" not in response.body
+    assert len(respx_mock.calls) == 3

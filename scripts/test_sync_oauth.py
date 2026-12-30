@@ -83,8 +83,9 @@ class SyncOAuthTests(unittest.TestCase):
         (self.root / STATE_SOURCE).write_text("VALUE = 3\n")
         self.assertEqual(len(sync(self.root, check=True)), len(STATE_SERVERS))
 
-    def test_exchange_provider_is_synced_to_every_package(self):
+    def test_exchange_provider_is_synced_only_to_generation_packages(self):
         sync(self.root)
+        self.assertFalse((self.root / "acedatacloud/core/exchange.py").exists())
         (self.root / EXCHANGE_SOURCE).write_text("EXCHANGE = False\n")
         self.assertEqual(len(sync(self.root, check=True)), len(STATE_SERVERS))
 

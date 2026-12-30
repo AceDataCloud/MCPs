@@ -57,12 +57,12 @@ LOCAL_SERVERS = {
     "happyhorse": "redirect validation and revoked-token tracking",
     "midjourney": "distinct callback/token-exchange implementation",
 }
-STATE_SERVERS = (*SHARED_SERVERS, *LOCAL_SERVERS)
+STATE_SERVERS = (*SHARED_SERVERS, "digitalhuman", "happyhorse", "midjourney")
 DEPLOY_SERVERS = tuple(
     server
     for server in STATE_SERVERS
     if server
-    not in {"acedatacloud", "digitalhuman", "hcaptcha", "image2text", "recaptcha", "sora", "turnstile"}
+    not in {"digitalhuman", "hcaptcha", "image2text", "recaptcha", "sora", "turnstile"}
 )
 
 

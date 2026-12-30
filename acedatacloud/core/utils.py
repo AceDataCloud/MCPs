@@ -117,15 +117,3 @@ def _masked_value(value: Any) -> Any:
 
 def _escape_pointer(value: str) -> str:
     return str(value).replace("~", "~0").replace("/", "~1")
-
-
-def console_issuance(*, platform: bool = False) -> str:
-    """Do not create a secret whose only copy would be inside a tool response."""
-    page = "platform-tokens" if platform else "credentials"
-    return dumps(
-        {
-            "status": "console_required",
-            "message": "No changes were made. Complete issuance in the console and save the secret there.",
-            "url": f"https://platform.acedata.cloud/console/{page}",
-        }
-    )

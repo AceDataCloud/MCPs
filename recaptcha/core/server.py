@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 mcp_kwargs: dict = {"host": "0.0.0.0"}
 oauth_provider = None
 
-exchange_provider = ExchangeProvider(account=False) if exchange_enabled() else None
+exchange_provider = ExchangeProvider() if exchange_enabled() else None
 
 if settings.server_url:
     from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions

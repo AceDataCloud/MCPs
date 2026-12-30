@@ -11,9 +11,8 @@ from pydantic import Field
 
 from core.client import client
 from core.exceptions import PlatformError
-from core.exchange import exchange_enabled
 from core.server import mcp
-from core.utils import confirmation_required, console_issuance, dumps, error_json
+from core.utils import confirmation_required, dumps, error_json
 from tools.user.credentials import (
     acedatacloud_create_credential,
     acedatacloud_delete_credential,
@@ -38,8 +37,6 @@ async def acedatacloud_create_platform_token(
 
     The full token is returned ONLY on creation — store it immediately.
     """
-    if exchange_enabled():
-        return console_issuance(platform=True)
     if not confirm:
         return confirmation_required("POST /platform-tokens/", {})
     try:

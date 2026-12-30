@@ -7,9 +7,8 @@ from pydantic import Field
 
 from core.client import client, get_request_user_id
 from core.exceptions import PlatformError
-from core.exchange import exchange_enabled
 from core.server import mcp
-from core.utils import confirmation_required, console_issuance, dumps, error_json
+from core.utils import confirmation_required, dumps, error_json
 
 AllowedIPs = Annotated[
     list[str] | None,
@@ -98,8 +97,6 @@ async def acedatacloud_create_credential(
         allowed_api_ids=allowed_api_ids,
         allowed_ips=allowed_ips,
     )
-    if exchange_enabled():
-        return console_issuance()
     if not confirm:
         return confirmation_required("POST /credentials/", body)
     try:
@@ -167,8 +164,6 @@ async def acedatacloud_rotate_credential(
     ] = False,
 ) -> str:
     """Rotate a credential token/password and disclose the new value once."""
-    if exchange_enabled():
-        return console_issuance()
     endpoint = f"/credentials/{credential_id}/rotate/"
     if not confirm:
         return confirmation_required(f"POST {endpoint}", {"credential_id": credential_id})
