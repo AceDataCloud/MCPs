@@ -67,6 +67,15 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     if args.transport == "http":
+        from core.server import exchange_provider
+
+        if exchange_provider is not None:
+            from core.exchange import serve_exchange
+
+            serve_exchange(mcp, exchange_provider, args.port)
+            return
+
+    if args.transport == "http":
         uvicorn.run(http_app(), host="0.0.0.0", port=args.port)
     else:
         settings.validate()

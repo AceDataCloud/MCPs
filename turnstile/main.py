@@ -100,6 +100,15 @@ Environment Variables:
     safe_print("=" * 50)
     safe_print("")
 
+    if args.transport == "http":
+        from core.server import exchange_provider
+
+        if exchange_provider is not None:
+            from core.exchange import serve_exchange
+
+            serve_exchange(mcp, exchange_provider, args.port)
+            return
+
     try:
         if args.transport == "http":
             import contextlib

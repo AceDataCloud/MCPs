@@ -119,6 +119,15 @@ Environment Variables:
     safe_print("  [OK] Tools and prompts loaded")
     safe_print("")
     # Run the server
+    if args.transport == "http":
+        from core.server import exchange_provider
+
+        if exchange_provider is not None:
+            from core.exchange import serve_exchange
+
+            serve_exchange(mcp, exchange_provider, args.port)
+            return
+
     try:
         if args.transport == "http":
             import contextlib
