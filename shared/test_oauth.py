@@ -95,9 +95,9 @@ async def test_pkce_callback_and_single_use_durable_token(provider, client, resp
     respx_mock.get("https://platform.example.com/api/v1/applications/").respond(
         200, json={"items": [{"id": "global-app"}]}
     )
-    respx_mock.post("https://platform.example.com/api/v1/credentials/hosted-mcp/").respond(
-        201, json={"id": "credential", "token": "durable-token"}
-    )
+    respx_mock.post(
+        "https://platform.example.com/api/v1/credentials/hosted-mcp/"
+    ).respond(201, json={"id": "credential", "token": "durable-token"})
     response = await provider.handle_callback(callback(state))
     assert response.status_code == 302
     redirect = parse_qs(urlsplit(response.headers["location"]).query)
@@ -158,6 +158,20 @@ async def test_callback_preserves_exchange_and_credential_errors(
     respx_mock.post("https://platform.example.com/api/v1/applications/").respond(403)
     response = await provider.handle_callback(callback(await authorize()))
     assert response.status_code == 403
+
+    respx_mock.get("https://platform.example.com/api/v1/applications/").respond(
+        200, json={"items": [{"id": "global-usage"}]}
+    )
+    respx_mock.post(
+        "https://platform.example.com/api/v1/credentials/hosted-mcp/"
+    ).respond(
+        400, json={"detail": ["Exactly one active Global application is required."]}
+    )
+    response = await provider.handle_callback(callback(await authorize()))
+    assert response.status_code == 403
+    message = json.loads(response.body)["error"]
+    assert "contact support" in message
+    assert "api key" not in message.lower()
 
 
 @pytest.mark.asyncio
