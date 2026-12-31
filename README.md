@@ -51,7 +51,7 @@ For operators, see [Hosted MCP token exchange](docs/hosted-token-exchange.md) fo
 
 Each service README describes its supported connection methods. For the verified hosted servers, add the HTTPS MCP URL and use your client's OAuth flow, or use an API credential only when an explicit Bearer header is needed. Local stdio packages need an API credential even though the server process runs on your machine. [Suno](suno/README.md) shows the full music-generation flow; other READMEs use their own endpoint and tool names.
 
-Two exceptions matter: [AceDataCloudMCP](acedatacloud/README.md) manages the account and uses a **platform token**, while [DiscordBotMCP](discord-bot/README.md) connects to a user's deployed Discord Agent Proxy and uses that proxy's URL and token. Dreamina provides a local stdio package. Digital Human is withdrawn from public discovery because its backend service and guide are private. hCaptcha, Image2Text, reCAPTCHA and Turnstile document local setup. Sora remains retired.
+Two exceptions matter: [AceDataCloudMCP](acedatacloud/README.md) manages the account and uses a **platform token**, while [DiscordBotMCP](discord-bot/README.md) connects to a user's deployed Discord Agent Proxy and uses that proxy's URL and token. Dreamina provides a local stdio package. hCaptcha, Image2Text, reCAPTCHA and Turnstile document local setup.
 
 ## Obtain the right credential
 
@@ -60,13 +60,6 @@ For generation/search API keys, follow the illustrated [application-key steps](s
 Trial accounts can submit concurrent requests, subject to balance, key limits and API rate limits. Pending Credits reservations can reduce the available balance. After a timeout, query the original task rather than submitting it again. See [concurrency and Credits reservations](acedatacloud/README.md#concurrency-and-credits-reservations).
 
 The account-management server uses [Account Tokens](https://platform.acedata.cloud/console/platform-tokens?utm_source=github&utm_medium=referral&utm_campaign=evergreen) instead; see its [creation steps](acedatacloud/README.md#explicit-platform-token). Hosted OAuth users follow browser sign-in instead of copying a key. The Discord Agent Proxy uses the URL and token issued by that deployment, as explained in [its prerequisites](discord-bot/README.md#prerequisites).
-
-## Retired
-
-| Directory | Standalone Repo | PyPI Package | Status |
-|---|---|---|---|
-| `sora/` | [SoraMCP](https://github.com/AceDataCloud/SoraMCP) | [mcp-sora](https://pypi.org/project/mcp-sora/) | Retired; retained for historical reference |
-| `digitalhuman/` | [DigitalHumanMCP](https://github.com/AceDataCloud/DigitalHumanMCP) | `mcp-digitalhuman` | Withdrawn; backend service and guide are private; source mirroring disabled |
 
 ## Service discovery in the official MCP Registry
 
@@ -270,8 +263,8 @@ also trigger the existing test, build, and standalone-repository sync matrices.
 The copies are distribution artifacts: each server still runs and builds from
 its own directory, with no new dependency or shared service to deploy.
 
-`acedatacloud` keeps its PlatformToken flow. `digitalhuman` and `happyhorse` keep
-their additional redirect validation and revoked-token tracking. `midjourney`
+`acedatacloud` keeps its PlatformToken flow. `happyhorse` keeps
+its additional redirect validation and revoked-token tracking. `midjourney`
 keeps its distinct callback and token exchange implementation. Suno retains its
 pilot adapter. Packages in `LEGACY_SERVERS` retain their previous OAuth adapters
 where hosted mappings are missing or the service has retired. The sync script only generates
@@ -312,7 +305,7 @@ Each MCP package keeps its existing `pytest` test-discovery configuration.
 The shared key-creation steps live in `scripts/token_onboarding.py`; marked sections are refreshed for each distribution channel, including the VS Code bundle. The same guide is rendered into each JetBrains `plugin.xml` description because Marketplace displays that descriptor rather than the repository README. Edit the surrounding package tutorial in `README.md`, then run `python3 scripts/marketing_readmes.py`.
 Keep the service overview, MCP connection instructions and first tool check at the top of a service README. Add client-specific installation steps or links under **Client setup**. The same source generates `README.pypi.md`; the package metadata selects that file.
 All active entries in `scripts/mcp_catalog.json` participate, including available
-VS Code and JetBrains READMEs. Sora remains retired. Code examples and MCP/API
+VS Code and JetBrains READMEs. Code examples and MCP/API
 protocol URLs are not marketing links and remain unchanged.
 
 Channel rules come from the `links` projection of the single

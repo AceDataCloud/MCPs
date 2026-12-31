@@ -144,7 +144,6 @@ def render_plugin(directory, catalog, rules, native=None, descriptor_text=None):
     title = xml.findtext("name")
     settings = xml.find(".//applicationConfigurable").attrib["displayName"]
     if catalog[alias]["status"] == "retired":
-        yield from retired(directory, text)
         return
     account = alias == "acedatacloud"
     docs, _ = documentation_target(catalog[alias])
@@ -298,29 +297,3 @@ def render_plugin(directory, catalog, rules, native=None, descriptor_text=None):
                 catalog,
             ),
         )
-
-
-def retired(directory, text):
-    title = "Sora MCP"
-    en = "Ace Data Cloud has retired this integration and its hosted endpoint. Keep any previously downloaded media. Existing task IDs belong to the original service. For a new video, choose a supported video service and check its inputs and pricing."
-    zh = "Ace Data Cloud 已停用该集成及其托管端点。请保留已下载的作品。旧任务 ID 仅适用于原服务。新的视频任务可选择在用服务，请先核对所需输入及价格。"
-    docs = "https://platform.acedata.cloud/documents/seedance-mcp"
-    desc = f'<p>{en}</p><p><a href="{docs}">Seedance guide</a></p>'
-    yield (
-        directory / "src/main/resources/META-INF/plugin.xml",
-        re.sub(
-            r"(<description>\s*<!\[CDATA\[).*?(\]\]>\s*</description>)",
-            lambda m: m[1] + desc + m[2],
-            text,
-            count=1,
-            flags=re.S,
-        ),
-    )
-    yield (
-        directory / "README.md",
-        f"# {title} (retired)\n\n[简体中文](README.zh-CN.md)\n\n{en}\n\n[Historical integration](../README.md) · [Seedance guide]({docs})\n",
-    )
-    yield (
-        directory / "README.zh-CN.md",
-        f"# {title}（已退役）\n\n[English](README.md)\n\n{zh}\n\n[历史集成](../README.md) · [Seedance 服务说明]({docs})\n",
-    )

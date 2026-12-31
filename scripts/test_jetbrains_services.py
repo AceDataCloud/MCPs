@@ -21,7 +21,6 @@ class JetBrainsServiceTest(unittest.TestCase):
         )
         expected_dirs = {s["directory"] for s in SERVICES}
         expected_dirs.update(f"{alias}/jetbrains" for alias in assistant)
-        expected_dirs.add("sora/jetbrains")
         descriptors = list(
             ROOT.glob("*/jetbrains*/src/main/resources/META-INF/plugin.xml")
         )
@@ -37,12 +36,6 @@ class JetBrainsServiceTest(unittest.TestCase):
                 for name in ("README.md", "README.zh-CN.md")
             ]
             with self.subTest(plugin=xml.findtext("id")):
-                if directory.parent.name == "sora":
-                    self.assertIn("retired", description)
-                    self.assertIn("已退役", docs[1])
-                    for text in (*docs, description):
-                        self.assertNotIn("Copy HTTP Config", text)
-                    continue
                 configurable = next(
                     (directory / "src/main/kotlin").rglob("*SettingsConfigurable.kt")
                 ).read_text()
