@@ -65,8 +65,6 @@ The account-management server uses [Account Tokens](https://platform.acedata.clo
 
 | Directory | Standalone Repo | PyPI Package | Status |
 |---|---|---|---|
-| `sora/` | [SoraMCP](https://github.com/AceDataCloud/SoraMCP) | [mcp-sora](https://pypi.org/project/mcp-sora/) | Retired; retained for historical reference |
-| `digitalhuman/` | [DigitalHumanMCP](https://github.com/AceDataCloud/DigitalHumanMCP) | `mcp-digitalhuman` | Withdrawn; backend service and guide are private; source mirroring disabled |
 
 ## Service discovery in the official MCP Registry
 

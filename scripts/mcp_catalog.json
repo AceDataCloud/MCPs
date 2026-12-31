@@ -38,22 +38,6 @@
         }
       }
     },
-    "digitalhuman": {
-      "status": "retired",
-      "note": "Withdrawn from public MCP discovery and source mirroring: Backend service and guide are private. Preserve historical SDK code; do not republish.",
-      "type": "document",
-      "alias": "digitalhuman",
-      "runtime_icon": "registry",
-      "registry": {
-        "title": "Digital Human",
-        "description": "Create lip-synced videos and voice clips from authorized media, and check existing tasks.",
-        "icon": {
-          "src": "https://cdn.acedata.cloud/uploads/1083534c-b49d-4242-899e-b0d9190dddbc",
-          "mimeType": "image/png"
-        },
-        "local_only": true
-      }
-    },
     "discord-bot": {
       "status": "active",
       "type": "document",
@@ -381,9 +365,6 @@
         },
         "local_only": true
       }
-    },
-    "sora": {
-      "status": "retired"
     },
     "suno": {
       "status": "active",

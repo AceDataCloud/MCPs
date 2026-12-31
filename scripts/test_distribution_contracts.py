@@ -12,39 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DistributionContractsTest(unittest.TestCase):
-    def test_private_digitalhuman_is_not_mirrored_or_projected_as_active(self):
-        from scripts.mcp_catalog import documentation_target, load_catalog
-        from scripts.registry_metadata import outputs
-        from scripts.runtime_metadata import runtime_icons
-
-        catalog = load_catalog()
-        self.assertEqual(catalog["digitalhuman"]["status"], "retired")
-        self.assertEqual(documentation_target(catalog["digitalhuman"]), (None, None))
-        self.assertNotRegex((ROOT / "sync.yaml").read_text(), r"(?m)^  digitalhuman:")
-        self.assertNotIn("digitalhuman", runtime_icons(catalog))
-        self.assertNotIn("digitalhuman", {path.parent.name for path, _ in outputs()})
-        self.assertNotIn(
-            "ace-digitalhuman",
-            json.loads((ROOT / "zed/local.settings.json").read_text())["context_servers"],
-        )
-        self.assertNotIn(
-            "Documentation",
-            tomllib.loads((ROOT / "digitalhuman/pyproject.toml").read_text())["project"]["urls"],
-        )
-        for filename in ("README.md", "README.pypi.md", "server.json"):
-            self.assertNotIn(
-                "/documents/digitalhuman", (ROOT / "digitalhuman" / filename).read_text()
-            )
-
-    def test_retired_sora_cannot_publish_or_redeploy_on_source_sync(self):
-        for workflow, job in (("publish.yml", "build"), ("deploy.yaml", "run")):
-            with self.subTest(workflow=workflow):
-                content = (ROOT / "sora/.github/workflows" / workflow).read_text()
-                self.assertRegex(
-                    content,
-                    rf"(?m)^  {job}:\n(?:    #.*\n)*    if: \$\{{\{{ false \}}\}}$",
-                )
-
     def test_jetbrains_settings_copy_the_token_without_a_literal_dollar_prefix(self):
         catalog = json.loads((ROOT / "scripts/mcp_catalog.json").read_text())[
             "services"
