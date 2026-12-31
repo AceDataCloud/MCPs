@@ -15,16 +15,16 @@ import yaml
     shutil.which("jq") and shutil.which("bash"), "requires Bash and jq"
 )
 class ImageRecordTests(unittest.TestCase):
-    def test_reviewed_producers(self):
+    def test_image_producers(self):
         root = Path(__file__).resolve().parents[1]
-        reviewed = json.loads((root / ".github/reviewed-mirrors.json").read_text())
+        producers = json.loads((root / "scripts/image-producers.json").read_text())
         mappings = yaml.safe_load((root / "sync.yaml").read_text())["mappings"]
         sources = {item["repo"]: name for name, item in mappings.items()}
-        self.assertEqual(len(reviewed), len(set(reviewed)))
+        self.assertEqual(len(producers), len(set(producers)))
         self.assertTrue(
-            {"AceDataCloud/ShortURLMCP", "AceDataCloud/FluxMCP"} <= set(reviewed)
+            {"AceDataCloud/ShortURLMCP", "AceDataCloud/FluxMCP"} <= set(producers)
         )
-        for repo in reviewed:
+        for repo in producers:
             with self.subTest(repo=repo):
                 directory = sources[repo]
                 compose = yaml.safe_load(
