@@ -22,7 +22,12 @@ class ImageRecordTests(unittest.TestCase):
         sources = {item["repo"]: name for name, item in mappings.items()}
         self.assertEqual(len(producers), len(set(producers)))
         self.assertTrue(
-            {"AceDataCloud/ShortURLMCP", "AceDataCloud/FluxMCP"} <= set(producers)
+            {
+                "AceDataCloud/ShortURLMCP",
+                "AceDataCloud/FluxMCP",
+                "AceDataCloud/AceDataCloudMCP",
+                "AceDataCloud/SeedanceMCP",
+            } <= set(producers)
         )
         for repo in producers:
             with self.subTest(repo=repo):
