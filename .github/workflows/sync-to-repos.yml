@@ -104,7 +104,7 @@ jobs:
 
       - name: Sync ${{ matrix.dir }} to ${{ matrix.repo }}
         env:
-          GH_TOKEN: ${{ secrets.ADMIN_GITHUB_TOKEN || secrets.BOT_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ matrix.repo != 'AceDataCloud/ShortURLMCP' && secrets.ADMIN_GITHUB_TOKEN || secrets.BOT_GITHUB_TOKEN }}
         run: |
           set -e
 
@@ -164,6 +164,20 @@ jobs:
           COMMIT_MSG=$(cd "$GITHUB_WORKSPACE" && git log -1 --pretty=format:"%s")
 
           git commit -m "sync: ${COMMIT_MSG}" -m "Synced from monorepo directory: ${DIR}"
+          # Protected services enter main only via an independently reviewed PR.
+          if [ "$REPO" = "AceDataCloud/ShortURLMCP" ]; then
+            branch="sync/shorturl-$GITHUB_SHA"
+            pending=$(gh pr list --repo "$REPO" --base main --head "$branch" --state open --json number --jq '.[0].number // empty')
+            if [ -n "$pending" ]; then
+              echo "Review already pending for $branch"
+              exit 0
+            fi
+            git push origin "HEAD:refs/heads/$branch"
+            gh pr create --repo "$REPO" --base main --head "$branch" \
+              --title "Sync ShortURL MCP from ${GITHUB_SHA:0:12}" \
+              --body "Review the full mirror diff before merging. Source: https://github.com/AceDataCloud/MCPs/commit/$GITHUB_SHA"
+            exit 0
+          fi
           git push origin main
           echo "Successfully synced ${DIR} to ${REPO}"
 
