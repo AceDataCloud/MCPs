@@ -88,6 +88,11 @@ jobs:
             done
           fi
 
+          # Resolve the protected repositories once for push, targeted and full sync.
+          MATRIX=$(jq -ec --slurpfile reviewed .github/reviewed-mirrors.json '
+            ($reviewed[0] | select(type == "array" and length > 0)) as $names
+            | map(.repo as $repo | . + {review: ($names | index($repo) != null)})' <<<"$MATRIX")
+
           echo "matrix={\"include\":$MATRIX}" >> $GITHUB_OUTPUT
           echo "has_changes=$HAS_CHANGES" >> $GITHUB_OUTPUT
           echo "Changes detected: $MATRIX"
@@ -95,7 +100,7 @@ jobs:
   sync:
     needs: detect-changes
     env:
-      REVIEW_REQUIRED: ${{ (matrix.repo == 'AceDataCloud/ShortURLMCP' || matrix.repo == 'AceDataCloud/FluxMCP') && 'true' || 'false' }}
+      REVIEW_REQUIRED: ${{ matrix.review && 'true' || 'false' }}
     if: needs.detect-changes.outputs.has_changes == 'true'
     runs-on: ubuntu-latest
     strategy:
