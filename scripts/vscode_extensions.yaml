@@ -157,21 +157,6 @@ services:
       - 'Animate https://example.com/cat.jpg into a 5-second video of the cat yawning.'
     pricing_note: "From $0.35 per 5s clip. Free trial credit on sign-up."
 
-  sora:
-    display_name: Sora MCP
-    repo: SoraMCP
-    domain: video
-    tagline: "OpenAI Sora video generation — text-to-video, image-to-video, character references."
-    description: >
-      Generate short Sora videos from text prompts, animate stills, or carry a
-      character reference across clips. Sora 1 and Sora 2 models supported.
-    keywords: [sora, openai, video generation, text to video]
-    examples:
-      - 'Generate a Sora video: time-lapse of a coffee being poured in slow motion. Use sora 2 portrait.'
-      - 'Animate https://example.com/dog.jpg into a Sora clip of the dog walking through a meadow.'
-    models: ["sora-1", "sora-2"]
-    pricing_note: "From $0.50 per clip. Free trial credit on sign-up."
-
   veo:
     display_name: Veo MCP
     repo: VeoMCP

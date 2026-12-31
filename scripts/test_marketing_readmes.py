@@ -73,7 +73,12 @@ class MarketingReadmeTest(unittest.TestCase):
         sample = '```json\n{"base_url": "https://platform.acedata.cloud"}\n```\n`[config](https://platform.acedata.cloud)`\n[mcp](https://suno.mcp.acedata.cloud/mcp)\n[API](https://platform.acedata.cloud/api/v1/users/)\n'
         self.assertEqual(render(sample, "suno", "github"), sample)
         self.assertEqual(
-            render("[setup](https://platform.acedata.cloud)", "sora", "github"),
+            render(
+                "[setup](https://platform.acedata.cloud)",
+                "example",
+                "github",
+                catalog={"example": {"status": "retired"}},
+            ),
             "[setup](https://platform.acedata.cloud)",
         )
 
