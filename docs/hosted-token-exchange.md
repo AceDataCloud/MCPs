@@ -45,9 +45,9 @@ The standalone GPT Image profile continues to use caller-supplied keys.
 
 Replicas share a short-lived entry in the existing OAuth Redis instance. The key hashes the complete MCP bearer, service identity, resource and endpoints. The encrypted value binds the API JWT and external client ID to that key. A hit never extends its lifetime. Concurrent misses for the same bearer share one exchange. An abandoned reservation expires after 15 seconds.
 
-The cache deadline is the earliest of 60 seconds from the start of the exchange, the MCP JWT expiry, the API JWT expiry and Auth's reported lifetime. The final five seconds trigger renewal on demand. An unavailable cache or a failed renewal cannot authorize a request using stale data.
+The cache deadline is the earliest of 600 seconds from the start of the exchange, the MCP JWT expiry, the API JWT expiry and Auth's reported lifetime. The final five seconds trigger renewal on demand. An unavailable cache or a failed renewal cannot authorize a request using stale data.
 
-A successful MCP revocation replaces the entry with a rejection marker until M expires. An in-flight exchange cannot overwrite this marker. Gateway checks live consent on every API call. Changes made directly in Auth do not notify MCP, so a local tool that never contacts Gateway can see an old grant for up to 60 seconds. Keep Auth revocation available while draining an endpoint.
+A successful MCP revocation replaces the entry with a rejection marker until M expires. An in-flight exchange cannot overwrite this marker. Gateway checks live consent on every API call. Changes made directly in Auth do not notify MCP, so a local tool that never contacts Gateway can see an old grant for up to 600 seconds. Keep Auth revocation available while draining an endpoint.
 
 ## Activation and rollback
 

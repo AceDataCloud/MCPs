@@ -546,9 +546,9 @@ async def test_replicas_share_one_encrypted_fill_and_do_not_extend_it(
     redis = first._state._redis
     key = first._cache_key(SUBJECT)
     value = await redis.get(key)
-    assert 0 < await redis.ttl(key) <= 60
+    assert 595 < await redis.ttl(key) <= 600
     assert all(secret not in key + value for secret in (SUBJECT, expected, WORKLOAD))
-    clock += 54
+    clock += 594
     assert await call(other) == expected and route.call_count == 1
     assert await redis.get(key) == value
     clock += 1
@@ -601,7 +601,7 @@ async def test_revoke_during_renewal_blocks_late_fill_on_another_replica(
     monkeypatch.setattr(exchange, "time", SimpleNamespace(time=lambda: clock))
     route = respx_mock.post(TOKEN).respond(200, json=session())
     identity = await first.load_access_token(SUBJECT)
-    clock += 56
+    clock += 596
     started = asyncio.Event()
     release = asyncio.Event()
 

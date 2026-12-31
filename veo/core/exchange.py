@@ -46,7 +46,7 @@ from core.oauth import AceDataCloudOAuthProvider
 
 # Auth does not push out-of-band grant changes to MCP. Gateway checks the
 # live grant on every API call, but local tools must also revalidate soon.
-CACHE_SECONDS = 60
+CACHE_SECONDS = 600
 EXPIRY_MARGIN = 5
 EXCHANGE_TIMEOUT = 10
 MCP_SCOPE = "mcp:access"
