@@ -15,21 +15,49 @@ import yaml
     shutil.which("jq") and shutil.which("bash"), "requires Bash and jq"
 )
 class ImageRecordTests(unittest.TestCase):
-    def test_shorturl_receipt(self):
-        self.check_receipt("shorturl", "AceDataCloud/ShortURLMCP", 1176260312)
+    def test_reviewed_producers(self):
+        root = Path(__file__).resolve().parents[1]
+        reviewed = json.loads((root / ".github/reviewed-mirrors.json").read_text())
+        mappings = yaml.safe_load((root / "sync.yaml").read_text())["mappings"]
+        sources = {item["repo"]: name for name, item in mappings.items()}
+        self.assertEqual(len(reviewed), len(set(reviewed)))
+        self.assertTrue(
+            {"AceDataCloud/ShortURLMCP", "AceDataCloud/FluxMCP"} <= set(reviewed)
+        )
+        for repo in reviewed:
+            with self.subTest(repo=repo):
+                directory = sources[repo]
+                compose = yaml.safe_load(
+                    (root / directory / "docker-compose.yaml").read_text()
+                )
+                targets = [
+                    name
+                    for name, item in compose["services"].items()
+                    if item.get("image", "").startswith("ghcr.io/acedatacloud/mcp-")
+                ]
+                self.assertEqual(len(targets), 1)
+                self.check_receipt(directory, repo, 123456, targets[0])
 
-    def test_flux_receipt(self):
-        self.check_receipt("flux", "AceDataCloud/FluxMCP", 1176261166)
-
-    def check_receipt(self, service, repo, repo_id):
-        target = "mcp-" + service
+    def check_receipt(self, service, repo, repo_id, target):
         image = "ghcr.io/acedatacloud/" + target
         workflow = (
             Path(__file__).resolve().parents[1]
             / service
             / ".github/workflows/deploy.yaml"
         )
-        steps = yaml.safe_load(workflow.read_text())["jobs"]["publish"]["steps"]
+        text = workflow.read_text()
+        config = yaml.load(text, Loader=yaml.BaseLoader)
+        self.assertIn(
+            "github.repository == '" + repo + "'", config["jobs"]["publish"]["if"]
+        )
+        self.assertNotIn("KUBE_CONFIG", text)
+        self.assertNotIn(
+            ".github/workflows/deploy.yaml",
+            config["on"]["push"].get("paths-ignore", []),
+        )
+        self.assertIn("--metadata-file", text)
+        self.assertIn(target + ".platform=linux/amd64", text)
+        steps = config["jobs"]["publish"]["steps"]
         command = next(
             step["run"]
             for step in steps
