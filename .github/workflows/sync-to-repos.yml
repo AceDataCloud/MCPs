@@ -94,6 +94,8 @@ jobs:
 
   sync:
     needs: detect-changes
+    env:
+      REVIEW_REQUIRED: ${{ (matrix.repo == 'AceDataCloud/ShortURLMCP' || matrix.repo == 'AceDataCloud/FluxMCP') && 'true' || 'false' }}
     if: needs.detect-changes.outputs.has_changes == 'true'
     runs-on: ubuntu-latest
     strategy:
@@ -104,7 +106,7 @@ jobs:
 
       - name: Sync ${{ matrix.dir }} to ${{ matrix.repo }}
         env:
-          GH_TOKEN: ${{ matrix.repo != 'AceDataCloud/ShortURLMCP' && secrets.ADMIN_GITHUB_TOKEN || secrets.BOT_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ env.REVIEW_REQUIRED != 'true' && secrets.ADMIN_GITHUB_TOKEN || secrets.BOT_GITHUB_TOKEN }}
         run: |
           set -e
 
@@ -165,8 +167,8 @@ jobs:
 
           git commit -m "sync: ${COMMIT_MSG}" -m "Synced from monorepo directory: ${DIR}"
           # Protected services enter main only via an independently reviewed PR.
-          if [ "$REPO" = "AceDataCloud/ShortURLMCP" ]; then
-            branch="sync/shorturl-$GITHUB_SHA"
+          if [ "$REVIEW_REQUIRED" = "true" ]; then
+            branch="sync/$DIR-$GITHUB_SHA"
             pending=$(gh pr list --repo "$REPO" --base main --head "$branch" --state open --json number --jq '.[0].number // empty')
             if [ -n "$pending" ]; then
               echo "Review already pending for $branch"
@@ -174,7 +176,7 @@ jobs:
             fi
             git push origin "HEAD:refs/heads/$branch"
             gh pr create --repo "$REPO" --base main --head "$branch" \
-              --title "Sync ShortURL MCP from ${GITHUB_SHA:0:12}" \
+              --title "Sync $DIR MCP from ${GITHUB_SHA:0:12}" \
               --body "Review the full mirror diff before merging. Source: https://github.com/AceDataCloud/MCPs/commit/$GITHUB_SHA"
             exit 0
           fi

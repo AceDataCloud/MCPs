@@ -15,10 +15,19 @@ import yaml
     shutil.which("jq") and shutil.which("bash"), "requires Bash and jq"
 )
 class ImageRecordTests(unittest.TestCase):
-    def test_record_matches_only_the_expected_amd64_build(self):
+    def test_shorturl_receipt(self):
+        self.check_receipt("shorturl", "AceDataCloud/ShortURLMCP", 1176260312)
+
+    def test_flux_receipt(self):
+        self.check_receipt("flux", "AceDataCloud/FluxMCP", 1176261166)
+
+    def check_receipt(self, service, repo, repo_id):
+        target = "mcp-" + service
+        image = "ghcr.io/acedatacloud/" + target
         workflow = (
             Path(__file__).resolve().parents[1]
-            / "shorturl/.github/workflows/deploy.yaml"
+            / service
+            / ".github/workflows/deploy.yaml"
         )
         steps = yaml.safe_load(workflow.read_text())["jobs"]["publish"]["steps"]
         command = next(
@@ -28,7 +37,7 @@ class ImageRecordTests(unittest.TestCase):
         )
         upload = steps[-1]["with"]
         self.assertEqual(
-            upload["name"], "release-mcp-shorturl-${{ github.run_attempt }}"
+            upload["name"], "release-" + target + "-${{ github.run_attempt }}"
         )
         self.assertEqual(upload["if-no-files-found"], "error")
         sha = "a" * 40
@@ -51,7 +60,7 @@ class ImageRecordTests(unittest.TestCase):
             ):
                 root = Path(tmp)
                 (root / "bake.json").write_text(
-                    json.dumps({"mcp-shorturl": {"containerimage.digest": index}})
+                    json.dumps({target: {"containerimage.digest": index}})
                 )
                 (root / "fixture.json").write_text(
                     json.dumps(
@@ -65,7 +74,7 @@ class ImageRecordTests(unittest.TestCase):
                 )
                 stub = root / "docker"
                 stub.write_text(
-                    '#!/bin/sh\nset -e\ntest "$*" = "buildx imagetools inspect --raw ghcr.io/acedatacloud/mcp-shorturl@$INDEX"\n'
+                    '#!/bin/sh\nset -e\ntest "$*" = "buildx imagetools inspect --raw $EXPECTED_IMAGE@$INDEX"\n'
                     'cat "$RUNNER_TEMP/fixture.json"\n'
                 )
                 stub.chmod(0o700)
@@ -73,8 +82,9 @@ class ImageRecordTests(unittest.TestCase):
                     PATH=tmp + os.pathsep + os.environ["PATH"],
                     INDEX=index,
                     RUNNER_TEMP=tmp,
-                    GITHUB_REPOSITORY="AceDataCloud/ShortURLMCP",
-                    GITHUB_REPOSITORY_ID="1176260312",
+                    GITHUB_REPOSITORY=repo,
+                    EXPECTED_IMAGE=image,
+                    GITHUB_REPOSITORY_ID=str(repo_id),
                     GITHUB_SHA=sha,
                     GITHUB_RUN_ID="12345",
                     GITHUB_RUN_ATTEMPT="2",
@@ -93,13 +103,13 @@ class ImageRecordTests(unittest.TestCase):
                     self.assertEqual(
                         json.loads(file.read_text()),
                         {
-                            "repo": "AceDataCloud/ShortURLMCP",
-                            "repo_id": 1176260312,
+                            "repo": repo,
+                            "repo_id": repo_id,
                             "source": sha,
                             "workflow": ".github/workflows/deploy.yaml",
                             "run": 12345,
                             "attempt": 2,
-                            "image": "ghcr.io/acedatacloud/mcp-shorturl",
+                            "image": image,
                             "tag": "20260101.12-2",
                             "digest": digest,
                         },
