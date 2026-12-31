@@ -22,6 +22,16 @@ class HostedDeliveryTests(unittest.TestCase):
         self.assertEqual(sync["sync"]["needs"], "detect-changes")
         self.assertIn("needs.detect-changes.outputs.has_changes", sync["sync"]["if"])
 
+    def test_synced_workflows_only_publish_images(self):
+        for service in ("acedatacloud", "seedance"):
+            path = ROOT / service / ".github/workflows/deploy.yaml"
+            workflow = jobs(path)
+            self.assertEqual(workflow["publish"]["runs-on"], "ubuntu-latest")
+            if service == "acedatacloud":
+                self.assertEqual(workflow["publish"]["needs"], "quality")
+            for forbidden in ("kubectl", "KUBE_CONFIG", "deploy/run.sh", "k8s-set-context"):
+                self.assertNotIn(forbidden, path.read_text())
+
     def test_credential_pilot_separates_builds_from_public_release(self):
         for service in EXCHANGE_SERVERS:
             with self.subTest(service=service):
