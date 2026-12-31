@@ -17,14 +17,11 @@ For operators, see [Hosted MCP token exchange](docs/hosted-token-exchange.md) fo
 | `face/` | [FaceTransformMCP](https://github.com/AceDataCloud/FaceTransformMCP) | [mcp-face-transform](https://pypi.org/project/mcp-face-transform/) | Vision | [Service details](https://platform.acedata.cloud/services/8efa1d83-9b75-4562-b44a-af95ce563d05?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `fish/` | [FishMCP](https://github.com/AceDataCloud/FishMCP) | [mcp-fish](https://pypi.org/project/mcp-fish/) | Audio | [Documentation](https://platform.acedata.cloud/documents/fish-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `flux/` | [FluxMCP](https://github.com/AceDataCloud/FluxMCP) | [mcp-flux-pro](https://pypi.org/project/mcp-flux-pro/) | Image | [Documentation](https://platform.acedata.cloud/documents/flux-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| `hailuo/` | [HailuoMCP](https://github.com/AceDataCloud/HailuoMCP) | [mcp-hailuo](https://pypi.org/project/mcp-hailuo/) | Video | [Documentation](https://platform.acedata.cloud/documents/hailuo-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `happyhorse/` | [HappyHorseMCP](https://github.com/AceDataCloud/HappyHorseMCP) | [mcp-happyhorse](https://pypi.org/project/mcp-happyhorse/) | Video | [Documentation](https://platform.acedata.cloud/documents/happyhorse-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `kling/` | [KlingMCP](https://github.com/AceDataCloud/KlingMCP) | [mcp-kling](https://pypi.org/project/mcp-kling/) | Video | [Documentation](https://platform.acedata.cloud/documents/kling-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| `luma/` | [LumaMCP](https://github.com/AceDataCloud/LumaMCP) | [mcp-luma](https://pypi.org/project/mcp-luma/) | Video | [Documentation](https://platform.acedata.cloud/documents/luma-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `maestro/` | [MaestroMCP](https://github.com/AceDataCloud/MaestroMCP) | [mcp-maestro](https://pypi.org/project/mcp-maestro/) | Video Production | [Documentation](https://platform.acedata.cloud/documents/maestro-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `midjourney/` | [MidjourneyMCP](https://github.com/AceDataCloud/MidjourneyMCP) | [mcp-midjourney](https://pypi.org/project/mcp-midjourney/) | Image | [Service details](https://platform.acedata.cloud/services/d87e5e99-b797-4ade-9e73-b896896b0461?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `nanobanana/` | [NanoBananaMCP](https://github.com/AceDataCloud/NanoBananaMCP) | [mcp-nanobanana-pro](https://pypi.org/project/mcp-nanobanana-pro/) | Image | [Documentation](https://platform.acedata.cloud/documents/nano-banana-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| `producer/` | [ProducerMCP](https://github.com/AceDataCloud/ProducerMCP) | [mcp-producer](https://pypi.org/project/mcp-producer/) | Music | [Documentation](https://platform.acedata.cloud/documents/producer-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `seedance/` | [SeedanceMCP](https://github.com/AceDataCloud/SeedanceMCP) | [mcp-seedance](https://pypi.org/project/mcp-seedance/) | Video | [Documentation](https://platform.acedata.cloud/documents/seedance-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `qwen-image/` | [QwenImageMCP](https://github.com/AceDataCloud/QwenImageMCP) | [mcp-qwen-image](https://pypi.org/project/mcp-qwen-image/) | Image | [Documentation](https://platform.acedata.cloud/documents/qwen-image-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `seedream/` | [SeedreamMCP](https://github.com/AceDataCloud/SeedreamMCP) | [mcp-seedream-pro](https://pypi.org/project/mcp-seedream-pro/) | Image | [Documentation](https://platform.acedata.cloud/documents/seedream-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
@@ -32,7 +29,6 @@ For operators, see [Hosted MCP token exchange](docs/hosted-token-exchange.md) fo
 | `shorturl/` | [ShortURLMCP](https://github.com/AceDataCloud/ShortURLMCP) | [mcp-shorturl](https://pypi.org/project/mcp-shorturl/) | Utility | [Documentation](https://platform.acedata.cloud/documents/short-url-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `localization/` | [LocalizationMCP](https://github.com/AceDataCloud/LocalizationMCP) | [mcp-localization](https://pypi.org/project/mcp-localization/) | Utility | [Documentation](https://platform.acedata.cloud/documents/localization/translate?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `suno/` | [SunoMCP](https://github.com/AceDataCloud/SunoMCP) | [mcp-suno](https://pypi.org/project/mcp-suno/) | Music | [Documentation](https://platform.acedata.cloud/documents/suno-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| `tripo/` | [TripoMCP](https://github.com/AceDataCloud/TripoMCP) | [mcp-tripo](https://pypi.org/project/mcp-tripo/) | 3D | [Documentation](https://platform.acedata.cloud/documents/tripo-mcp?utm_source=github) |
 | `veo/` | [VeoMCP](https://github.com/AceDataCloud/VeoMCP) | [mcp-veo](https://pypi.org/project/mcp-veo/) | Video | [Documentation](https://platform.acedata.cloud/documents/veo-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `wan/` | [WanMCP](https://github.com/AceDataCloud/WanMCP) | [mcp-wan](https://pypi.org/project/mcp-wan/) | Video | [Documentation](https://platform.acedata.cloud/documents/wan-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | `aichat/` | [AiChatMCP](https://github.com/AceDataCloud/AiChatMCP) | [mcp-aichat](https://pypi.org/project/mcp-aichat/) | Chat | [Documentation](https://platform.acedata.cloud/documents/aichat-mcp?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
@@ -65,8 +61,8 @@ The account-management server uses [Account Tokens](https://platform.acedata.clo
 
 | Directory | Standalone Repo | PyPI Package | Status |
 |---|---|---|---|
-| `sora/` | [SoraMCP](https://github.com/AceDataCloud/SoraMCP) | [mcp-sora](https://pypi.org/project/mcp-sora/) | Retired; retained for historical reference |
-| `digitalhuman/` | [DigitalHumanMCP](https://github.com/AceDataCloud/DigitalHumanMCP) | `mcp-digitalhuman` | Withdrawn; backend service and guide are private; source mirroring disabled |
+| `sora/` | — | `mcp-sora` | Retired. Historical registry record only. |
+| `digitalhuman/` | — | `mcp-digitalhuman` | Withdrawn. Historical registry record only. |
 
 ## Service discovery in the official MCP Registry
 
@@ -270,11 +266,11 @@ also trigger the existing test, build, and standalone-repository sync matrices.
 The copies are distribution artifacts: each server still runs and builds from
 its own directory, with no new dependency or shared service to deploy.
 
-`acedatacloud` keeps its PlatformToken flow. `digitalhuman` and `happyhorse` keep
-their additional redirect validation and revoked-token tracking. `midjourney`
+`acedatacloud` keeps its PlatformToken flow. `happyhorse` keeps
+its additional redirect validation and revoked-token tracking. `midjourney`
 keeps its distinct callback and token exchange implementation. Suno retains its
 pilot adapter. Packages in `LEGACY_SERVERS` retain their previous OAuth adapters
-where hosted mappings are missing or the service has retired. The sync script only generates
+where hosted mappings are missing. The sync script only generates
 `core/exchange.py` for `EXCHANGE_SERVERS` and checks the complete inventory
 before writing. See [hosted exchange](docs/hosted-token-exchange.md) for the
 activation order and compatibility boundary.

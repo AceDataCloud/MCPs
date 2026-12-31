@@ -27,23 +27,39 @@ class DistributionContractsTest(unittest.TestCase):
             "ace-digitalhuman",
             json.loads((ROOT / "zed/local.settings.json").read_text())["context_servers"],
         )
-        self.assertNotIn(
-            "Documentation",
-            tomllib.loads((ROOT / "digitalhuman/pyproject.toml").read_text())["project"]["urls"],
-        )
-        for filename in ("README.md", "README.pypi.md", "server.json"):
-            self.assertNotIn(
-                "/documents/digitalhuman", (ROOT / "digitalhuman" / filename).read_text()
-            )
 
-    def test_retired_sora_cannot_publish_or_redeploy_on_source_sync(self):
-        for workflow, job in (("publish.yml", "build"), ("deploy.yaml", "run")):
-            with self.subTest(workflow=workflow):
-                content = (ROOT / "sora/.github/workflows" / workflow).read_text()
-                self.assertRegex(
-                    content,
-                    rf"(?m)^  {job}:\n(?:    #.*\n)*    if: \$\{{\{{ false \}}\}}$",
-                )
+    def test_archives_have_no_executable_or_mirror_targets(self):
+        from scripts.mcp_catalog import load_catalog
+
+        for alias in ("digitalhuman", "sora"):
+            self.assertEqual(load_catalog()[alias]["status"], "retired")
+            self.assertNotRegex((ROOT / "sync.yaml").read_text(), rf"(?m)^  {alias}:")
+            self.assertTrue((ROOT / alias / "server.json").exists())
+            for name in ("main.py", "core", "tools", "deploy", "pyproject.toml"):
+                self.assertFalse((ROOT / alias / name).exists())
+
+    def test_only_the_two_disabled_registry_freeze_workflows_remain(self):
+        from scripts.retire_registry_sora import assert_frozen
+
+        self.assertFalse((ROOT / "digitalhuman/.github").exists())
+        workflows = ROOT / "sora/.github/workflows"
+        self.assertEqual({p.name for p in workflows.iterdir()}, {"publish.yml", "deploy.yaml"})
+        for filename, job in (("publish.yml", "build"), ("deploy.yaml", "run")):
+            assert_frozen((workflows / filename).read_text(), job)
+
+    def test_unlisted_servers_keep_hosted_connections(self):
+        from scripts.mcp_catalog import load_catalog
+        from scripts.sync_oauth import DEPLOY_SERVERS, EXCHANGE_SERVERS
+
+        catalog = load_catalog()
+        expected = {"hailuo", "luma", "tripo", "producer"}
+        self.assertEqual({k for k, v in catalog.items() if v.get("unlisted")}, expected)
+        for alias in expected:
+            self.assertEqual(catalog[alias]["status"], "active")
+            self.assertIn(alias, DEPLOY_SERVERS)
+            self.assertIn(alias, EXCHANGE_SERVERS)
+            self.assertNotIn(f"`{alias}/`", (ROOT / "README.md").read_text())
+            self.assertTrue((ROOT / alias / "main.py").exists())
 
     def test_jetbrains_settings_copy_the_token_without_a_literal_dollar_prefix(self):
         catalog = json.loads((ROOT / "scripts/mcp_catalog.json").read_text())[

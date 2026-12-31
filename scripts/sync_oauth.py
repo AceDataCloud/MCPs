@@ -49,12 +49,11 @@ SHARED_SERVERS = (
 )
 
 # Keep the previous provider in packages awaiting route support or a hosted
-# mapping, and in retired packages. Leave their previous copies unchanged.
+# mapping. Leave their previous copies unchanged.
 LEGACY_SERVERS = (
     "hcaptcha",
     "image2text",
     "recaptcha",
-    "sora",
     "turnstile",
 )
 
@@ -62,7 +61,6 @@ LEGACY_SERVERS = (
 LOCAL_SERVERS = {
     **dict.fromkeys(LEGACY_SERVERS, "previous hosted OAuth adapter"),
     "acedatacloud": "PlatformToken instead of an API Credential",
-    "digitalhuman": "redirect validation and revoked-token tracking",
     "happyhorse": "redirect validation and revoked-token tracking",
     "midjourney": "distinct callback/token-exchange implementation",
     "suno": "mixed API key and token exchange callbacks",
@@ -71,14 +69,8 @@ EXCHANGE_SERVERS = (*SHARED_SERVERS, "happyhorse", "midjourney", "suno")
 STATE_SERVERS = (
     *EXCHANGE_SERVERS,
     *LEGACY_SERVERS,
-    "digitalhuman",
 )
-DEPLOY_SERVERS = tuple(
-    server
-    for server in STATE_SERVERS
-    if server
-    not in {"digitalhuman", "hcaptcha", "image2text", "recaptcha", "sora", "turnstile"}
-)
+DEPLOY_SERVERS = EXCHANGE_SERVERS
 
 
 def sync(root: Path = ROOT, *, check: bool = False) -> list[Path]:

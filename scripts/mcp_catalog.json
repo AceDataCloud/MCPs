@@ -147,6 +147,7 @@
     },
     "hailuo": {
       "status": "active",
+      "unlisted": true,
       "type": "document",
       "alias": "hailuo-mcp",
       "runtime_icon": {
@@ -197,6 +198,7 @@
     },
     "luma": {
       "status": "active",
+      "unlisted": true,
       "type": "document",
       "alias": "luma-mcp",
       "runtime_icon": {
@@ -296,6 +298,7 @@
     },
     "producer": {
       "status": "active",
+      "unlisted": true,
       "type": "document",
       "alias": "producer-mcp",
       "runtime_icon": {
@@ -401,6 +404,7 @@
     },
     "tripo": {
       "status": "active",
+      "unlisted": true,
       "type": "document",
       "alias": "tripo-mcp",
       "runtime_icon": {

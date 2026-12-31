@@ -40,7 +40,7 @@ def main() -> int:
     errors: list[str] = []
     catalog = load_catalog()
     package_dirs = {path.parent.name for path in ROOT.glob("*/pyproject.toml")}
-    catalog_dirs = set(catalog)
+    catalog_dirs = {name for name, entry in catalog.items() if entry["status"] != "retired"}
     if missing := sorted(package_dirs - catalog_dirs):
         fail(errors, f"catalog missing package directories: {', '.join(missing)}")
     if extra := sorted(catalog_dirs - package_dirs):
@@ -72,14 +72,17 @@ def main() -> int:
     expected_active = {
         alias
         for alias in mappings
-        if alias in catalog and catalog[alias]["status"] == "active"
+        if alias in catalog and catalog[alias]["status"] == "active" and not catalog[alias].get("unlisted")
     }
     if missing := sorted(expected_active - active_listed):
         fail(errors, f"README missing active mapped servers: {', '.join(missing)}")
     if extra := sorted(active_listed - expected_active):
         fail(errors, f"README lists unexpected active servers: {', '.join(extra)}")
-    if not re.search(r"^\| `sora/` .*\| Retired;", root_readme, re.MULTILINE):
-        fail(errors, "README must list sora only in the retired table")
+    for alias, entry in catalog.items():
+        if entry["status"] == "retired" and alias in mappings:
+            fail(errors, f"retired server still mirrored: {alias}")
+        if entry.get("unlisted") and re.search(rf"^\| `{re.escape(alias)}/`", root_readme, re.MULTILINE):
+            fail(errors, f"unlisted server still promoted: {alias}")
     for alias in expected_active:
         url, label = targets[alias]
         if f"| [{label}]({url}) |" not in root_readme:
