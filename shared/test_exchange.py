@@ -295,6 +295,22 @@ async def test_scope_and_resource_are_fixed(factory, respx_mock):
 
 
 @pytest.mark.asyncio
+async def test_missing_authorize_resource_is_bound_to_canonical_endpoint(factory, respx_mock):
+    provider = factory()
+    params = authorize_params().model_copy(update={"resource": None})
+    url = await provider.authorize(client_info(), params)
+    state = parse_qs(urlsplit(url).query)["state"][0]
+    grant = mock_grant(respx_mock)
+
+    response = await provider.handle_callback(callback(state))
+    assert response.status_code == 302
+    code = parse_qs(urlsplit(response.headers["location"]).query)["code"][0]
+    stored = await provider.load_authorization_code(client_info(), code)
+    assert stored is not None and stored.resource == RESOURCE
+    assert json.loads(grant.calls.last.request.content)["audience"] == RESOURCE
+
+
+@pytest.mark.asyncio
 async def test_concurrent_callers_are_isolated_by_subject(factory, respx_mock):
     provider = factory()
 
@@ -406,8 +422,6 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
             "redirect_uri": REDIRECT,
         }
         assert (await http.post("/token", json=body)).status_code == 400
-        no_resource = {k: v for k, v in body.items() if k != "resource"}
-        assert (await http.post("/token", data=no_resource)).status_code == 400
         assert (
             await http.post("/token", data={**body, "resource": [RESOURCE, RESOURCE]})
         ).status_code == 400
@@ -415,7 +429,10 @@ async def test_http_transport_checks_resource_pkce_and_request_cleanup(factory, 
         assert (
             await http.post("/token", data={**body, "code_verifier": "other"})
         ).status_code == 400
-        assert (await http.post("/token", data=body)).json()["access_token"] == SUBJECT
+        no_resource_response = await http.post(
+            "/token", data={key: value for key, value in body.items() if key != "resource"}
+        )
+        assert no_resource_response.json()["access_token"] == SUBJECT
         route = respx_mock.post(TOKEN).respond(200, json={**session(), "mcp_client_id": client_id})
         route.calls.clear()  # count only downstream exchanges, not the OAuth callback
         headers = {

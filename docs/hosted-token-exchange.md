@@ -15,10 +15,10 @@ module. Keep those deployments unchanged.
 
 ## Selection at OAuth consent
 
-1. The host registers its redirect and starts authorization with S256 PKCE. Send the exact HTTPS MCP resource ending in `/mcp` at authorization and code redemption. The upstream consent still requests `profile:read applications:read applications:write credentials:read credentials:write`.
+1. The host registers its redirect and starts authorization with S256 PKCE. New clients should send the exact HTTPS MCP resource ending in `/mcp` at authorization and code redemption. For older clients that omit the resource at authorization, the single-resource server binds the flow to that same canonical `/mcp` resource. The upstream consent still requests `profile:read applications:read applications:write credentials:read credentials:write`.
 2. The MCP uses the original OAuth access token to find or create Global Usage and POST once to `/api/v1/credentials/hosted-mcp/`. When issuance is enabled it reads only the ID from the creation response. That response can include a one-time key in either cohort.
 3. With the same upstream authorization, GET `/api/v1/credentials/{id}/`. For the matching row, `token_once: true` or a missing, null or empty key selects exchange. Only an unprotected row with a readable API key follows the legacy code redemption path. An inaccessible row, invalid response or failed exchange never results in another creation or fallback to the initial key.
-4. For the protected path, Auth signs an MCP JWT (M) from the upstream JWT, credential ID, host client ID and resource. The encrypted, single-use authorization code delivers M with its remaining lifetime. The host sees no API key. Legacy clients that omit the resource can redeem legacy codes only. The SDK checks the external client and PKCE.
+4. For the protected path, Auth signs an MCP JWT (M) from the upstream JWT, credential ID, host client ID and canonical resource. The encrypted, single-use authorization code delivers M with its remaining lifetime. The host sees no API key. A client may omit the resource at token redemption only when the stored authorization code is already bound to this server's canonical `/mcp` resource. Explicitly different resources remain rejected. The SDK checks the external client and PKCE.
 5. Direct API keys continue along the legacy path. A JWT on Streamable HTTP must pass the MCP JWT path, even if issuance is paused. A failed JWT never becomes a direct key. On a cache miss the MCP exchanges M for an API JWT (A), using HTTP Basic with its registered service identity. Only A goes to Gateway. An existing key does not become M until the user reconnects.
 
 | JWT | Issuer | Audience | Scope | Maximum lifetime |
@@ -30,9 +30,11 @@ module. Keep those deployments unchanged.
 
 The shared HTTP adapter keeps the SSE discovery resource at the issuer root.
 Only original API keys can enter `/sse` and `/messages/`. The SDK validates the
-`/mcp` resource on Streamable HTTP. A protected credential needs a client that
-sends this exact resource on both OAuth steps. If a legacy client cannot do so,
-keep its existing credential and do not start a new protected consent flow.
+`/mcp` resource on Streamable HTTP. New clients should send this exact resource
+on both OAuth steps. Older clients can omit it at authorization and token
+redemption, because the server binds a single-resource flow to `/mcp` before
+issuing or consuming the protected code. Explicitly different resources remain
+rejected.
 
 OpenAI and Grok keep the mounted `/gpt-image/mcp` and `/video/mcp` profiles
 on API keys. These endpoints retain the root discovery URL, tool subsets and
