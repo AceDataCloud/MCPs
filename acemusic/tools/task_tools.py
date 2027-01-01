@@ -42,7 +42,7 @@ async def acemusic_list_tasks(
         ),
     ] = None,
 ) -> str:
-    """List music history. Use next_cursor for subsequent pages; page is legacy."""
+    """List the caller's ACE Music task history with bounded pagination."""
     if cursor is not None:
         if page != 1:
             return "Error: use cursor or page, not both."
