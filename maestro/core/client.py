@@ -94,9 +94,12 @@ class MaestroClient:
         limit: int = 20,
         created_at_min: int | None = None,
         created_at_max: int | None = None,
+        cursor: str | None = None,
     ) -> dict[str, Any]:
         """List recent Maestro tasks for the authenticated user."""
         payload: dict[str, Any] = {"action": "retrieve_batch", "limit": limit}
+        if cursor is not None:
+            payload["cursor"] = cursor
         if created_at_min is not None:
             payload["created_at_min"] = created_at_min
         if created_at_max is not None:

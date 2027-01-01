@@ -132,26 +132,24 @@ async def openai_list_tasks(
         int | None,
         Field(description="Number of tasks per page. Default is 12."),
     ] = None,
-    count_mode: Annotated[
-        Literal["none", "exact"],
+    cursor: Annotated[
+        str | None,
         Field(
-            description="Count mode. none (default) avoids a full count; exact attempts a total within 2 seconds and may fall back to a lower bound."
+            description="Pass next_cursor from the preceding history page with unchanged filters. Omit IDs and offset."
         ),
-    ] = "none",
+    ] = None,
     created_at_min: Annotated[
         float | None,
-        Field(description="Earliest task creation timestamp (Unix seconds, inclusive)."),
+        Field(description="Earliest task creation timestamp (Unix seconds, exclusive)."),
     ] = None,
     created_at_max: Annotated[
         float | None,
-        Field(description="Latest task creation timestamp (Unix seconds, inclusive)."),
+        Field(description="Latest task creation timestamp (Unix seconds, exclusive)."),
     ] = None,
 ) -> str:
     """List async image tasks using batch query filters.
 
-    Returns a paginated list of async image task records. You must provide at
-    least one filter: ids, trace_ids, application_id, user_id, or a
-    created_at_min / created_at_max time window.
+    Omit IDs to browse history. Pass next_cursor as cursor while has_more is true.
 
     Every image generation and edit produces a task record, so this lists
     recent image work regardless of whether a callback_url was used.
@@ -161,10 +159,12 @@ async def openai_list_tasks(
     - You want to see all tasks for an application or user
 
     Returns:
-        JSON object with 'items' array and 'count' field.
+        History page with items, has_more and an optional next_cursor.
     """
     try:
-        payload: dict[str, Any] = {"action": "retrieve_batch", "count_mode": count_mode}
+        payload: dict[str, Any] = {"action": "retrieve_batch"}
+        if cursor is not None:
+            payload["cursor"] = cursor
         if ids is not None:
             payload["ids"] = ids
         if trace_ids is not None:

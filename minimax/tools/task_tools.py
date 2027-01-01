@@ -18,15 +18,22 @@ async def minimax_list_tasks(
         int | None, Field(description="Number of tasks to skip before returning results.")
     ] = None,
     created_at_min: Annotated[
-        float | None, Field(description="Return tasks created at or after this timestamp.")
+        float | None, Field(description="Return tasks created after this timestamp.")
     ] = None,
     created_at_max: Annotated[
-        float | None, Field(description="Return tasks created at or before this timestamp.")
+        float | None, Field(description="Return tasks created before this timestamp.")
+    ] = None,
+    cursor: Annotated[
+        str | None,
+        Field(
+            description="Pass next_cursor from the preceding history page with unchanged filters. Omit IDs and offset."
+        ),
     ] = None,
 ) -> str:
     """List video generation tasks, optionally filtered by creation timestamp."""
     payload = {
-        "action": "retrieve",
+        "action": "retrieve_batch",
+        "cursor": cursor,
         "limit": limit,
         "offset": offset,
         "created_at_min": created_at_min,

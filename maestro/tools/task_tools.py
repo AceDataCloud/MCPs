@@ -87,9 +87,15 @@ async def maestro_list_tasks(
             description="Return bounded task summaries instead of complete briefs and progress logs."
         ),
     ] = False,
+    cursor: Annotated[
+        str | None,
+        Field(
+            description="Pass next_cursor from the preceding history page with unchanged filters. Omit IDs and offset."
+        ),
+    ] = None,
 ) -> str:
     """List recent Maestro tasks owned by the authenticated user."""
-    data = await client.list_tasks(limit, created_at_min, created_at_max)
+    data = await client.list_tasks(limit, created_at_min, created_at_max, cursor)
     if compact:
         data = {**data, "items": [_compact_task(item) for item in data.get("items", [])]}
     return format_result(data)

@@ -109,3 +109,9 @@ it('history forwards the published type and creation bounds', () => {
   expect(()=>buildRequest('history',{created_at_min:12,created_at_max:6})).toThrow('minimum must not exceed');
   expect(()=>buildRequest('history',{page:102,page_size:100})).toThrow('offset');
 });
+
+it('continues history with an opaque cursor, without legacy page fields', () => {
+  expect(buildRequest('history', {cursor:'older', page_size:5, type:'lyrics'}).body)
+    .toEqual({action:'list', cursor:'older', limit:5, type:'lyrics'});
+  expect(()=>buildRequest('history', {cursor:'older', page:2})).toThrow('cursor or page');
+});

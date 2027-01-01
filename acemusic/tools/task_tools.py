@@ -35,8 +35,20 @@ async def acemusic_get_tasks_batch(
 async def acemusic_list_tasks(
     page: Annotated[int, Field(ge=1)] = 1,
     page_size: Annotated[int, Field(ge=1, le=50)] = 20,
+    cursor: Annotated[
+        str | None,
+        Field(
+            description="Pass next_cursor from the preceding history page with unchanged filters. Omit page numbers."
+        ),
+    ] = None,
 ) -> str:
-    """List the caller's ACE Music task history with bounded pagination."""
+    """List music history. Use next_cursor for subsequent pages; page is legacy."""
+    if cursor is not None:
+        if page != 1:
+            return "Error: use cursor or page, not both."
+        return format_result(await client.query_task(action="list", limit=page_size, cursor=cursor))
+    if page == 1:
+        return format_result(await client.query_task(action="list", limit=page_size))
     return format_result(
         await client.query_task(action="list", limit=page_size, offset=(page - 1) * page_size)
     )

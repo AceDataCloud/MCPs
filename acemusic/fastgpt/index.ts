@@ -24,10 +24,10 @@ const resultSchema = taskResultSchema.partial().extend({
 
 export default defineToolSet({
   manifest: {
-    pluginId: 'acedataAceMusic', version: '0.2.5',
+    pluginId: 'acedataAceMusic', version: '0.2.6',
     name: { en: 'ACE Music by Ace Data Cloud', 'zh-CN': 'ACE Music 音乐' },
     description: { en: 'Create music and lyrics, import references and retrieve tasks.', 'zh-CN': '生成歌曲和歌词、导入参考音轨并查询任务。' },
-    versionDescription: { en: 'Illustrated installation, API key setup and first workflow in English and Chinese', 'zh-CN': '中英文图文指南：安装、配置应用密钥及运行第一个工作流' },
+    versionDescription: { en: 'Continue task history with next_cursor', 'zh-CN': '支持使用 next_cursor 继续查询任务历史' },
     author: 'Ace Data Cloud', repoUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/acemusic/fastgpt',
     tutorialUrl: 'https://github.com/AceDataCloud/MCPs/tree/main/acemusic/fastgpt#readme', tags: ['multimodal'], permission: [],
   },
@@ -213,6 +213,7 @@ export default defineToolSet({
           type: z.enum(['audios','lyrics']).optional().meta({ title: 'Task type', isToolParam: true }),
           created_at_min: z.number().nonnegative().optional().meta({ title: 'Earliest creation time (Unix seconds)', isToolParam: true }),
           created_at_max: z.number().nonnegative().optional().meta({ title: 'Latest creation time (Unix seconds)', isToolParam: true }),
+          cursor: z.string().min(1).max(256).optional().meta({ title: 'Previous result.next_cursor (omit page)', isToolParam: true }),
           page: z.number().int().min(1).max(10001).optional().meta({ title: 'Page (1–10001)', isToolParam: true }),
           page_size: z.number().int().min(1).max(100).optional().meta({ title: 'Items per page (1–100)', isToolParam: true }),
         }),

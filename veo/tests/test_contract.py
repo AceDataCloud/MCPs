@@ -16,6 +16,7 @@ SPEC_TASK_PARAMS = {
     "task_ids",
     "trace_ids",
     "offset",
+    "cursor",
     "limit",
     "type",
     "created_at_min",
@@ -115,3 +116,15 @@ async def test_get_tasks_batch_forwards_list_filters(monkeypatch):
         "created_at_min": 1.0,
         "created_at_max": 2.0,
     }
+
+
+@pytest.mark.asyncio
+async def test_cursor_is_forwarded_and_page_size_is_not_a_total(monkeypatch):
+    async def query(**kwargs):
+        assert kwargs == {"action": "retrieve_batch", "limit": 12, "cursor": "before"}
+        return {"items": [{"id": "x"}], "count": 999, "has_more": True, "next_cursor": "after"}
+
+    monkeypatch.setattr(task_tools.client, "query_task", query)
+    result = await task_tools.veo_get_tasks_batch(cursor="before")
+    assert "Tasks returned: 1" in result and "999" not in result
+    assert "next_cursor: after" in result

@@ -96,6 +96,12 @@ async def veo_get_tasks_batch(
         float | None,
         Field(description="Return tasks created before this Unix timestamp."),
     ] = None,
+    cursor: Annotated[
+        str | None,
+        Field(
+            description="Pass next_cursor from the preceding history page with unchanged filters. Omit IDs and offset."
+        ),
+    ] = None,
 ) -> str:
     """Query multiple video generation tasks at once.
 
@@ -115,6 +121,11 @@ async def veo_get_tasks_batch(
         "offset": offset,
         "limit": limit,
     }
+    if cursor is not None:
+        if offset or task_ids or trace_ids:
+            return "Error: cursor cannot be combined with an offset or task IDs."
+        payload.pop("offset")
+        payload["cursor"] = cursor
     if task_ids:
         payload["ids"] = task_ids
     if trace_ids:
@@ -132,10 +143,16 @@ async def veo_get_tasks_batch(
         error = result.get("error", {})
         return f"Error: {error.get('code', 'unknown')} - {error.get('message', 'Unknown error')}"
 
-    lines = [f"Total Tasks: {result.get('count', 0)}", ""]
-
-    for item in result.get("items", []):
-        response_info = item.get("response", {})
+    items = result.get("items", [])
+    lines = [f"Tasks returned: {len(items)}"]
+    if result.get("has_more") and result.get("next_cursor"):
+        lines.append(f"next_cursor: {result['next_cursor']}")
+    lines.append("")
+    for item in items:
+        if not item:
+            lines.append("Task not found")
+            continue
+        response_info = item.get("response") or {}
         lines.extend(
             [
                 f"=== Task: {item.get('id', 'N/A')} ===",

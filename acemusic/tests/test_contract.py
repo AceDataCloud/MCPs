@@ -65,6 +65,8 @@ async def test_lyrics_and_task_queries_preserve_identity():
         mock.assert_awaited_with(action="retrieve_batch", ids=["one", "two"])
         await acemusic_list_tasks(2, 10)
         mock.assert_awaited_with(action="list", limit=10, offset=10)
+        await acemusic_list_tasks(cursor="older")
+        mock.assert_awaited_with(action="list", limit=20, cursor="older")
 
 
 def test_group_state_overrides_media_and_partial_is_terminal():

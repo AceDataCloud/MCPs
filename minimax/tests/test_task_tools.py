@@ -11,16 +11,16 @@ from tools import task_tools
 
 @pytest.mark.asyncio
 async def test_list_tasks_passes_documented_filters(monkeypatch):
-    query = AsyncMock(return_value={"items": [], "total": 0})
+    query = AsyncMock(return_value={"items": [], "has_more": False})
     monkeypatch.setattr(task_tools.client, "query_task", query)
 
     result = await task_tools.minimax_list_tasks(
         limit=10, offset=5, created_at_min=1000, created_at_max=2000
     )
 
-    assert json.loads(result) == {"items": [], "total": 0}
+    assert json.loads(result) == {"items": [], "has_more": False}
     query.assert_awaited_once_with(
-        action="retrieve", limit=10, offset=5, created_at_min=1000, created_at_max=2000
+        action="retrieve_batch", limit=10, offset=5, created_at_min=1000, created_at_max=2000
     )
 
 

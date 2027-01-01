@@ -109,9 +109,9 @@ async def test_list_tasks_delegates_filters_to_client() -> None:
     with patch("tools.task_tools.client.list_tasks", new_callable=AsyncMock) as list_tasks:
         list_tasks.return_value = {"count": 0, "items": []}
 
-        result = await maestro_list_tasks(30, 100, 200)
+        result = await maestro_list_tasks(30, 100, 200, cursor="older")
 
-    list_tasks.assert_awaited_once_with(30, 100, 200)
+    list_tasks.assert_awaited_once_with(30, 100, 200, "older")
     assert json.loads(result) == {"count": 0, "items": []}
 
 
@@ -121,7 +121,7 @@ async def test_list_tasks_uses_public_defaults() -> None:
 
         await maestro_list_tasks()
 
-    list_tasks.assert_awaited_once_with(20, None, None)
+    list_tasks.assert_awaited_once_with(20, None, None, None)
 
 
 async def test_compact_maestro_tasks_keep_ids_and_outputs_without_large_briefs() -> None:

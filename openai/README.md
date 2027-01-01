@@ -102,9 +102,8 @@ Accepted compatible-model requests are billed by the selected model's input, out
 | `openai_list_embedding_models` | List available embedding models |
 | `openai_get_usage_guide` | Get comprehensive usage guide |
 
-`openai_list_tasks` accepts `count_mode: "none"` (default) or `"exact"`. Exact counting
-has a two-second server budget and may fall back to a lower bound; inspect the returned
-pagination metadata. GPT Image edit prompts allow up to 32000 characters.
+`openai_list_tasks` returns one page. While `has_more` is true, pass `next_cursor` as
+`cursor` with the same filters. `count` is the page length, not a history total. GPT Image edit prompts allow up to 32000 characters.
 
 ## Supported Models
 

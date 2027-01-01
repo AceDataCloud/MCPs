@@ -243,6 +243,7 @@ const operations: Record<string, Operation> = {
         "kind": "timestamp",
         "required": false
       },
+      "cursor": { "key": "cursor", "kind": "text", "required": false },
       "page": {
         "key": "page",
         "kind": "page",
@@ -377,6 +378,11 @@ export function buildRequest(operation: string, values: Record<string, unknown>)
     delete body.second_audio_id;
   }
   if (operation === 'history') {
+    if (body.cursor !== undefined) {
+      if (body.page !== undefined) throw new Error('Use cursor or page, not both');
+      if (body.page_size !== undefined) body.limit = body.page_size;
+      delete body.page_size;
+    }
     if (typeof body.created_at_min === 'number' && typeof body.created_at_max === 'number' &&
         body.created_at_min > body.created_at_max) {
       throw new Error('Creation time minimum must not exceed maximum');

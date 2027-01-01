@@ -167,16 +167,12 @@ async def test_model_discovery_matches_each_tool_enum():
 
 
 @pytest.mark.asyncio
-async def test_task_count_mode_is_exposed_and_forwarded(monkeypatch):
+async def test_task_cursor_is_forwarded_without_a_count_request(monkeypatch):
     from tools import tasks_tools
 
-    request = AsyncMock(return_value={"items": [], "count": 0, "count_exact": True})
+    request = AsyncMock(return_value={"items": [], "has_more": False})
     monkeypatch.setattr(tasks_tools.client, "tasks", request)
-    await mcp.call_tool("openai_list_tasks", {"ids": ["task-1"], "count_mode": "exact"})
-    assert request.await_args.kwargs == {
-        "action": "retrieve_batch",
-        "ids": ["task-1"],
-        "count_mode": "exact",
-    }
+    await mcp.call_tool("openai_list_tasks", {"cursor": "older", "limit": 5})
+    assert request.await_args.kwargs == {"action": "retrieve_batch", "cursor": "older", "limit": 5}
     await mcp.call_tool("openai_list_tasks", {"ids": ["task-1"]})
-    assert request.await_args.kwargs["count_mode"] == "none"
+    assert request.await_args.kwargs == {"action": "retrieve_batch", "ids": ["task-1"]}

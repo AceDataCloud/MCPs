@@ -81,10 +81,14 @@ async def nanobanana_get_tasks_batch(
         error = result.get("error", {})
         return f"Error: {error.get('code', 'unknown')} - {error.get('message', 'Unknown error')}"
 
-    lines = [f"Total Tasks: {result.get('count', 0)}", ""]
-
-    for item in result.get("items", []):
-        response_info = item.get("response", {})
+    items = result.get("items", [])
+    lines = [f"Tasks returned: {len(items)}"]
+    lines.append("")
+    for item in items:
+        if not item:
+            lines.append("Task not found")
+            continue
+        response_info = item.get("response") or {}
         lines.extend(
             [
                 f"=== Task: {item.get('id', 'N/A')} ===",
