@@ -297,8 +297,9 @@ Returns base64-encoded audio in the 'audio' field. Decode with base64 to get raw
 - application_id: List all tasks for an application
 - user_id: List all tasks for an end user
 - type: Filter by type ('images', 'images_generations', 'images_edits')
-- offset / limit: Pagination (default: 0 / 12)
-- count_mode: none (default) or exact; exact has a 2-second budget and can fall back to a lower bound
+- limit: 1–100 items per page (default: 12). Omit IDs to browse history.
+- cursor: While has_more is true, pass next_cursor with unchanged filters, not a page number.
+- count is the returned page length, not a history total. Do not combine cursor and nonzero offset.
 - created_at_min / created_at_max: Unix timestamp range filter
 
 ### Information Tools
