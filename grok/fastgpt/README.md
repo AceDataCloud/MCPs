@@ -24,7 +24,7 @@ In **Studio → Create Agent → Workflow**, start with **Process starts**. From
 
 | Generate field | First-run value |
 |---|---|
-| Model | grok-imagine-video-1.5-fast:reverse |
+| Model | grok-imagine-video:reverse |
 | Resolution | 480p |
 | Duration | 6 |
 

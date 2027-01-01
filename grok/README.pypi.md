@@ -66,12 +66,11 @@ For **401**, check which auth route the client used and whether the token or OAu
 
 | Model | Text→Video | Image→Video | Notes |
 | --- | --- | --- | --- |
-| `grok-imagine-video-1.5-fast:reverse` | ✅ | ✅ | Default. 0.77 Credits per clip for 6–10s, 1.97 for 11–20s, or 3.06 for 21–30s. |
-| `grok-imagine-video:reverse` | ✅ | ✅ | 1–15s, at 0.126 Credits per output second. |
+| `grok-imagine-video:reverse` | ✅ | ✅ | Default. 1–15s, at 0.132 Credits per output second. |
 | `grok-imagine-video:official` | ✅ | ✅ | Higher fidelity. 1–15s, billed per output second at a resolution-dependent rate. |
 | `grok-imagine-video-1.5:official` | ❌ | ✅ | Image-to-video only (requires `image_url`). 1–15s, up to 1080p, billed per output second at a resolution-dependent rate. |
 
-Resolution does not change the price of either `:reverse` model. Compare by duration, not by the default model: at 6s, `grok-imagine-video:reverse` costs 0.756 Credits versus 0.77 for the default. See the [video API guide](https://platform.acedata.cloud/documents/grok-videos-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and [current pricing](https://platform.acedata.cloud/services/cbfe0ade-0b4e-4c42-83f4-3e2d5b429545?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
+The default 6-second clip costs 0.792 Credits at any resolution. See the [video API guide](https://platform.acedata.cloud/documents/grok-videos-integration?lang=en&utm_source=pypi&utm_medium=referral&utm_campaign=evergreen) and [current pricing](https://platform.acedata.cloud/services/cbfe0ade-0b4e-4c42-83f4-3e2d5b429545?utm_source=pypi&utm_medium=referral&utm_campaign=evergreen).
 
 ### Chat response mode
 
@@ -88,7 +87,7 @@ streaming, use the HTTP API directly.
 | `reference_image_urls` | image-to-video | Optional list of style/content reference images |
 | `aspect_ratio` | both | `1:1`, `16:9` (default), `9:16`, `4:3`, `3:4`, `3:2`, `2:3` |
 | `resolution` | both | `480p` (default), `720p`, `1080p` |
-| `duration` | both | `grok-imagine-video-1.5-fast:reverse`: `6`–`30`s; other models: `1`–`15`s (default `6`) |
+| `duration` | both | `1`–`15`s (default `6`) |
 | `callback_url` | both | Optional async webhook |
 
 ## Client setup

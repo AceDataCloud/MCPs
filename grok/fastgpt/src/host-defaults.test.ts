@@ -18,7 +18,7 @@ test('host applies declared generation defaults when fields are omitted', async 
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch.mock.calls[0][0]).toBe('https://api.acedata.cloud/grok/videos');
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
-    prompt: 'A slow orbit', model: 'grok-imagine-video-1.5-fast:reverse', resolution: '480p', duration: 6, async: true
+    prompt: 'A slow orbit', model: 'grok-imagine-video:reverse', resolution: '480p', duration: 6, async: true
   });
 });
 
@@ -55,7 +55,8 @@ test.each([
   { prompt: 'Move', referenceImageUrls: ['not-a-url'] },
   { prompt: 'Move', aspectRatio: '5:4' },
   { prompt: 'Move', duration: 0 },
-  { prompt: 'Move', duration: 31 },
+  { prompt: 'Move', duration: 16 },
+  { prompt: 'Move', model: 'grok-imagine-video-1.5-fast:reverse' },
   { prompt: 'Move', duration: 1.5 },
   { prompt: 'Move', model: ' ' },
   { prompt: 'Move', resolution: ' ' }

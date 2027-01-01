@@ -23,9 +23,7 @@ class Settings:
 
     # Default Model
     default_model: str = field(
-        default_factory=lambda: os.getenv(
-            "GROK_DEFAULT_MODEL", "grok-imagine-video-1.5-fast:reverse"
-        )
+        default_factory=lambda: os.getenv("GROK_DEFAULT_MODEL", "grok-imagine-video:reverse")
     )
 
     # Request Configuration

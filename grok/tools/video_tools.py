@@ -30,7 +30,7 @@ async def grok_text_to_video(
     model: Annotated[
         GrokVideoModel,
         Field(
-            description="Grok Imagine model. Text-to-video is supported by 'grok-imagine-video-1.5-fast:reverse' (default, fast 6-30s), 'grok-imagine-video:reverse' (standard 1-15s), 'grok-imagine-video:official' (official, higher fidelity), and 'grok-imagine-video' (standard quality). Do NOT use 'grok-imagine-video-1.5:official' here — it is image-to-video only."
+            description="Grok Imagine model. Text-to-video is supported by 'grok-imagine-video:reverse' (default, 1-15s, 0.132 Credits per second), 'grok-imagine-video:official' (official, higher fidelity), and 'grok-imagine-video' (standard quality). Do NOT use 'grok-imagine-video-1.5:official' here — it is image-to-video only."
         ),
     ] = DEFAULT_MODEL,
     aspect_ratio: Annotated[
@@ -49,8 +49,8 @@ async def grok_text_to_video(
         int,
         Field(
             ge=1,
-            le=30,
-            description="Video duration in seconds (default 6). 'grok-imagine-video-1.5-fast:reverse' supports 6-30; every other model supports 1-15.",
+            le=15,
+            description="Video duration in seconds (default 6). Supported range: 1-15.",
         ),
     ] = DEFAULT_DURATION,
     callback_url: Annotated[
@@ -70,7 +70,7 @@ async def grok_text_to_video(
     - You don't have a reference image to use
     - You want maximum creative freedom
 
-    Only the 'grok-imagine-video-1.5-fast:reverse', 'grok-imagine-video:reverse',
+    Only the 'grok-imagine-video', 'grok-imagine-video:reverse',
     and 'grok-imagine-video:official' models support text-to-video. For generating
     a video from a reference image, use grok_image_to_video instead.
 
@@ -109,7 +109,7 @@ async def grok_image_to_video(
     model: Annotated[
         GrokVideoModel,
         Field(
-            description="Grok Imagine model. All models support image-to-video. 'grok-imagine-video-1.5-fast:reverse' (default) bills by duration band; 'grok-imagine-video:reverse' bills per second. 'grok-imagine-video-1.5:official' is image-to-video only and supports up to 1080p."
+            description="Grok Imagine model. All models support image-to-video. 'grok-imagine-video:reverse' (default) costs 0.132 Credits per second. 'grok-imagine-video-1.5:official' is image-to-video only and supports up to 1080p."
         ),
     ] = DEFAULT_MODEL,
     reference_image_urls: Annotated[
@@ -134,8 +134,8 @@ async def grok_image_to_video(
         int,
         Field(
             ge=1,
-            le=30,
-            description="Video duration in seconds (default 6). 'grok-imagine-video-1.5-fast:reverse' supports 6-30; every other model supports 1-15.",
+            le=15,
+            description="Video duration in seconds (default 6). Supported range: 1-15.",
         ),
     ] = DEFAULT_DURATION,
     callback_url: Annotated[

@@ -30,12 +30,12 @@ const outputSchema = z.object({
 const httpsUrl = z.string().trim().url().startsWith('https://').meta({ format: 'uri' });
 const generateInput = z.object({
   prompt: z.string().trim().max(10000).optional().meta({ title: 'Prompt', description: 'Required for text-to-video; optional with an input image.', isToolParam: true } satisfies InputSchemaMetaType),
-  model: z.string().trim().min(1).max(256).default('grok-imagine-video-1.5-fast:reverse').meta({ title: 'Model', description: 'For grok-imagine-video-1.5:official, provide an input image. Model choice affects price.' } satisfies InputSchemaMetaType),
+  model: z.enum(['grok-imagine-video:reverse', 'grok-imagine-video:official', 'grok-imagine-video-1.5:official', 'grok-imagine-video']).default('grok-imagine-video:reverse').meta({ title: 'Model', description: 'The default costs 0.132 Credits per second. For grok-imagine-video-1.5:official, provide an input image. Model choice affects price.' } satisfies InputSchemaMetaType),
   imageUrl: httpsUrl.optional().meta({ title: 'Input image URL', description: 'HTTPS image for image-to-video. Required for grok-imagine-video-1.5:official.' } satisfies InputSchemaMetaType),
   referenceImageUrls: z.array(httpsUrl).min(1).optional().meta({ title: 'Reference image URLs', description: 'Optional HTTPS images to guide the video style or content.' } satisfies InputSchemaMetaType),
   aspectRatio: z.enum(['1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3']).optional().meta({ title: 'Aspect ratio' } satisfies InputSchemaMetaType),
   resolution: z.string().trim().min(1).max(256).default('480p').meta({ title: 'Resolution' } satisfies InputSchemaMetaType),
-  duration: z.number().int().min(1).max(30).default(6).meta({ title: 'Duration' } satisfies InputSchemaMetaType),
+  duration: z.number().int().min(1).max(15).default(6).meta({ title: 'Duration' } satisfies InputSchemaMetaType),
 }).superRefine((input, ctx) => {
   if (!input.prompt && !input.imageUrl) {
     ctx.addIssue({ code: 'custom', path: ['prompt'], message: 'Provide a prompt for text-to-video or an input image URL.' });

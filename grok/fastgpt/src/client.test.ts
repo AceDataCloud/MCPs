@@ -6,11 +6,11 @@ afterEach(() => vi.unstubAllGlobals());
 test('submits one generation to the fixed service endpoint', async () => {
   const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ task_id: 'task-1', status: 'pending' }), { status: 200 }));
   vi.stubGlobal('fetch', fetch);
-  const result = await submitGeneration({"prompt": "A teal cube slowly rotates on a cream tabletop, studio lighting, no text.", "model": "grok-imagine-video-1.5-fast:reverse", "resolution": "480p", "duration": 6}, 'test-key');
+  const result = await submitGeneration({"prompt": "A teal cube slowly rotates on a cream tabletop, studio lighting, no text.", "model": "grok-imagine-video:reverse", "resolution": "480p", "duration": 6}, 'test-key');
   expect(result).toMatchObject({ taskId: 'task-1', status: 'pending', success: false });
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch.mock.calls[0][0]).toBe('https://api.acedata.cloud/grok/videos');
-  expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({"prompt": "A teal cube slowly rotates on a cream tabletop, studio lighting, no text.", "model": "grok-imagine-video-1.5-fast:reverse", "resolution": "480p", "duration": 6});
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({"prompt": "A teal cube slowly rotates on a cream tabletop, studio lighting, no text.", "model": "grok-imagine-video:reverse", "resolution": "480p", "duration": 6});
 });
 
 test('retrieves the same task and its terminal media URL without generating', async () => {
