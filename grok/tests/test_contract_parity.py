@@ -76,21 +76,18 @@ async def test_model_discovery_and_default_match_tool_schema():
 
 
 @pytest.mark.asyncio
-async def test_video_billing_guidance_distinguishes_tiers_and_per_second_rates():
+async def test_video_billing_guidance_matches_selectable_models():
     listing = await info_tools.grok_list_models()
-    fast = next(
-        line
-        for line in listing.splitlines()
-        if line.startswith("- grok-imagine-video-1.5-fast:reverse:")
-    )
-    assert "0.77 Credits for 6-10s, 1.97 for 11-20s, and 3.06 for 21-30s" in fast
-    assert "regardless of resolution" in fast
+    assert "1.5-fast" not in listing
     standard = next(
         line for line in listing.splitlines() if line.startswith("- grok-imagine-video:reverse:")
     )
-    assert "0.126 Credits per output second, regardless of resolution" in standard
+    assert "0.132 Credits per output second, regardless of resolution" in standard
 
     for name in ("grok_text_to_video", "grok_image_to_video"):
         schema = mcp._tool_manager._tools[name].parameters["properties"]
+        assert schema["model"]["default"] == "grok-imagine-video:reverse"
+        assert "grok-imagine-video-1.5-fast:reverse" not in schema["model"]["enum"]
+        assert schema["duration"]["maximum"] == 15
         assert "cheapest" not in schema["model"]["description"]
         assert "not on the :reverse models" in schema["resolution"]["description"]

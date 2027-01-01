@@ -24,7 +24,7 @@
 
 | 字段 | 首次运行值 |
 |---|---|
-| Model | grok-imagine-video-1.5-fast:reverse |
+| Model | grok-imagine-video:reverse |
 | Resolution | 480p |
 | Duration | 6 |
 

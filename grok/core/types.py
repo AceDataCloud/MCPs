@@ -4,7 +4,6 @@ from typing import Literal
 
 # Grok Imagine video models and the unsuffixed compatibility alias.
 GrokVideoModel = Literal[
-    "grok-imagine-video-1.5-fast:reverse",
     "grok-imagine-video:reverse",
     "grok-imagine-video:official",
     "grok-imagine-video-1.5:official",
@@ -17,7 +16,7 @@ AspectRatio = Literal["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"]
 # Output resolution options
 VideoResolution = Literal["480p", "720p", "1080p"]
 
-DEFAULT_MODEL: GrokVideoModel = "grok-imagine-video-1.5-fast:reverse"
+DEFAULT_MODEL: GrokVideoModel = "grok-imagine-video:reverse"
 
 # Default aspect ratio
 DEFAULT_ASPECT_RATIO: AspectRatio = "16:9"
@@ -25,8 +24,7 @@ DEFAULT_ASPECT_RATIO: AspectRatio = "16:9"
 # Default resolution
 DEFAULT_RESOLUTION: VideoResolution = "480p"
 
-# Default video duration (seconds). Valid range 6-30 for
-# grok-imagine-video-1.5-fast:reverse; 1-15 for every other variant.
+# Default video duration (seconds). Valid range: 1-15.
 DEFAULT_DURATION: int = 6
 
 # Grok chat completion models

@@ -21,7 +21,7 @@ When the user wants to generate video, choose the appropriate tool based on thei
 - User wants to generate video from scratch
 - User describes a scene, action, or concept
 
-Use `grok-imagine-video-1.5-fast:reverse` (default), `grok-imagine-video:reverse`, or `grok-imagine-video:official`.
+Use `grok-imagine-video:reverse` (default) or `grok-imagine-video:official`.
 
 **Example:** "Create a video of a sunset over the ocean"
 → Call `grok_text_to_video` with prompt="Cinematic shot of a sunset over the ocean, golden hour lighting, waves gently rolling, peaceful atmosphere"
@@ -50,7 +50,7 @@ Use `grok-imagine-video-1.5-fast:reverse` (default), `grok-imagine-video:reverse
 3. Generation typically takes ~30 seconds to a few minutes
 4. Use callback_url for async notifications
 5. Match aspect ratio to intended use (16:9 landscape, 9:16 portrait)
-6. Check `grok_list_models` before generating. On the default fast model, only crossing into a shorter duration band changes the price; on per-second models, shorter clips cost less. Lower resolution only reduces the rate on the official models.
+6. Check `grok_list_models` before generating. Shorter clips cost less. Lower resolution only reduces the rate on the official models.
 """
 
 
@@ -61,7 +61,7 @@ def grok_workflow_examples() -> str:
 
 ## Workflow 1: Text to Video Generation
 1. User: "Create a video of a cat playing with yarn"
-2. Call `grok_text_to_video(model="grok-imagine-video-1.5-fast:reverse", duration=6, prompt="Close-up shot of an adorable cat playfully batting at a ball of red yarn, soft indoor lighting, shallow depth of field")`
+2. Call `grok_text_to_video(model="grok-imagine-video:reverse", duration=6, prompt="Close-up shot of an adorable cat playfully batting at a ball of red yarn, soft indoor lighting, shallow depth of field")`
 3. Return the task_id from the submission response
 4. Poll with `grok_get_task(task_id)` until the final video URLs are available
 

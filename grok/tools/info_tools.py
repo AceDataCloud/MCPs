@@ -42,8 +42,7 @@ Aspect Ratios:
 Resolution Options: 480p (default), 720p, 1080p
 
 Duration and billing (default 6 seconds):
-- grok-imagine-video-1.5-fast:reverse: 6-30 seconds. Per clip: 0.77 Credits for 6-10s, 1.97 for 11-20s, and 3.06 for 21-30s, regardless of resolution.
-- grok-imagine-video:reverse: 1-15 seconds, at 0.126 Credits per output second, regardless of resolution.
+- grok-imagine-video:reverse: default, 1-15 seconds, at 0.132 Credits per output second, regardless of resolution.
 - Official models: 1-15 seconds, billed per output second at a rate that depends on resolution.
 - Check current pricing: https://platform.acedata.cloud/services/cbfe0ade-0b4e-4c42-83f4-3e2d5b429545
 """
