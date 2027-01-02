@@ -90,6 +90,19 @@ def test_context_correlation_headers_are_available():
     assert headers["x-mcp-client"] == "client-1"
 
 
+def test_request_api_token_context_can_be_cleared():
+    from core.client import clear_request_api_token, get_request_api_token, set_request_api_token
+
+    token_state = set_request_api_token("stale-token")
+    try:
+        clear_request_api_token()
+        assert get_request_api_token() is None
+    finally:
+        from core.client import reset_request_api_token
+
+        reset_request_api_token(token_state)
+
+
 @pytest.mark.asyncio
 async def test_oauth_wrapper_records_status_without_secret(caplog: pytest.LogCaptureFixture):
     class Provider:

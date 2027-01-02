@@ -48,6 +48,12 @@ def reset_request_api_token(token: contextvars.Token[str | None]) -> None:
     _request_subject.set(None)
 
 
+def clear_request_api_token() -> None:
+    """Clear token and subject state at an HTTP request boundary."""
+    _request_api_token.set(None)
+    _request_subject.set(None)
+
+
 def get_request_api_token() -> str | None:
     """Get the platform token from the current request context."""
     return _request_api_token.get()
