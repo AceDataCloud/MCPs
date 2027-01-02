@@ -131,7 +131,11 @@ Environment Variables:
             from starlette.responses import JSONResponse
             from starlette.routing import BaseRoute, Mount, Route
 
-            from core.client import reset_request_api_token, set_request_api_token
+            from core.client import (
+                clear_request_api_token,
+                reset_request_api_token,
+                set_request_api_token,
+            )
             from core.server import oauth_provider
 
             class BearerTokenMiddleware:
@@ -157,6 +161,19 @@ Environment Variables:
                         if token_state is not None:
                             reset_request_api_token(token_state)
 
+            class RequestApiTokenContextMiddleware:
+                """Clear per-request platform token state before and after HTTP."""
+
+                def __init__(self, app):  # type: ignore[no-untyped-def]
+                    self.app = app
+
+                async def __call__(self, scope, receive, send):  # type: ignore[no-untyped-def]
+                    clear_request_api_token()
+                    try:
+                        await self.app(scope, receive, send)
+                    finally:
+                        clear_request_api_token()
+
             async def health(_request: Request) -> JSONResponse:
                 return JSONResponse({"status": "ok"})
 
@@ -180,6 +197,7 @@ Environment Variables:
             if oauth_provider is None:
                 # BYOC fallback only — OAuth path sets the token via the provider.
                 app.add_middleware(BearerTokenMiddleware)
+            app.add_middleware(RequestApiTokenContextMiddleware)
             uvicorn.run(app, host="0.0.0.0", port=args.port)
         else:
             mcp.run(transport="stdio")

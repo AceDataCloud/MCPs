@@ -15,6 +15,11 @@ SOURCE = b"""from mcp.server.fastmcp import FastMCP
 kwargs = {"host": "0.0.0.0"}
 mcp = FastMCP("same-name", **kwargs)
 """
+TELEMETRY_SOURCE = b"""from core.telemetry import TelemetryFastMCP
+
+kwargs = {"host": "0.0.0.0"}
+mcp = TelemetryFastMCP("same-name", **kwargs)
+"""
 
 
 def without_icons(source):
@@ -35,6 +40,13 @@ def without_icons(source):
 
 
 class RuntimeMetadataTest(unittest.TestCase):
+    def test_telemetry_fastmcp_initialization_is_supported(self):
+        fixed = render_server(TELEMETRY_SOURCE, ICON)
+        self.assertIn(b"mcp = TelemetryFastMCP", fixed)
+        self.assertIn(b"from mcp.types import Icon", fixed)
+        self.assertIn(ICON["src"].encode(), fixed)
+        self.assertEqual(render_server(fixed, ICON), fixed)
+
     def test_every_active_server_has_a_runtime_icon(self):
         catalog = load_catalog()
         active_servers = {

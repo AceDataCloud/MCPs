@@ -2,6 +2,7 @@
 
 import base64
 import contextvars
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -15,6 +16,7 @@ from core.exceptions import (
     PlatformError,
     PlatformTimeoutError,
 )
+from core.telemetry import emit_upstream_request, get_telemetry_context
 
 _request_api_token: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "_request_api_token", default=None
@@ -46,9 +48,23 @@ def reset_request_api_token(token: contextvars.Token[str | None]) -> None:
     _request_subject.set(None)
 
 
+def clear_request_api_token() -> None:
+    """Clear token and subject state at an HTTP request boundary."""
+    _request_api_token.set(None)
+    _request_subject.set(None)
+
+
 def get_request_api_token() -> str | None:
     """Get the platform token from the current request context."""
     return _request_api_token.get()
+
+
+def get_cached_request_user_id() -> str | None:
+    """Return the cached subject without making an additional API request."""
+    cached = _request_subject.get()
+    if not cached or not cached[1].get("id"):
+        return None
+    return str(cached[1]["id"])
 
 
 def _effective_api_token() -> str:
@@ -101,6 +117,17 @@ class PlatformClient:
         else:
             logger.error("Platform token not configured")
             raise PlatformAuthError("Platform token not configured")
+
+        telemetry = get_telemetry_context()
+        if telemetry:
+            correlation_headers: dict[str, str | None] = {
+                "x-mcp-entrypoint": "mcp",
+                "x-request-id": telemetry.request_id,
+                "x-mcp-server": telemetry.server_slug,
+                "x-mcp-tool": telemetry.tool_name,
+                "x-mcp-client": telemetry.client_id,
+            }
+            headers.update({key: value for key, value in correlation_headers.items() if value})
         return headers
 
     def _handle_error_response(self, response: httpx.Response) -> None:
@@ -213,6 +240,9 @@ class PlatformClient:
         url = f"{self.base_url}/api/v1{endpoint}"
         request_timeout = timeout or self.timeout
         clean_params = _clean_params(params)
+        started = time.perf_counter()
+        telemetry = get_telemetry_context()
+        event_emitted = False
 
         logged_endpoint = display_endpoint or endpoint
         logger.info(f"{method} {self.base_url}/api/v1{logged_endpoint}")
@@ -231,17 +261,63 @@ class PlatformClient:
                 )
                 logger.info(f"Response status: {response.status_code}")
                 if response.status_code >= 400:
+                    emit_upstream_request(
+                        method=method,
+                        endpoint=endpoint,
+                        status_code=response.status_code,
+                        outcome="error",
+                        duration_ms=round((time.perf_counter() - started) * 1000),
+                        request_id=telemetry.request_id if telemetry else None,
+                        error_type="http_error",
+                    )
+                    event_emitted = True
                     self._handle_error_response(response)
+                emit_upstream_request(
+                    method=method,
+                    endpoint=endpoint,
+                    status_code=response.status_code,
+                    outcome="success",
+                    duration_ms=round((time.perf_counter() - started) * 1000),
+                    request_id=telemetry.request_id if telemetry else None,
+                )
+                event_emitted = True
                 return response
             except httpx.TimeoutException as error:
                 logger.error(f"Request timeout after {request_timeout}s")
+                if not event_emitted:
+                    emit_upstream_request(
+                        method=method,
+                        endpoint=endpoint,
+                        outcome="error",
+                        duration_ms=round((time.perf_counter() - started) * 1000),
+                        request_id=telemetry.request_id if telemetry else None,
+                        error_type="timeout",
+                    )
                 raise PlatformTimeoutError(
                     f"Request to {logged_endpoint} timed out after {request_timeout}s"
                 ) from error
             except PlatformError:
+                if not event_emitted:
+                    emit_upstream_request(
+                        method=method,
+                        endpoint=endpoint,
+                        outcome="error",
+                        duration_ms=round((time.perf_counter() - started) * 1000),
+                        request_id=telemetry.request_id if telemetry else None,
+                        error_type="platform_error",
+                    )
                 raise
             except Exception as error:
                 logger.error(f"Request error: {type(error).__name__}")
+                if not event_emitted:
+                    emit_upstream_request(
+                        method=method,
+                        endpoint=endpoint,
+                        outcome="error",
+                        duration_ms=round((time.perf_counter() - started) * 1000),
+                        request_id=telemetry.request_id if telemetry else None,
+                        error_type=type(error).__name__,
+                    )
                 raise PlatformAPIError(message=str(error)) from error
 
     async def request_payload(

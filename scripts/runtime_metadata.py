@@ -63,11 +63,14 @@ def source_span(source: bytes, node: ast.AST) -> tuple[int, int]:
 
 def render_server(source: bytes, icon: dict[str, str]) -> bytes:
     tree = ast.parse(source)
-    server_types = {"FastMCP"} | {
+    server_types = {"FastMCP", "TelemetryFastMCP"} | {
         node.name
         for node in tree.body
         if isinstance(node, ast.ClassDef)
-        and any(isinstance(base, ast.Name) and base.id == "FastMCP" for base in node.bases)
+        and any(
+            isinstance(base, ast.Name) and base.id in {"FastMCP", "TelemetryFastMCP"}
+            for base in node.bases
+        )
     }
     calls = [
         node.value
@@ -103,7 +106,14 @@ def render_server(source: bytes, icon: dict[str, str]) -> bytes:
         imports = [
             node
             for node in tree.body
-            if isinstance(node, ast.ImportFrom) and node.module == "mcp.server.fastmcp"
+            if isinstance(node, ast.ImportFrom)
+            and (
+                node.module == "mcp.server.fastmcp"
+                or (
+                    node.module == "core.telemetry"
+                    and any(item.name == "TelemetryFastMCP" for item in node.names)
+                )
+            )
         ]
         if len(imports) != 1:
             raise ValueError("expected existing FastMCP import before inserting Icon import")

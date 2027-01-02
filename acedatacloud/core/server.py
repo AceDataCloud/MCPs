@@ -3,11 +3,11 @@
 import logging
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
 from mcp.types import Icon
 
 from contracts.tool_names import LEGACY_TOOL_NAMES
 from core.config import settings
+from core.telemetry import TelemetryFastMCP
 
 # Configure logging
 logging.basicConfig(
@@ -30,9 +30,10 @@ if settings.server_url:
     from pydantic import AnyHttpUrl
 
     from core.oauth import AceDataCloudOAuthProvider
+    from core.telemetry import instrument_oauth_provider
 
     oauth_provider = AceDataCloudOAuthProvider()
-    mcp_kwargs["auth_server_provider"] = oauth_provider
+    mcp_kwargs["auth_server_provider"] = instrument_oauth_provider(oauth_provider)
     mcp_kwargs["auth"] = AuthSettings(
         issuer_url=AnyHttpUrl(settings.server_url),
         resource_server_url=AnyHttpUrl(settings.server_url),
@@ -47,7 +48,7 @@ if settings.server_url:
     logger.info(f"OAuth enabled: issuer_url={settings.server_url}")
 
 
-class PlatformMCP(FastMCP):
+class PlatformMCP(TelemetryFastMCP):
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
         """Accept older clients' saved tool calls on the same validated handlers."""
         return await super().call_tool(LEGACY_TOOL_NAMES.get(name, name), arguments)
