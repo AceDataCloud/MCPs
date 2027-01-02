@@ -2,10 +2,10 @@
 
 import logging
 
-from mcp.server.fastmcp import FastMCP
 from mcp.types import Icon
 
 from core.config import settings
+from core.telemetry import TelemetryFastMCP
 
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
@@ -22,8 +22,9 @@ if settings.server_url:
     from pydantic import AnyHttpUrl
 
     from core.oauth import AceDataCloudOAuthProvider
+    from core.telemetry import instrument_oauth_provider
 
-    oauth_provider = AceDataCloudOAuthProvider()
+    oauth_provider = instrument_oauth_provider(AceDataCloudOAuthProvider())
     mcp_kwargs["auth_server_provider"] = oauth_provider
     mcp_kwargs["auth"] = AuthSettings(
         issuer_url=AnyHttpUrl(settings.server_url),
@@ -38,5 +39,7 @@ if settings.server_url:
     )
     logger.info(f"OAuth enabled: issuer_url={settings.server_url}")
 
-mcp = FastMCP(settings.server_name, icons=[Icon(src="", mimeType="image/png")], **mcp_kwargs)
+mcp = TelemetryFastMCP(
+    settings.server_name, icons=[Icon(src="", mimeType="image/png")], **mcp_kwargs
+)
 logger.info(f"Initialized MCP server: {settings.server_name}")

@@ -2,10 +2,10 @@
 
 import logging
 
-from mcp.server.fastmcp import FastMCP
 from mcp.types import Icon
 
 from core.config import settings
+from core.telemetry import TelemetryFastMCP
 
 # Configure logging
 logging.basicConfig(
@@ -20,7 +20,7 @@ logging.getLogger("httpcore").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 # Initialize FastMCP server
-mcp = FastMCP(
+mcp = TelemetryFastMCP(
     settings.server_name,
     icons=[Icon(src="", mimeType="image/png")],
     host="0.0.0.0",

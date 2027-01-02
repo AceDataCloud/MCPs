@@ -76,3 +76,23 @@ pip install -e ".[dev]"
 pytest --cov=core --cov=tools
 ruff check .
 ```
+
+## Telemetry
+
+Every server records one structured JSON log event for each tool invocation.
+The event name is `mcp_tool_call` and includes the server, tool, request and
+client identifiers, transport, authentication mode, outcome, error type and
+duration. Arguments, results, access tokens and authorization codes are never
+included.
+
+OAuth-enabled servers also record `mcp_oauth` events for authorization,
+callback, code exchange, token issue, access validation and revocation. The
+AceDataCloud management server records `mcp_upstream_request` events for its
+platform API calls and forwards safe `X-MCP-*` correlation headers to the
+platform edge.
+
+The telemetry boundary is enabled by default. Set `MCP_TELEMETRY_ENABLED=false`
+when running a local server without telemetry. Credential and user identifiers
+are represented by truncated HMAC fingerprints. Set `MCP_TELEMETRY_HASH_KEY`
+to the shared analytics key when cross-service user or credential aggregation is
+needed.
