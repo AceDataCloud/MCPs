@@ -17,7 +17,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import wraps
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from mcp.server.fastmcp import FastMCP
 
@@ -229,11 +229,14 @@ def _transport(context: Any) -> str:
 def _cached_user_hash() -> str | None:
     """Read a user subject only when a tool already resolved it."""
     try:
-        from core.client import get_cached_request_user_id
+        from core import client
     except (ImportError, AttributeError):
         return None
+    resolver = getattr(client, "get_cached_request_user_id", None)
+    if not callable(resolver):
+        return None
     try:
-        return hash_identifier(get_cached_request_user_id())
+        return hash_identifier(resolver())
     except Exception:
         return None
 
@@ -246,9 +249,12 @@ class TelemetryFastMCP(FastMCP):
         request_id = _safe_context_value(context, "request_id")
         client_id = _safe_context_value(context, "client_id")
         try:
-            from core.client import get_request_api_token
+            from core import client
 
-            credential_fingerprint = fingerprint_secret(get_request_api_token())
+            token_getter = getattr(client, "get_request_api_token", None)
+            credential_fingerprint = (
+                fingerprint_secret(token_getter()) if callable(token_getter) else None
+            )
         except (ImportError, AttributeError):
             credential_fingerprint = None
 
@@ -325,7 +331,9 @@ def instrument_oauth_provider(provider: _T) -> _T:
         @wraps(original)
         async def wrapped(
             *args: Any,
-            _original: Callable[..., Awaitable[Any]] = original,
+            _original: Callable[..., Awaitable[Any]] = cast(
+                Callable[..., Awaitable[Any]], original
+            ),
             _phase: str = phase,
             _method_name: str = method_name,
             **kwargs: Any,
@@ -378,6 +386,7 @@ def instrument_oauth_provider(provider: _T) -> _T:
                     credential_fingerprint=_credential_from_result(_method_name, result),
                 )
 
-        wrapped._mcp_telemetry_wrapped = True
+        wrapped_callable = cast(Any, wrapped)
+        wrapped_callable._mcp_telemetry_wrapped = True
         setattr(provider, method_name, wrapped)
     return provider

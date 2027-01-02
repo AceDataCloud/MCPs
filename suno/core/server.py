@@ -37,7 +37,7 @@ if settings.server_url:
     mcp_kwargs["auth_server_provider"] = instrument_oauth_provider(oauth_provider)
     mcp_kwargs["auth"] = AuthSettings(
         issuer_url=AnyHttpUrl(settings.server_url),
-        validate_token_resource=exchange_provider is not None,
+        validate_token_resource=exchange_provider is not None,  # type: ignore[call-arg]
         resource_server_url=AnyHttpUrl(
             exchange_provider.resource if exchange_provider else settings.server_url
         ),

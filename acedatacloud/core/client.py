@@ -120,7 +120,7 @@ class PlatformClient:
 
         telemetry = get_telemetry_context()
         if telemetry:
-            correlation_headers = {
+            correlation_headers: dict[str, str | None] = {
                 "x-mcp-entrypoint": "mcp",
                 "x-request-id": telemetry.request_id,
                 "x-mcp-server": telemetry.server_slug,
