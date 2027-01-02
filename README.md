@@ -340,3 +340,23 @@ Account MCP likewise creates a fresh grant-bound platform token. Credentials exp
 with the upstream access authorization and require reauthorization; restarting a pod
 does not renew them. Backend/Gateway grant readers and Auth migration 0090 must be
 deployed first. Existing broad credentials are not automatically revoked by this PR.
+
+## Telemetry
+
+Every MCP server records one structured JSON log event for each tool
+invocation. The `mcp_tool_call` event includes the server, tool, request and
+client identifiers, transport, authentication mode, outcome, error type and
+duration. Arguments, results, access tokens and authorization codes are never
+included.
+
+OAuth-enabled servers also record `mcp_oauth` events for authorization,
+callback, code exchange, token issue, access validation and revocation. The
+AceDataCloud management server records `mcp_upstream_request` events for its
+platform API calls and forwards safe `X-MCP-*` correlation headers to the
+platform edge.
+
+Telemetry is enabled by default. Set `MCP_TELEMETRY_ENABLED=false` when
+running a local server without telemetry. Credential and user identifiers use
+truncated HMAC fingerprints. Set `MCP_TELEMETRY_HASH_KEY` or
+`ACEDATACLOUD_TELEMETRY_HASH_KEY` to the shared analytics key when cross-service
+aggregation is needed.
